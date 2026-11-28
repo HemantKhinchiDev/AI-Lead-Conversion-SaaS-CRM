@@ -434,6 +434,7 @@ class CallSession:
             "transcript": full_transcript,
             "full_transcript": full_transcript,
             "language": self.detected_language,
+            "call_id": self.call_uuid,
         }
         if self.call_uuid:
             payload["provider_call_id"] = self.call_uuid
