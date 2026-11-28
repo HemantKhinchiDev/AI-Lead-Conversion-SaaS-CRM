@@ -214,21 +214,10 @@ Do not generate application code or install dependencies until the first impleme
 
 ## 12. Mandatory Task Execution Workflow (Permanent Rule)
 
-- User har Task dega; Tum usko chhote, testable tukdon me todoge.
-- Ek waqt me ek tukda OpenCode ko doge aur OpenCode usi tukde par kaam karega.
-- Har tukde ke baad Tum review karoge. Galat ho to wapas OpenCode ko fix ke liye doge; sahi ho to rakh loge aur agla tukda doge.
-- Jab tak saare tukde review ho kar accept na ho, Task khatam nahi maanoge.
-- Aakhir me final report Tum doge; OpenCode final report nahi dega.
-- Report template nahi, real output bhejoge.
-- Real call, SMS, paid API ya koi bhi paisa kharch karne wala action nahi karna; sirf simulation, mock ya local tests.
-
-## 【entity-Hermes¦canonical_name=Hermes】 Workflow - Permanent Rule
-
-- CEO Task dega 【entity-Hermes¦canonical_name=Hermes】 ko.
-- 【entity-Hermes¦canonical_name=Hermes】 Task ko chhote tukdo me todega.
-- Ek tukda OpenCode ko dega, OpenCode kaam karega.
-- 【entity-Hermes¦canonical_name=Hermes】 uska review karega. Agar galat hai to wapas OpenCode ko dega fix karne ko. Agar sahi hai to rakh lega, agla tukda dega.
+- Main tumko Task dunga, tum usko chhote tukdo me todoge.
+- Ek tukda OpenCode ko doge, OpenCode kaam karega.
+- Tum uska review karoge, agar galat hai to wapas OpenCode ko doge fix karne ko, agar sahi hai to rakh loge, agla tukda doge.
 - Aise hi jab tak pura Task khatam na ho jaye.
-- Aakhir me report 【entity-Hermes¦canonical_name=Hermes】 karega, OpenCode nahi karega.
+- Aakhir me report tum karoge, OpenCode nahi karega.
 - Template mat bhejna, real output bhejna.
 - Real call mat karna, paisa nahi kharch karna.
