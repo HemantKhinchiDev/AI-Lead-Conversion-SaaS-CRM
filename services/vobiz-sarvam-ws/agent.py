@@ -80,14 +80,44 @@ def parse_language_request(text: str) -> str | None:
         return "en-IN"
     return None
 
+ROMAN_HINDI_WORDS = {
+    "hai", "hain", "kaun", "kya", "kaise", "nahi", "acha", "accha",
+    "mujhe", "haan", "bolo", "ke", "ki", "paas", "dekhna", "chahiye",
+    "sahi", "rahega", "abhi",
+}
+ROMAN_GUJARATI_WORDS = {
+    "che", "chhe", "shun", "kem", "nathi", "bhalu", "mane", "ma",
+    "joie", "joiye", "shu", "aapne", "tame", "chho", "javo",
+}
+ENGLISH_WORDS = {
+    "i", "you", "we", "they", "this", "that", "the", "is", "are",
+    "was", "were", "will", "can", "could", "would", "should", "have",
+    "has", "had", "do", "does", "did", "with", "for", "from", "what",
+    "how", "when", "where", "why", "please", "help", "need", "want",
+    "here", "there", "it", "and", "my", "your", "our", "their",
+}
+
+
 def detect_language_code(text: str) -> str:
+    requested = parse_language_request(text)
+    if requested:
+        return requested
     if re.search(r"[\u0A80-\u0AFF]", text):
         return "gu-IN"
     if re.search(r"[\u0900-\u097F]", text):
         return "hi-IN"
-    if re.search(r"[A-Za-z]", text):
+    words = re.findall(r"[A-Za-z]+", text.lower())
+    if not words:
+        return "hi-IN"
+    if any(word in ENGLISH_WORDS for word in words):
         return "en-IN"
-    return "hi-IN"
+    hindi_score = sum(word in ROMAN_HINDI_WORDS for word in words)
+    gujarati_score = sum(word in ROMAN_GUJARATI_WORDS for word in words)
+    if gujarati_score > hindi_score:
+        return "gu-IN"
+    if hindi_score:
+        return "hi-IN"
+    return "en-IN"
 
 
 def language_directive(lang_code: str) -> str:

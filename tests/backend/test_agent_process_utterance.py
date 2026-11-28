@@ -2,6 +2,8 @@ import asyncio
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "services" / "vobiz-sarvam-ws"))
 
@@ -94,3 +96,28 @@ def test_final_buffer_is_flushed_at_utterance_end(monkeypatch) -> None:
 
     assert synthesized == ["Ok."]
     assert played == ["Ok."]
+
+
+@pytest.mark.parametrize("word", ["hai", "kaun", "kya", "kaise", "nahi", "acha"])
+def test_roman_hindi_words_are_detected(word: str) -> None:
+    assert agent.detect_language_code(word) == "hi-IN"
+
+
+@pytest.mark.parametrize("word", ["che", "shun", "kem", "nathi", "bhalu"])
+def test_roman_gujarati_words_are_detected(word: str) -> None:
+    assert agent.detect_language_code(word) == "gu-IN"
+
+
+@pytest.mark.parametrize(
+    "transcript, expected",
+    [
+        ("Can you help me with this?", "en-IN"),
+        ("I will shun the offer", "en-IN"),
+        ("The chef is here", "en-IN"),
+        ("નમસ્તે", "gu-IN"),
+        ("नमस्ते", "hi-IN"),
+        ("", "hi-IN"),
+    ],
+)
+def test_existing_language_detection_is_unchanged(transcript: str, expected: str) -> None:
+    assert agent.detect_language_code(transcript) == expected
