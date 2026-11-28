@@ -221,3 +221,14 @@ Do not generate application code or install dependencies until the first impleme
 - Aakhir me final report Tum doge; OpenCode final report nahi dega.
 - Report template nahi, real output bhejoge.
 - Real call, SMS, paid API ya koi bhi paisa kharch karne wala action nahi karna; sirf simulation, mock ya local tests.
+
+## 【entity-Hermes¦canonical_name=Hermes】 Workflow - Permanent Rule
+
+- CEO Task dega 【entity-Hermes¦canonical_name=Hermes】 ko.
+- 【entity-Hermes¦canonical_name=Hermes】 Task ko chhote tukdo me todega.
+- Ek tukda OpenCode ko dega, OpenCode kaam karega.
+- 【entity-Hermes¦canonical_name=Hermes】 uska review karega. Agar galat hai to wapas OpenCode ko dega fix karne ko. Agar sahi hai to rakh lega, agla tukda dega.
+- Aise hi jab tak pura Task khatam na ho jaye.
+- Aakhir me report 【entity-Hermes¦canonical_name=Hermes】 karega, OpenCode nahi karega.
+- Template mat bhejna, real output bhejna.
+- Real call mat karna, paisa nahi kharch karna.
