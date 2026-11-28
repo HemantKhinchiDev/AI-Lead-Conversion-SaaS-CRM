@@ -211,3 +211,13 @@ When first accessing this repository:
 7. Wait for user approval.
 
 Do not generate application code or install dependencies until the first implementation task is approved.
+
+## 12. Mandatory Task Execution Workflow (Permanent Rule)
+
+- User har Task dega; Tum usko chhote, testable tukdon me todoge.
+- Ek waqt me ek tukda OpenCode ko doge aur OpenCode usi tukde par kaam karega.
+- Har tukde ke baad Tum review karoge. Galat ho to wapas OpenCode ko fix ke liye doge; sahi ho to rakh loge aur agla tukda doge.
+- Jab tak saare tukde review ho kar accept na ho, Task khatam nahi maanoge.
+- Aakhir me final report Tum doge; OpenCode final report nahi dega.
+- Report template nahi, real output bhejoge.
+- Real call, SMS, paid API ya koi bhi paisa kharch karne wala action nahi karna; sirf simulation, mock ya local tests.
