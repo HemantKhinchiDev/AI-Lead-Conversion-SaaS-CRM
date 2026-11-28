@@ -7,9 +7,10 @@ import uvicorn
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse, Response
-from agent import CallSession
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
+
+from agent import CallSession
 
 STREAM_CONTENT_TYPE = os.getenv("STREAM_CONTENT_TYPE", "audio/x-mulaw;rate=8000")
 CRM_WEBHOOK_URL = os.getenv("CRM_WEBHOOK_URL", "").strip()
