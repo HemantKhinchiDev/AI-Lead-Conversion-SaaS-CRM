@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { getSupabaseClient } from "../lib/supabase";
 
 type KnowledgeFaq = {
   question?: string;
@@ -57,6 +58,13 @@ export default function TrainAgentCard() {
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [result, setResult] = useState<TrainResponse | null>(null);
+  const [faqQuestion, setFaqQuestion] = useState("");
+  const [faqAnswer, setFaqAnswer] = useState("");
+  const [faqSaving, setFaqSaving] = useState(false);
+  const [faqMessage, setFaqMessage] = useState<{
+    state: "success" | "error";
+    text: string;
+  } | null>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -102,6 +110,73 @@ export default function TrainAgentCard() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  async function handleFaqSave(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const question = faqQuestion.trim();
+    const answer = faqAnswer.trim();
+
+    if (!question || !answer) {
+      setFaqMessage({ state: "error", text: "Question and answer are required." });
+      return;
+    }
+
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      setFaqMessage({ state: "error", text: "Supabase is not configured." });
+      return;
+    }
+
+    setFaqSaving(true);
+    setFaqMessage(null);
+    try {
+      const { data: authData, error: authError } = await supabase.auth.getUser();
+      if (authError || !authData?.user) {
+        console.error("FAQ auth failed:", authError ?? "No authenticated user");
+        setFaqMessage({ state: "error", text: "Please sign in before saving an FAQ." });
+        return;
+      }
+
+      const { data: membership, error: membershipError } = await supabase
+        .from("users")
+        .select("tenant_id")
+        .eq("id", authData.user.id)
+        .maybeSingle();
+
+      const tenantId = typeof membership?.tenant_id === "string" ? membership.tenant_id : "";
+      if (membershipError || !tenantId) {
+        console.error("FAQ tenant lookup failed:", membershipError ?? "No tenant membership found");
+        setFaqMessage({ state: "error", text: "Tenant membership not found." });
+        return;
+      }
+
+      const { error } = await supabase.from("faqs").insert({
+        client_id: tenantId,
+        question,
+        answer,
+        source: "",
+      });
+
+      if (error) {
+        console.error("FAQ insert failed:", error);
+        setFaqMessage({ state: "error", text: error.message });
+        return;
+      }
+
+      setFaqQuestion("");
+      setFaqAnswer("");
+      setFaqMessage({ state: "success", text: "FAQ saved." });
+    } catch (error) {
+      console.error("FAQ save failed:", error);
+      setFaqMessage({ state: "error", text: "Could not save the FAQ." });
+    } finally {
+      setFaqSaving(false);
+    }
+  }
+
+  function handleSave() {
+    console.log("save clicked");
   }
 
   const knowledgeBase = result?.knowledge_base;
@@ -241,6 +316,45 @@ export default function TrainAgentCard() {
           )}
         </div>
       )}
+
+      <form className="dash-form" onSubmit={handleFaqSave}>
+        <h3>Add FAQ</h3>
+        <div className="dash-grid">
+          <label className="dash-field">
+            <span>Question</span>
+            <input
+              name="faq-question"
+              value={faqQuestion}
+              onChange={(event) => setFaqQuestion(event.target.value)}
+              placeholder="e.g. Do you offer home visits?"
+              maxLength={500}
+            />
+          </label>
+          <label className="dash-field">
+            <span>Answer</span>
+            <textarea
+              name="faq-answer"
+              value={faqAnswer}
+              onChange={(event) => setFaqAnswer(event.target.value)}
+              placeholder="e.g. Yes, on weekdays."
+              maxLength={2000}
+              rows={4}
+            />
+          </label>
+        </div>
+        <button className="btn btn-primary" type="submit" onClick={handleSave} disabled={faqSaving}>
+          {faqSaving ? "Saving…" : "Save"}
+        </button>
+        {faqMessage && (
+          <p
+            className="dash-message"
+            data-state={faqMessage.state}
+            role={faqMessage.state === "error" ? "alert" : "status"}
+          >
+            {faqMessage.text}
+          </p>
+        )}
+      </form>
     </section>
   );
 }

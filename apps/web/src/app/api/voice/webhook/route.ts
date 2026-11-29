@@ -113,6 +113,11 @@ export async function POST(req: Request) {
     const body = await readWebhookPayload(req);
     const url = new URL(req.url);
     const directCallId = readText(body.call_id) || readText(url.searchParams.get("call_id"));
+    const providerCallId = readProviderCallId(body);
+
+    if (!directCallId && !providerCallId) {
+      return NextResponse.json({ error: "call_id is required" }, { status: 400 });
+    }
 
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const serviceKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -127,7 +132,6 @@ export async function POST(req: Request) {
     const supabase = createClient(supabaseUrl, serviceKey);
     const callFields =
       "id, lead_id, tenant_id, transcript, full_transcript, call_status, provider, ai_summary";
-    const providerCallId = readProviderCallId(body);
     let existingCall: Dict | null = null;
     let lookupError: { message: string } | null = null;
 
@@ -154,7 +158,40 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: lookupError.message }, { status: 500 });
     }
     if (!existingCall) {
-      return NextResponse.json({ error: "call_id is required" }, { status: 400 });
+      const rawTranscript = String(body.full_transcript ?? body.transcript ?? "");
+      const vobizEvent = isVobizEvent(body);
+      const newCall: Dict = {
+        call_status: normalizeCallStatus(body) || "completed",
+        duration_seconds: Number(body.duration_seconds ?? 0),
+        transcript: rawTranscript || null,
+        full_transcript: rawTranscript || null,
+        ai_summary: readText(body.ai_summary, 500) || null,
+        next_action: readText(body.next_action, 200) || null,
+        provider: vobizEvent ? "vobiz" : readText(body.provider, 40) || "sandbox_voice_sim",
+      };
+      for (const key of ["tenant_id", "user_id", "lead_id"]) {
+        const value = readText(body[key], 120);
+        if (value) {
+          newCall[key] = value;
+        }
+      }
+      if (directCallId) {
+        newCall.id = directCallId;
+      }
+      if (providerCallId && vobizEvent) {
+        newCall.ai_summary =
+          `${String(newCall.ai_summary ?? "")} Provider call ID: ${providerCallId}`.trim().slice(0, 500);
+      }
+
+      const { error: insertError } = await supabase.from("call_logs").insert([newCall]);
+      if (insertError) {
+        return NextResponse.json({ error: insertError.message }, { status: 500 });
+      }
+
+      return NextResponse.json(
+        { ok: true, created: true, call_id: directCallId || providerCallId },
+        { status: 200 }
+      );
     }
 
     const callId = String(existingCall.id ?? directCallId);
