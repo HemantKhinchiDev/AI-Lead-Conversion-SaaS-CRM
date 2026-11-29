@@ -175,10 +175,6 @@ export default function TrainAgentCard() {
     }
   }
 
-  function handleSave() {
-    console.log("save clicked");
-  }
-
   const knowledgeBase = result?.knowledge_base;
   const profile = knowledgeBase?.business_profile;
   const faqs = knowledgeBase?.faqs ?? [];
@@ -342,7 +338,7 @@ export default function TrainAgentCard() {
             />
           </label>
         </div>
-        <button className="btn btn-primary" type="submit" onClick={handleSave} disabled={faqSaving}>
+        <button className="btn btn-primary" type="submit" disabled={faqSaving}>
           {faqSaving ? "Saving…" : "Save"}
         </button>
         {faqMessage && (
