@@ -67,6 +67,8 @@ const STATUS_OPTIONS: Lead["status"][] = [
   "site_visit",
   "closed",
   "lost",
+  "No Answer",
+  "Do Not Call",
 ];
 
 export default function DashboardPage() {
