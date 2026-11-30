@@ -259,7 +259,7 @@ export default function DashboardPage() {
       if (!response.ok || json.error) {
         setErrorMsg(json.error || "Failed to trigger AI call.");
         // Call laga hi nahi to status update karo - warna purana hi rahega
-        try { await fetch(`/api/leads/${lead.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "No Answer", call_outcome: "NO_ANSWER", ai_summary: "Call did not connect / user did not pick." }) }); setLeads((prev: Lead[]) => prev.map((x: Lead) => x.id === lead.id ? { ...x, status: "No Answer", call_outcome: "NO_ANSWER", ai_summary: "Call did not connect / user did not pick." } : x)); } catch {}
+        try { await fetch(`/api/leads/${lead.id}`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ status: "No Answer", call_outcome: "NO_ANSWER", ai_summary: "Call did not connect / user did not pick." }) }); setLeads((prev: Lead[]) => prev.map((x: Lead) => x.id === lead.id ? { ...x, status: "No Answer", call_outcome: "NO_ANSWER", ai_summary: "Call did not connect / user did not pick." } : x)); } catch {}
         return;
       }
 
@@ -330,7 +330,7 @@ export default function DashboardPage() {
   async function handleDeleteDuplicate(dropId: string) {
     if (!confirm("Delete this duplicate lead?")) return;
     try {
-      const res = await fetch(`/api/leads/${dropId}`, { method: "DELETE" });
+      const { data: sd } = await supabase!.auth.getSession(); const tok = sd?.session?.access_token; const res = await fetch(`/api/leads/${dropId}`, { method: "DELETE", headers: { Authorization: `Bearer ${tok}` } });
       if (!res.ok) { setAutocallMsg("Delete failed - try again."); return; }
       setLeads((prev: Lead[]) => prev.filter((x: Lead) => x.id !== dropId));
       setAutocallMsg("Duplicate deleted - table updated. Now click Autocall All.");
