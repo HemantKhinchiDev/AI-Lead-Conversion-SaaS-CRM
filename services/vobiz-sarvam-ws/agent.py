@@ -14,6 +14,9 @@ SAMPLE_WIDTH_BYTES = 2
 AGENT_LANGUAGE = os.getenv("AGENT_LANGUAGE", "unknown")
 TTS_SPEAKER = os.getenv("TTS_SPEAKER", "simran_hi_conversation")
 CRM_WEBHOOK_URL = os.getenv("CRM_WEBHOOK_URL", "").strip()
+SUPABASE_URL = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
+SUPABASE_KEY = (os.getenv("SUPABASE_SERVICE_KEY", "") or os.getenv("SUPABASE_ANON_KEY", "")).strip()
+FAQ_CLIENT_ID = os.getenv("FAQ_CLIENT_ID", "").strip()
 
 DEFAULT_SYSTEM_PROMPT = (
     "You are a helpful, friendly AI business assistant speaking on a live phone call. "
@@ -44,6 +47,28 @@ FILLER_ONLY = {
     "yes", "yeah", "yep", "ok", "okay", "sir", "ji", "haan", "ha", "hmm", "hm",
     "halo", "right", "sure", "હા", "જી", "ઓકે", "સર", "हाँ", "जी", "ठीक है"
 }
+
+
+async def fetch_client_faqs(client_id):
+    if not client_id or not SUPABASE_URL or not SUPABASE_KEY:
+        return []
+    try:
+        async with httpx.AsyncClient(timeout=8.0) as http:
+            r = await http.get(SUPABASE_URL + "/rest/v1/faqs", headers={"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY}, params={"client_id": "eq." + client_id, "select": "question,answer", "order": "created_at.desc", "limit": "50"})
+            if r.status_code != 200:
+                print("[FAQ] fetch failed", r.status_code)
+                return []
+            out = []
+            for d in r.json():
+                q = d.get("question", "")
+                a = d.get("answer", "")
+                if q and a:
+                    out.append((q, a))
+            print("[FAQ] loaded", len(out), "for", client_id)
+            return out
+    except Exception as e:
+        print("[FAQ] err", e)
+        return []
 
 
 def is_filler_only(text: str) -> bool:
@@ -152,6 +177,7 @@ class CallSession:
         self.input_encoding = "audio/x-mulaw"
         self.client = VoicePipelineClient()
         self.conversation = [{"role": "system", "content": SYSTEM_PROMPT}]
+        self.faq_text = ""
         self._last_assistant_reply = ""
         self._audio = bytearray()
         self._rms_weighted_sum = 0.0
@@ -200,6 +226,14 @@ class CallSession:
         self.input_sample_rate = int(media_format.get("sampleRate", 8000))
         self.input_encoding = str(media_format.get("encoding", "audio/x-mulaw"))
         print(f"[WS] Call started stream_id={self.stream_id} call_uuid={self.call_uuid} rate={self.input_sample_rate} enc={self.input_encoding}")
+        if FAQ_CLIENT_ID:
+            _faqs = await fetch_client_faqs(FAQ_CLIENT_ID)
+            if _faqs:
+                _lines = ["Client FAQs - inhi jawabon ka use karo:"]
+                for _q, _a in _faqs:
+                    _lines.append("Q: " + _q + "\nA: " + _a)
+                self.faq_text = "\n".join(_lines)
+                self.conversation[0]["content"] = SYSTEM_PROMPT + "\n" + self.faq_text
         self._spawn(self._speak(GREETING, self._generation, record_history=True))
 
     async def _handle_media(self, data: dict) -> None:
@@ -299,6 +333,8 @@ class CallSession:
         self.transcript_lines.append(f"Lead: {transcript}")
         directive = language_directive(self.detected_language)
         self.conversation[0]["content"] = f"{SYSTEM_PROMPT}\n{directive}"
+        if self.faq_text:
+            self.conversation[0]["content"] = self.conversation[0]["content"] + "\n" + self.faq_text
         self.conversation.append({
             "role": "user",
             "content": f"{transcript}\n({directive})",
