@@ -160,6 +160,11 @@ export default function DashboardPage() {
 
   useEffect(() => {
     loadUserAndLeads();
+    // Auto-refresh: webhook ke baad table bina manual refresh ke update ho
+    const id = setInterval(() => { loadUserAndLeads(); }, 10000);
+    const onFocus = () => { loadUserAndLeads(); };
+    window.addEventListener("focus", onFocus);
+    return () => { clearInterval(id); window.removeEventListener("focus", onFocus); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
