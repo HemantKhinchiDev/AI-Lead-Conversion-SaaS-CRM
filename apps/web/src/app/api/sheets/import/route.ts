@@ -141,6 +141,10 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     if (existingByPhone) {
+      // Pehle se bana lead - Sheet se link jodo taaki call ke baad Sheet update ho
+      if (sheetId && rowIndex !== null && (!existingByPhone.sheet_id || existingByPhone.sheet_row_index !== rowIndex)) {
+        await supabase.from("leads").update({ sheet_id: sheetId, sheet_row_index: rowIndex }).eq("id", existingByPhone.id).eq("tenant_id", tenantId);
+      }
       existingDuplicates += 1;
       continue;
     }
