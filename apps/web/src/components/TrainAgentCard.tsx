@@ -73,6 +73,18 @@ export default function TrainAgentCard() {
     text: string;
   } | null>(null);
   const [faqRows, setFaqRows] = useState<FaqRow[]>([]);
+  const [editingFaqId, setEditingFaqId] = useState<string | null>(null);
+  const [editingQuestion, setEditingQuestion] = useState("");
+  const [editingAnswer, setEditingAnswer] = useState("");
+  const [faqUpdating, setFaqUpdating] = useState(false);
+  const [faqDeletingId, setFaqDeletingId] = useState<string | null>(null);
+  const [cfgBusiness, setCfgBusiness] = useState("");
+  const [cfgOwner, setCfgOwner] = useState("");
+  const [cfgAgent, setCfgAgent] = useState("");
+  const [cfgGreeting, setCfgGreeting] = useState("");
+  const [cfgPitch, setCfgPitch] = useState("");
+  const [cfgSaving, setCfgSaving] = useState(false);
+  const [cfgMessage, setCfgMessage] = useState("");
 
   useEffect(() => {
     const supabase = getSupabaseClient();
@@ -195,12 +207,12 @@ export default function TrainAgentCard() {
         return;
       }
 
-      const { error } = await supabase.from("faqs").insert({
+      const { data, error } = await supabase.from("faqs").insert({
         client_id: tenantId,
         question,
         answer,
-        source: "",
-      });
+        source: "manual",
+      }).select("id, question, answer, created_at").single();
 
       if (error) {
         console.error("FAQ insert failed:", error);
@@ -208,6 +220,9 @@ export default function TrainAgentCard() {
         return;
       }
 
+      if (data) {
+        setFaqRows((prev) => [data as FaqRow, ...prev]);
+      }
       setFaqQuestion("");
       setFaqAnswer("");
       setFaqMessage({ state: "success", text: "FAQ saved." });
@@ -219,10 +234,115 @@ export default function TrainAgentCard() {
     }
   }
 
+  function handleFaqEditStart(faq: FaqRow) {
+    setEditingFaqId(faq.id);
+    setEditingQuestion(faq.question);
+    setEditingAnswer(faq.answer);
+    setFaqMessage(null);
+  }
+
+  function handleFaqCancelEdit() {
+    setEditingFaqId(null);
+    setEditingQuestion("");
+    setEditingAnswer("");
+  }
+
+  async function handleFaqUpdate() {
+    if (!editingFaqId) return;
+    const question = editingQuestion.trim();
+    const answer = editingAnswer.trim();
+    if (!question || !answer) {
+      setFaqMessage({ state: "error", text: "Question and answer are required." });
+      return;
+    }
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      setFaqMessage({ state: "error", text: "Supabase is not configured." });
+      return;
+    }
+    setFaqUpdating(true);
+    try {
+      const { data, error } = await supabase.from("faqs").update({ question, answer }).eq("id", editingFaqId).select("id, question, answer, created_at").single();
+      if (error) {
+        setFaqMessage({ state: "error", text: error.message });
+        return;
+      }
+      if (data) {
+        setFaqRows((prev) => prev.map((row) => (row.id === editingFaqId ? (data as FaqRow) : row)));
+      }
+      setEditingFaqId(null);
+      setEditingQuestion("");
+      setEditingAnswer("");
+      setFaqMessage({ state: "success", text: "FAQ updated." });
+    } catch {
+      setFaqMessage({ state: "error", text: "Could not update the FAQ." });
+    } finally {
+      setFaqUpdating(false);
+    }
+  }
+
+  async function handleFaqDelete(id: string) {
+    const ok = window.confirm("Is FAQ ko delete karein? Ye wapas nahi aayega.");
+    if (!ok) return;
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      setFaqMessage({ state: "error", text: "Supabase is not configured." });
+      return;
+    }
+    setFaqDeletingId(id);
+    try {
+      const { error } = await supabase.from("faqs").delete().eq("id", id);
+      if (error) {
+        setFaqMessage({ state: "error", text: error.message });
+        return;
+      }
+      setFaqRows((prev) => prev.filter((row) => row.id !== id));
+      if (editingFaqId === id) handleFaqCancelEdit();
+      setFaqMessage({ state: "success", text: "FAQ deleted." });
+    } catch {
+      setFaqMessage({ state: "error", text: "Could not delete the FAQ." });
+    } finally {
+      setFaqDeletingId(null);
+    }
+  }
+
   const knowledgeBase = result?.knowledge_base;
   const profile = knowledgeBase?.business_profile;
   const faqs = knowledgeBase?.faqs ?? [];
 
+  async function loadAgentConfig() {
+    const supabase = getSupabaseClient();
+    if (!supabase) return;
+    const { data: authData } = await supabase.auth.getUser();
+    if (!authData?.user) return;
+    const { data: membership } = await supabase.from("tenant_memberships").select("tenant_id").eq("user_id", authData.user.id).maybeSingle();
+    const tenantId = typeof membership?.tenant_id === "string" ? membership.tenant_id : "";
+    if (!tenantId) return;
+    const { data } = await supabase.from("agent_configs").select("business_name,owner_name,agent_name,greeting_template,pitch_template").eq("client_id", tenantId).maybeSingle();
+    if (data) {
+      setCfgBusiness(data.business_name ?? "");
+      setCfgOwner(data.owner_name ?? "");
+      setCfgAgent(data.agent_name ?? "");
+      setCfgGreeting(data.greeting_template ?? "");
+      setCfgPitch(data.pitch_template ?? "");
+    }
+  }
+  useEffect(() => { loadAgentConfig(); }, []);
+  async function handleCfgSave(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setCfgSaving(true); setCfgMessage("");
+    const supabase = getSupabaseClient();
+    if (!supabase) { setCfgMessage("Supabase not configured."); setCfgSaving(false); return; }
+    const { data: authData } = await supabase.auth.getUser();
+    if (!authData?.user) { setCfgMessage("Please sign in."); setCfgSaving(false); return; }
+    const { data: membership } = await supabase.from("tenant_memberships").select("tenant_id").eq("user_id", authData.user.id).maybeSingle();
+    const tenantId = typeof membership?.tenant_id === "string" ? membership.tenant_id : "";
+    if (!tenantId) { setCfgMessage("No tenant found."); setCfgSaving(false); return; }
+    const { error } = await supabase.from("agent_configs").upsert({ client_id: tenantId, business_name: cfgBusiness.trim() || null, owner_name: cfgOwner.trim() || null, agent_name: cfgAgent.trim() || null, greeting_template: cfgGreeting.trim() || null, pitch_template: cfgPitch.trim() || null }, { onConflict: "client_id" });
+    if (error) setCfgMessage("Save failed: " + error.message);
+    else setCfgMessage("Agent config saved.");
+    setCfgSaving(false);
+  }
   return (
     <section className="dashboard-card" id="train-agent" aria-labelledby="train-agent-title" data-testid="train-agent">
       <div className="card-head">
@@ -357,6 +477,20 @@ export default function TrainAgentCard() {
         </div>
       )}
 
+      <form className="dash-form" onSubmit={handleCfgSave}>
+        <h3>Agent Config — call me kya bolega</h3>
+        <p className="card-subtitle">Khaali chhodo to default greeting chalega. {"{business} {owner} {agent} {name}"} use kar sakte ho.</p>
+        <div className="dash-grid">
+          <label className="dash-field"><span>Business Name</span><input value={cfgBusiness} onChange={(e) => setCfgBusiness(e.target.value)} placeholder="e.g. Sharma Properties" maxLength={200} /></label>
+          <label className="dash-field"><span>Owner / Manager Name</span><input value={cfgOwner} onChange={(e) => setCfgOwner(e.target.value)} placeholder="e.g. Ramesh Sharma" maxLength={200} /></label>
+          <label className="dash-field"><span>Agent Name</span><input value={cfgAgent} onChange={(e) => setCfgAgent(e.target.value)} placeholder="e.g. Priya" maxLength={100} /></label>
+        </div>
+        <label className="dash-field"><span>Greeting Template</span><textarea value={cfgGreeting} onChange={(e) => setCfgGreeting(e.target.value)} placeholder="Namaste, main {business} se {agent} bol rahi hoon, {owner} ji ki taraf se. Kaise hain aap?" maxLength={1000} rows={3} /></label>
+        <label className="dash-field"><span>Pitch Template</span><textarea value={cfgPitch} onChange={(e) => setCfgPitch(e.target.value)} placeholder="Hum {business} me Gota me 3 BHK dete hain." maxLength={2000} rows={3} /></label>
+        <button className="btn btn-primary" type="submit" disabled={cfgSaving}>{cfgSaving ? "Saving…" : "Save Agent Config"}</button>
+        {cfgMessage && <p className="dash-message" role="status">{cfgMessage}</p>}
+      </form>
+
       <form className="dash-form" onSubmit={handleFaqSave}>
         <h3>Add FAQ</h3>
         <div className="dash-grid">
@@ -408,15 +542,41 @@ export default function TrainAgentCard() {
                 <th className="px-3 py-2 font-medium">Question</th>
                 <th className="px-3 py-2 font-medium">Answer</th>
                 <th className="px-3 py-2 font-medium">Created at</th>
+                <th className="px-3 py-2 font-medium">Actions</th>
               </tr>
             </thead>
             <tbody>
               {faqRows.map((faq) => (
                 <tr key={faq.id} className="border-b border-slate-800 align-top">
                   <td className="px-3 py-2 font-mono text-xs text-slate-400">{faq.id}</td>
-                  <td className="px-3 py-2">{faq.question}</td>
-                  <td className="px-3 py-2">{faq.answer}</td>
+                  <td className="px-3 py-2">
+                    {editingFaqId === faq.id ? (
+                      <input value={editingQuestion} onChange={(e) => setEditingQuestion(e.target.value)} className="w-full rounded border border-slate-600 bg-slate-800 px-2 py-1 text-sm text-slate-100" />
+                    ) : (
+                      faq.question
+                    )}
+                  </td>
+                  <td className="px-3 py-2">
+                    {editingFaqId === faq.id ? (
+                      <textarea value={editingAnswer} onChange={(e) => setEditingAnswer(e.target.value)} rows={3} className="w-full rounded border border-slate-600 bg-slate-800 px-2 py-1 text-sm text-slate-100" />
+                    ) : (
+                      faq.answer
+                    )}
+                  </td>
                   <td className="px-3 py-2 text-xs text-slate-400">{faq.created_at}</td>
+                  <td className="px-3 py-2">
+                    {editingFaqId === faq.id ? (
+                      <div className="flex gap-2">
+                        <button type="button" disabled={faqUpdating} onClick={() => void handleFaqUpdate()} className="rounded bg-emerald-600 px-2 py-1 text-xs font-medium text-white disabled:opacity-50">{faqUpdating ? "Saving..." : "Save"}</button>
+                        <button type="button" onClick={handleFaqCancelEdit} className="rounded bg-slate-700 px-2 py-1 text-xs font-medium text-slate-200">Cancel</button>
+                      </div>
+                    ) : (
+                      <div className="flex gap-2">
+                        <button type="button" onClick={() => handleFaqEditStart(faq)} className="rounded bg-slate-700 px-2 py-1 text-xs font-medium text-slate-200">Edit</button>
+                        <button type="button" disabled={faqDeletingId === faq.id} onClick={() => void handleFaqDelete(faq.id)} className="rounded bg-red-600 px-2 py-1 text-xs font-medium text-white disabled:opacity-50">{faqDeletingId === faq.id ? "Deleting..." : "Delete"}</button>
+                      </div>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
