@@ -314,6 +314,10 @@ class CallSession:
                 if len(_parts) > 1:
                     self.conversation[0]['content'] = self.conversation[0]['content'] + chr(10).join(_parts)
                     print('[KB] loaded for', FAQ_CLIENT_ID)
+                _op2 = (_kb.get('opening_script') or '').strip()
+                if _op2:
+                    self.greeting_text = 'Namaste, kya main owner ji se baat kar raha hoon? ' + _op2
+                    self.conversation[0]['content'] = self.conversation[0]['content'] + ' GREETING RULE: Default Ragini greeting mat bolna. Pehle poochho kya main owner ji se baat kar raha hoon, phir apna naam Hemant Khinchi ki team se batao, phir KB opening script bolo.'
         self._spawn(self._speak(self.greeting_text, self._generation, record_history=True))
 
     async def _handle_media(self, data: dict) -> None:
