@@ -650,3 +650,5 @@ class CallSession:
         await self.client.aclose()
 
 # POST-CALL RULE: Call khatam par status me se ek: Connected / Qualified / Site Visit / Closed / Lost. Callback bola to callback_datetime ISO me. ai_summary me 2-3 line: interested hai ya nahi, industry/business, owner name, kya baat hui.
+
+# NO-ANSWER RULE: Agar call pick nahi hui / connect nahi hui to status = No Answer, call_outcome = NO_ANSWER, ai_summary = Call did not connect / user did not pick. Khali mat chhodo.

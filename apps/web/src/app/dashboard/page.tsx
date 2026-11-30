@@ -258,6 +258,8 @@ export default function DashboardPage() {
       const json = await response.json().catch(() => ({}));
       if (!response.ok || json.error) {
         setErrorMsg(json.error || "Failed to trigger AI call.");
+        // Call laga hi nahi to status update karo - warna purana hi rahega
+        try { await fetch(`/api/leads/${lead.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "No Answer", call_outcome: "NO_ANSWER", ai_summary: "Call did not connect / user did not pick." }) }); setLeads((prev: Lead[]) => prev.map((x: Lead) => x.id === lead.id ? { ...x, status: "No Answer", call_outcome: "NO_ANSWER", ai_summary: "Call did not connect / user did not pick." } : x)); } catch {}
         return;
       }
 
@@ -324,6 +326,15 @@ export default function DashboardPage() {
     }
     setIsAutocalling(false); setAutocallMsg("✅ Autocall khatam.");
     (window as any).__stopAutocall = false;
+  }
+  async function handleDeleteDuplicate(dropId: string) {
+    if (!confirm("Delete this duplicate lead?")) return;
+    try {
+      const res = await fetch(`/api/leads/${dropId}`, { method: "DELETE" });
+      if (!res.ok) { setAutocallMsg("Delete failed - try again."); return; }
+      setLeads((prev: Lead[]) => prev.filter((x: Lead) => x.id !== dropId));
+      setAutocallMsg("Duplicate deleted - table updated. Now click Autocall All.");
+    } catch { setAutocallMsg("Delete failed."); }
   }
   function handleStopAutocall() { (window as any).__stopAutocall = true; setIsAutocalling(false); setAutocallMsg("⏹️ Autocall roka gaya."); }
 
@@ -579,7 +590,7 @@ export default function DashboardPage() {
                       Workspace Leads ({filteredLeads.length})
                     </h2>
                     <p className="card-subtitle">
-                      Update status, review call outcomes and trigger consented AI calls.                       <div style={{marginTop: 8, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap"}}>                         {(() => { const mp = new Map<string, Lead[]>(); leads.forEach((l: Lead) => { const ph = (l.phone || "").replace(/\D/g, "").slice(-10); if (!mp.has(ph)) mp.set(ph, []); mp.get(ph)!.push(l); }); const dups = [...mp.entries()].filter(([_, v]) => v.length > 1); if (dups.length === 0) return null; return (<div style={{background: "#fef3c7", border: "1px solid #f59e0b", padding: 12, borderRadius: 8, marginBottom: 8}}><b>⚠️ Duplicate Number Mila - Pehle Choose Karo:</b>{dups.map(([ph, arr]) => (<div key={ph} style={{marginTop: 6}}><b>{ph}</b> — {arr.map((x: Lead) => `${x.full_name} (${x.status})`).join("  VS  ")}<span style={{marginLeft: 8}}>→ Kaunsa rakhna hai? Us wale ko rakho, dusre wale ke ai_summary me DO NOT CALL likh do ya delete karo.</span></div>))}</div>); })()}
+                      Update status, review call outcomes and trigger consented AI calls.                       <div style={{marginTop: 8, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap"}}>                         {(() => { const mp = new Map<string, Lead[]>(); leads.forEach((l: Lead) => { const ph = (l.phone || "").replace(/\D/g, "").slice(-10); if (!mp.has(ph)) mp.set(ph, []); mp.get(ph)!.push(l); }); const dups = [...mp.entries()].filter(([_, v]) => v.length > 1); if (dups.length === 0) return null; return (<div style={{background: "#fef3c7", border: "1px solid #f59e0b", padding: 12, borderRadius: 8, marginBottom: 8}}><b>⚠️ Duplicate Number Found - Choose Which One To Keep:</b>{dups.map(([ph, arr]) => (<div key={ph} style={{marginTop: 6}}><b>{ph}</b> — {arr.map((x: Lead) => (<span key={x.id} style={{marginRight: 8}}>{x.full_name} ({x.status}) <button onClick={() => handleDeleteDuplicate(x.id)} style={{background: "#ef4444", color: "white", border: "none", padding: "2px 8px", borderRadius: 4, cursor: "pointer"}}>Delete</button></span>))}<span style={{marginLeft: 8}}>→ Keep one, delete the other:</span></div>))}</div>); })()}
                         <button onClick={handleAutocallAll} disabled={isAutocalling} style={{padding: "8px 16px", borderRadius: 8, background: isAutocalling ? "#999" : "#16a34a", color: "#fff", fontWeight: 700, cursor: isAutocalling ? "not-allowed" : "pointer", border: "none"}}>{isAutocalling ? `📞 Autocalling ${autocallIdx}/${autocallTotal}...` : "▶️ Autocall All"}</button>                         {isAutocalling && <button onClick={handleStopAutocall} style={{padding: "8px 16px", borderRadius: 8, background: "#dc2626", color: "#fff", fontWeight: 700, cursor: "pointer", border: "none"}}>⏹️ Stop</button>}                         {autocallMsg && <span style={{fontSize: 13}}>{autocallMsg}</span>}                       </div>
                     </p>
                   </div>
