@@ -18,7 +18,7 @@ type Lead = {
   email: string | null;
   property_interest: string | null;
   consent_given: boolean;
-  status: "new" | "contacted" | "qualified" | "site_visit" | "closed" | "lost";
+  status: "new" | "contacted" | "qualified" | "site_visit" | "closed" | "lost" | "No Answer" | "no_answer";
   created_at: string;
   call_outcome: CallOutcome | null;
   callback_datetime: string | null;
