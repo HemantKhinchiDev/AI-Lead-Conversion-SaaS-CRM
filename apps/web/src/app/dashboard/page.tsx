@@ -18,7 +18,7 @@ type Lead = {
   email: string | null;
   property_interest: string | null;
   consent_given: boolean;
-  status: "new" | "contacted" | "qualified" | "site_visit" | "closed" | "lost" | "No Answer" | "no_answer";
+  status: "new" | "contacted" | "qualified" | "site_visit" | "closed" | "lost" | "No Answer" | "no_answer" | "Do Not Call" | "do_not_call";
   created_at: string;
   call_outcome: CallOutcome | null;
   callback_datetime: string | null;
@@ -302,13 +302,13 @@ export default function DashboardPage() {
     const phones = leads.map((l: Lead) => (l.phone || "").replace(/\D/g, "").slice(-10));
     const seen = new Set<string>(); const dupes: string[] = [];
     for (const ph of phones) { if (seen.has(ph)) dupes.push(ph); else seen.add(ph); }
-    // DO NOT CALL wale ko pehle se nikaal do
-    // RAW list me duplicate check - DO NOT CALL wala bhi count hoga, taaki banner dikhe
+    // Lost / Closed wale ko pehle se nikaal do - ai_summary me DO NOT CALL nahi likhenge
+    // RAW list me duplicate check - Lost wala bhi count hoga, taaki banner dikhe
     const rawPhones = leads.map((l: Lead) => (l.phone || "").replace(/\D/g, "").slice(-10));
     const rawSeen = new Set<string>(); let rawHasDup = false;
     for (const ph of rawPhones) { if (rawSeen.has(ph)) rawHasDup = true; else rawSeen.add(ph); }
     if (rawHasDup) { setAutocallMsg("⚠️ List me Duplicate number hai - upar banner me choose karo kaunsa rakhna hai, tabhi Autocall chalega."); return; }
-    const cleanLeads = leads.filter((l: Lead) => !(l.ai_summary || "").includes("DO NOT CALL"));
+    const cleanLeads = leads.filter((l: Lead) => l.status !== "lost" && l.status !== "closed" && l.status !== "Do Not Call" && l.status !== "do_not_call");
     const cleanPhones = cleanLeads.map((l: Lead) => (l.phone || "").replace(/\D/g, "").slice(-10));
     const seen2 = new Set<string>(); let hasDup = false;
     for (const ph of cleanPhones) { if (seen2.has(ph)) hasDup = true; else seen2.add(ph); }
