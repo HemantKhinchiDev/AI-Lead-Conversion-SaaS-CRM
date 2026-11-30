@@ -312,7 +312,7 @@ class CallSession:
                         if isinstance(_f, dict) and _f.get('question') and _f.get('answer'):
                             _parts.append('Q: ' + str(_f.get('question')) + ' A: ' + str(_f.get('answer')))
                 if len(_parts) > 1:
-                    self.conversation[0]['content'] = self.conversation[0]['content'] + NL.join(_parts)
+                    self.conversation[0]['content'] = self.conversation[0]['content'] + chr(10).join(_parts)
                     print('[KB] loaded for', FAQ_CLIENT_ID)
         self._spawn(self._speak(self.greeting_text, self._generation, record_history=True))
 
