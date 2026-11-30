@@ -1,12 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { getSupabaseClient } from "../lib/supabase";
 
 type KnowledgeFaq = {
   question?: string;
   answer?: string;
+};
+
+type FaqRow = {
+  id: string;
+  question: string;
+  answer: string;
+  created_at: string;
 };
 
 type KnowledgeBase = {
@@ -65,6 +72,43 @@ export default function TrainAgentCard() {
     state: "success" | "error";
     text: string;
   } | null>(null);
+  const [faqRows, setFaqRows] = useState<FaqRow[]>([]);
+
+  useEffect(() => {
+    const supabase = getSupabaseClient();
+    if (!supabase) return;
+
+    void (async () => {
+      const { data: authData, error: authError } = await supabase.auth.getUser();
+      if (authError || !authData?.user) {
+        console.error("FAQ list auth failed:", authError ?? "No authenticated user");
+        return;
+      }
+
+      const { data: membership, error: membershipError } = await supabase
+        .from("users")
+        .select("tenant_id")
+        .eq("id", authData.user.id)
+        .maybeSingle();
+
+      const tenantId = typeof membership?.tenant_id === "string" ? membership.tenant_id : "";
+      if (membershipError || !tenantId) {
+        console.error("FAQ list tenant lookup failed:", membershipError ?? "No tenant membership found");
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("faqs")
+        .select("id, question, answer, created_at")
+        .eq("client_id", tenantId);
+
+      if (error) {
+        console.error("FAQ list failed:", error);
+        return;
+      }
+      setFaqRows((data ?? []) as FaqRow[]);
+    })();
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -351,6 +395,34 @@ export default function TrainAgentCard() {
           </p>
         )}
       </form>
+
+      <div className="mt-6">
+        <h3 className="mb-2 text-sm font-semibold text-slate-200">FAQ List</h3>
+        {faqRows.length === 0 ? (
+          <p className="text-sm text-slate-400">No FAQs saved yet.</p>
+        ) : (
+          <table className="w-full border-collapse text-left text-sm text-slate-200">
+            <thead>
+              <tr className="border-b border-slate-700 text-xs uppercase tracking-wide text-slate-400">
+                <th className="px-3 py-2 font-medium">ID</th>
+                <th className="px-3 py-2 font-medium">Question</th>
+                <th className="px-3 py-2 font-medium">Answer</th>
+                <th className="px-3 py-2 font-medium">Created at</th>
+              </tr>
+            </thead>
+            <tbody>
+              {faqRows.map((faq) => (
+                <tr key={faq.id} className="border-b border-slate-800 align-top">
+                  <td className="px-3 py-2 font-mono text-xs text-slate-400">{faq.id}</td>
+                  <td className="px-3 py-2">{faq.question}</td>
+                  <td className="px-3 py-2">{faq.answer}</td>
+                  <td className="px-3 py-2 text-xs text-slate-400">{faq.created_at}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
     </section>
   );
 }
