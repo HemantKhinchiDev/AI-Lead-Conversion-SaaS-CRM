@@ -137,10 +137,16 @@ export async function POST(req: Request) {
     const vobizConfig = getVobizConfig();
     const vobizDestination = normalizeVobizNumber(lead.phone);
     const vobizAnswerUrl = resolveVobizAnswerUrl(req, voiceSettings);
+    const vobizHangupUrl = (() => {
+      try {
+        const u = new URL(vobizAnswerUrl);
+        return `${u.origin}/api/voice/webhook`;
+      } catch { return ""; }
+    })();
 
     if (vobizConfig && vobizDestination && vobizAnswerUrl) {
       const dispatch = await placeVobizCall(
-        { to: vobizDestination, answerUrl: vobizAnswerUrl },
+        { to: vobizDestination, answerUrl: vobizAnswerUrl, hangupUrl: vobizHangupUrl },
         { config: { ...vobizConfig, answerUrl: vobizAnswerUrl } }
       );
 

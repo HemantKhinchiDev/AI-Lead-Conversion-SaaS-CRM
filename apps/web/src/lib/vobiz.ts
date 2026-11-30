@@ -8,6 +8,7 @@ export type VobizConfig = {
 export type PlaceVobizCallInput = {
   to: string;
   answerUrl?: string;
+  hangupUrl?: string;
 };
 
 export type PlaceVobizCallResult = {
@@ -118,6 +119,7 @@ export type VobizApiConfig = {
 export type VobizCallRequest = {
   to: string;
   answerUrl: string;
+  hangupUrl?: string;
 };
 
 export type VobizCallDispatch = {
@@ -231,6 +233,8 @@ export async function startVobizCall(
           to: destination,
           answer_url: answerUrl,
           answer_method: "POST",
+          hangup_url: (input.hangupUrl ?? "").trim() || undefined,
+          hangup_method: "POST",
         }),
         signal: controller.signal,
       }
@@ -407,6 +411,8 @@ export async function placeVobizCall(
           to: destination,
           answer_url: answerUrl,
           answer_method: "POST",
+          hangup_url: (input.hangupUrl ?? "").trim() || undefined,
+          hangup_method: "POST",
         }),
         signal: controller.signal,
       }
