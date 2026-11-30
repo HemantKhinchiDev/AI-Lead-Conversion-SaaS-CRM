@@ -87,6 +87,22 @@ async def fetch_agent_config(client_id):
         return {}
 
 
+async def fetch_knowledge_base(client_id):
+    if not client_id or not SUPABASE_URL or not SUPABASE_KEY:
+        return {}
+    try:
+        async with httpx.AsyncClient(timeout=8.0) as http:
+            r = await http.get(SUPABASE_URL + '/rest/v1/knowledge_bases', headers={'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY}, params={'tenant_id': 'eq.' + client_id, 'select': 'business_name,call_goal,custom_script,opening_script,closing_script,business_profile,faqs', 'limit': '1'})
+            if r.status_code != 200:
+                print('[KB] fetch failed', r.status_code)
+                return {}
+            d = r.json()
+            return d[0] if d else {}
+    except Exception as e:
+        print('[KB] err', e)
+        return {}
+
+
 def is_filler_only(text: str) -> bool:
     cleaned = re.sub(r"[^\w\s\u0900-\u097F\u0A80-\u0AFF]", "", text.lower()).strip()
     if not cleaned:
@@ -274,6 +290,30 @@ class CallSession:
                     self.greeting_text = "Namaste, main " + _biz + " se " + _agn + " bol rahi hoon. Kaise hain aap?"
                 elif _own:
                     self.greeting_text = "Namaste, main " + _own + " ji ki taraf se " + _agn + " bol rahi hoon. Kaise hain aap?"
+        if FAQ_CLIENT_ID:
+            _kb = await fetch_knowledge_base(FAQ_CLIENT_ID)
+            if _kb:
+                _parts = ['Knowledge Base - isko sabse pehle follow karo:']
+                _cs = (_kb.get('custom_script') or '').strip()
+                if _cs:
+                    _parts.append('Custom Script: ' + _cs)
+                _op = (_kb.get('opening_script') or '').strip()
+                if _op:
+                    _parts.append('Opening Script: ' + _op)
+                _cl = (_kb.get('closing_script') or '').strip()
+                if _cl:
+                    _parts.append('Closing Script: ' + _cl)
+                _goal = (_kb.get('call_goal') or '').strip()
+                if _goal:
+                    _parts.append('Call Goal: ' + _goal)
+                _kfaqs = _kb.get('faqs') or []
+                if isinstance(_kfaqs, list):
+                    for _f in _kfaqs:
+                        if isinstance(_f, dict) and _f.get('question') and _f.get('answer'):
+                            _parts.append('Q: ' + str(_f.get('question')) + ' A: ' + str(_f.get('answer')))
+                if len(_parts) > 1:
+                    self.conversation[0]['content'] = self.conversation[0]['content'] + NL.join(_parts)
+                    print('[KB] loaded for', FAQ_CLIENT_ID)
         self._spawn(self._speak(self.greeting_text, self._generation, record_history=True))
 
     async def _handle_media(self, data: dict) -> None:
