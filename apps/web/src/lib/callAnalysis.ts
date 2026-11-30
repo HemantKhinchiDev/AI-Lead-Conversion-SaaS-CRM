@@ -138,7 +138,7 @@ export function buildFallbackAnalysis(transcript: string, callStatus = ""): Call
     NO_ANSWER_STATUSES.has(status) ||
     /\bno answer\b|\bnot answered\b|\bvoicemail\b|\brang out\b|\bno one picked\b/i.test(transcript);
   const declined =
-    /\bnot interested\b|\bno thanks\b|\bno thank you\b|\bnot looking\b|\bdo not (want|need)\b|\bdon't (want|need)\b|नहीं|નહીં/i.test(
+    /\bnot interested\b|\bno thanks\b|\bno thank you\b|\bnot looking\b|\bdo not (want|need)\b|\bdon't (want|need)\b|\bdon't call\b|\bdo not call\b|interest\s*nahi|nahi\s*chahiye|mat\s*(karo|karna)|dobara\s*mat|फिर\s*मत|मत\s*करो/i.test(
       transcript
     );
   const interested =
@@ -146,17 +146,18 @@ export function buildFallbackAnalysis(transcript: string, callStatus = ""): Call
       transcript
     );
   const callback =
-    /\bcall ?back\b|\bcallback\b|\bcall me\b|\bcontact me\b|संपर्क|कॉल|સંપર્ક|કૉલ/i.test(transcript);
+    /\bcall ?back\b|\bcallback\b|\bcall me\b|\bcontact me\b|call\s*(karna|karo|kare|later|tomorrow)|kal\s*(sham|subah|call|baat)|baad\s*me\s*(call|baat)|abhi\s*time\s*nahi|time\s*nahi\s*hai|sham\s*ko\s*call|kal\s*call|संपर्क|कॉल|कल\s*शाम|कल\s*सुबह|बाद\s*में\s*कॉल|अभी\s*टाइम\s*नहीं|સંપર્ક|કૉલ|કાલે/i.test(transcript);
 
   let callOutcome: CallOutcome;
   if (noAnswer) {
     callOutcome = "NO_ANSWER";
-  } else if (declined) {
-    callOutcome = "NOT_INTERESTED";
+  } else if (callback && !/\bdon't call\b|\bdo not call\b|dobara\s*mat/i.test(transcript)) {
+    // Kal sham / abhi time nahi = callback, rejection nahi
+    callOutcome = "CALLBACK_REQUESTED";
   } else if (interested) {
     callOutcome = "INTERESTED";
-  } else if (callback) {
-    callOutcome = "CALLBACK_REQUESTED";
+  } else if (declined) {
+    callOutcome = "NOT_INTERESTED";
   } else {
     callOutcome = "NOT_INTERESTED";
   }
@@ -199,6 +200,8 @@ async function extractWithGroq(
     '{"call_outcome":string,"callback_datetime":string,"ai_summary":string}',
     'call_outcome must be exactly one of "INTERESTED", "NOT_INTERESTED", "CALLBACK_REQUESTED", "NO_ANSWER".',
     "If the lead explicitly expresses interest, choose INTERESTED even when they also ask for a callback.",
+    "If the lead says call tomorrow / kal sham / kal subah / baad me call / abhi time nahi hai, choose CALLBACK_REQUESTED, never NOT_INTERESTED.",
+    "Do NOT choose NOT_INTERESTED just because the lead said nahi / not now / abhi nahi - that alone is a callback.",
     "callback_datetime must be a valid ISO 8601 date-time derived only from an agreed time in the transcript, or an empty string.",
     "ai_summary must be one short factual sentence.",
     "Use only the supplied transcript. Never invent prices, availability, appointments, names, or commitments.",
