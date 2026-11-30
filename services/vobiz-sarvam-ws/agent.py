@@ -87,6 +87,38 @@ async def fetch_agent_config(client_id):
         return {}
 
 
+async def fetch_lead_by_phone(phone):
+    try:
+        import httpx
+        url = SUPABASE_URL + "/rest/v1/leads"
+        h = {"apikey": SUPABASE_SERVICE_KEY, "Authorization": "Bearer " + SUPABASE_SERVICE_KEY}
+        digits = "".join(c for c in (phone or "") if c.isdigit())[-10:]
+        r = httpx.get(url, headers=h, params={"select": "id,full_name,phone,business_name,status,call_outcome,callback_datetime,ai_summary", "phone": "like.*" + digits, "tenant_id": "eq." + FAQ_CLIENT_ID, "limit": "10"}, timeout=10)
+        rows = r.json() if r.status_code == 200 else []
+        # DO NOT CALL wale ko nikaal do
+        rows = [x for x in rows if "DO NOT CALL" not in (x.get("ai_summary") or "")]
+        if len(rows) > 1:
+            print(f"[LEAD] DUPLICATE ALERT {digits} - {len(rows)} leads, CALL BLOCKED")
+            return None
+        return rows[0] if rows else None
+    except Exception as e:
+        print("[LEAD] fetch fail", e)
+        return None
+
+async def update_lead_postcall(lead_id, status_val, callback_dt, summary):
+    try:
+        import httpx
+        url = SUPABASE_URL + "/rest/v1/leads"
+        h = {"apikey": SUPABASE_SERVICE_KEY, "Authorization": "Bearer " + SUPABASE_SERVICE_KEY, "Content-Type": "application/json", "Prefer": "return=minimal"}
+        # call_outcome me sirf 4 allowed: INTERESTED / NOT_INTERESTED / CALLBACK_REQUESTED / NO_ANSWER
+        _map = {"Connected": "INTERESTED", "Qualified": "INTERESTED", "Site Visit": "INTERESTED", "Closed": "INTERESTED", "Lost": "NOT_INTERESTED"}
+        _oc = "CALLBACK_REQUESTED" if callback_dt else _map.get(status_val, "NO_ANSWER")
+        body = {"status": status_val, "call_outcome": _oc, "callback_datetime": callback_dt, "ai_summary": summary}
+        r = httpx.patch(url, headers=h, params={"id": "eq." + lead_id}, json=body, timeout=10)
+        print("[LEAD] post-call update", r.status_code, lead_id, status_val, _oc)
+    except Exception as e:
+        print("[LEAD] update fail", e)
+
 async def fetch_knowledge_base(client_id):
     if not client_id or not SUPABASE_URL or not SUPABASE_KEY:
         return {}
@@ -317,7 +349,7 @@ class CallSession:
                 _op2 = (_kb.get('opening_script') or '').strip()
                 if _op2:
                     self.greeting_text = 'Namaste, kya main owner ji se baat kar raha hoon? ' + _op2
-                    self.conversation[0]['content'] = self.conversation[0]['content'] + ' GREETING RULE: Default Ragini greeting mat bolna. Pehle poochho kya main owner ji se baat kar raha hoon, phir apna naam Hemant Khinchi ki team se batao, phir KB opening script bolo.'
+                    self.conversation[0]["content"] = self.conversation[0]["content"] + " GREETING RULE: Greeting CHHOTA rakho, poora script mat bolo. Pehle lead ka naam confirm karo, phir apna naam batao, phir ruko - user ke jawab ke baad hi aage bolo."
         self._spawn(self._speak(self.greeting_text, self._generation, record_history=True))
 
     async def _handle_media(self, data: dict) -> None:
@@ -616,3 +648,5 @@ class CallSession:
         if self.registry is not None and self.stream_id:
             self.registry.pop(self.stream_id, None)
         await self.client.aclose()
+
+# POST-CALL RULE: Call khatam par status me se ek: Connected / Qualified / Site Visit / Closed / Lost. Callback bola to callback_datetime ISO me. ai_summary me 2-3 line: interested hai ya nahi, industry/business, owner name, kya baat hui.

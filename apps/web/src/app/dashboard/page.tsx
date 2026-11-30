@@ -90,6 +90,10 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [callingLeadId, setCallingLeadId] = useState<string>("");
+  const [isAutocalling, setIsAutocalling] = useState(false);
+  const [autocallIdx, setAutocallIdx] = useState(0);
+  const [autocallTotal, setAutocallTotal] = useState(0);
+  const [autocallMsg, setAutocallMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState<string>("");
   const [successMsg, setSuccessMsg] = useState<string>("");
   const historyRequestRef = useRef(0);
@@ -290,6 +294,33 @@ export default function DashboardPage() {
       setCallingLeadId("");
     }
   }
+
+  async function handleAutocallAll() {
+    // GATE 1: Duplicate check - upload pe hi filter, bich me nahi atkega
+    const phones = leads.map((l: Lead) => (l.phone || "").replace(/\D/g, "").slice(-10));
+    const seen = new Set<string>(); const dupes: string[] = [];
+    for (const ph of phones) { if (seen.has(ph)) dupes.push(ph); else seen.add(ph); }
+    // DO NOT CALL wale ko pehle se nikaal do
+    const cleanLeads = leads.filter((l: Lead) => !(l.ai_summary || "").includes("DO NOT CALL"));
+    const cleanPhones = cleanLeads.map((l: Lead) => (l.phone || "").replace(/\D/g, "").slice(-10));
+    const seen2 = new Set<string>(); let hasDup = false;
+    for (const ph of cleanPhones) { if (seen2.has(ph)) hasDup = true; else seen2.add(ph); }
+    if (hasDup) { setAutocallMsg("⚠️ Duplicate mila - pehle Duplicate saaf karo, tabhi Autocall chalega."); return; }
+    // GATE 2: Queue - sirf callable status
+    const queue = cleanLeads.filter((l: Lead) => ["new","qualified","contacted"].includes((l.status || "").toLowerCase()));
+    if (queue.length === 0) { setAutocallMsg("Koi callable lead nahi hai."); return; }
+    setIsAutocalling(true); setAutocallTotal(queue.length); setAutocallMsg(`Autocall shuru - ${queue.length} leads`);
+    for (let i = 0; i < queue.length; i++) {
+      if ((window as any).__stopAutocall) break;
+      setAutocallIdx(i + 1);
+      setAutocallMsg(`Call ${i+1}/${queue.length} - ${queue[i].full_name} (${queue[i].phone})`);
+      await handleTriggerVoiceCall(queue[i]);
+      if (i < queue.length - 1) await new Promise(r => setTimeout(r, 30000)); // 30 sec gap
+    }
+    setIsAutocalling(false); setAutocallMsg("✅ Autocall khatam.");
+    (window as any).__stopAutocall = false;
+  }
+  function handleStopAutocall() { (window as any).__stopAutocall = true; setIsAutocalling(false); setAutocallMsg("⏹️ Autocall roka gaya."); }
 
   async function handleOpenCallHistory(lead: Lead) {
     const requestId = ++historyRequestRef.current;
@@ -543,7 +574,7 @@ export default function DashboardPage() {
                       Workspace Leads ({filteredLeads.length})
                     </h2>
                     <p className="card-subtitle">
-                      Update status, review call outcomes and trigger consented AI calls.
+                      Update status, review call outcomes and trigger consented AI calls.\n                      <div style={{marginTop: 8, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap"}}>\n                        <button onClick={handleAutocallAll} disabled={isAutocalling} style={{padding: "8px 16px", borderRadius: 8, background: isAutocalling ? "#999" : "#16a34a", color: "#fff", fontWeight: 700, cursor: isAutocalling ? "not-allowed" : "pointer", border: "none"}}>{isAutocalling ? `📞 Autocalling ${autocallIdx}/${autocallTotal}...` : "▶️ Autocall All"}</button>\n                        {isAutocalling && <button onClick={handleStopAutocall} style={{padding: "8px 16px", borderRadius: 8, background: "#dc2626", color: "#fff", fontWeight: 700, cursor: "pointer", border: "none"}}>⏹️ Stop</button>}\n                        {autocallMsg && <span style={{fontSize: 13}}>{autocallMsg}</span>}\n                      </div>
                     </p>
                   </div>
                   <input
