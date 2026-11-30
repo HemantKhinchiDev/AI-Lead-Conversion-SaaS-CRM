@@ -145,46 +145,8 @@ export async function POST(req: Request) {
     })();
 
     if (vobizConfig && vobizDestination && vobizAnswerUrl) {
-      const dispatch = await placeVobizCall(
-        { to: vobizDestination, answerUrl: vobizAnswerUrl, hangupUrl: vobizHangupUrl },
-        { config: { ...vobizConfig, answerUrl: vobizAnswerUrl } }
-      );
-
-      if (!dispatch.ok) {
-        const { data: failedRow } = await supabase
-          .from("call_logs")
-          .insert([
-            {
-              tenant_id: tenantId,
-              user_id: userData.user.id,
-              lead_id: lead.id,
-              provider: "vobiz",
-              mode: "live",
-              call_status: "failed",
-              duration_seconds: 0,
-              transcript: null,
-              ai_summary: `Vobiz outbound call failed: ${dispatch.error ?? "unknown error"}`,
-              next_action: "retry",
-            },
-          ])
-          .select()
-          .single();
-
-        return NextResponse.json(
-          {
-            error: dispatch.error ?? "Vobiz call failed",
-            call_id: failedRow?.id ?? null,
-            mode: "live",
-            provider: "vobiz",
-          },
-          { status: 502 }
-        );
-      }
-
-      const providerCallSuffix = dispatch.providerCallId
-        ? ` Provider call ID: ${dispatch.providerCallId}`
-        : "";
-      const { data: callRow, error: insertErr } = await supabase
+      // 1. Pehle call_logs banao taaki hangup_url me call_id de sake
+      const { data: callRowPre, error: preErr } = await supabase
         .from("call_logs")
         .insert([
           {
@@ -196,32 +158,33 @@ export async function POST(req: Request) {
             call_status: "queued",
             duration_seconds: 0,
             transcript: null,
-            ai_summary: `Outbound AI call queued via Vobiz.${providerCallSuffix}`,
+            ai_summary: "Outbound AI call queued via Vobiz.",
             next_action: "await_webhook",
           },
         ])
         .select()
         .single();
-
-      if (insertErr) {
-        return NextResponse.json({ error: insertErr.message }, { status: 500 });
+      if (preErr || !callRowPre) {
+        return NextResponse.json({ error: preErr?.message ?? "Could not create call log" }, { status: 500 });
       }
-
-      await supabase
-        .from("leads")
-        .update({ status: "contacted", updated_at: new Date().toISOString() })
-        .eq("id", lead.id)
-        .eq("tenant_id", tenantId);
-
-      return NextResponse.json({
-        call_id: callRow.id,
-        status: callRow.call_status,
-        ai_summary: callRow.ai_summary,
-        mode: "live",
-        provider: "vobiz",
-        provider_call_id: dispatch.providerCallId ?? null,
-        voice_settings: voiceSettings,
-      });
+      const vobizHangupUrlWithId = (() => {
+        try {
+          const u = new URL(vobizAnswerUrl);
+          return `${u.origin}/api/voice/webhook?call_id=${encodeURIComponent(String(callRowPre.id))}`;
+        } catch { return vobizHangupUrl; }
+      })();
+      const dispatch = await placeVobizCall(
+        { to: vobizDestination, answerUrl: vobizAnswerUrl, hangupUrl: vobizHangupUrlWithId },
+        { config: { ...vobizConfig, answerUrl: vobizAnswerUrl } }
+      );
+      if (!dispatch.ok) {
+        await supabase.from("call_logs").update({ call_status: "failed", ai_summary: `Vobiz outbound call failed: ${dispatch.error ?? "unknown error"}` }).eq("id", callRowPre.id);
+        return NextResponse.json({ error: dispatch.error ?? "Vobiz call failed", call_id: callRowPre.id, mode: "live", provider: "vobiz" }, { status: 502 });
+      }
+      const providerCallSuffix = dispatch.providerCallId ? ` Provider call ID: ${dispatch.providerCallId}` : "";
+      await supabase.from("call_logs").update({ ai_summary: `Outbound AI call queued via Vobiz.${providerCallSuffix}` }).eq("id", callRowPre.id);
+      // NOTE: leads status yahan change nahi karenge - webhook hangup pe hi update hoga
+      return NextResponse.json({ call_id: callRowPre.id, status: "queued", ai_summary: `Outbound AI call queued via Vobiz.${providerCallSuffix}`, mode: "live", provider: "vobiz", provider_call_id: dispatch.providerCallId ?? null, voice_settings: voiceSettings });
     }
 
     const plivoConfig = getPlivoConfig();
