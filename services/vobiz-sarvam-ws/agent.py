@@ -348,7 +348,7 @@ class CallSession:
                     print('[KB] loaded for', FAQ_CLIENT_ID)
                 _op2 = (_kb.get('opening_script') or '').strip()
                 if _op2:
-                    self.greeting_text = 'Namaste, kya main owner ji se baat kar raha hoon? ' + _op2
+                    self.greeting_text = "Namaste, main Priya bol rahi hoon, 1 minute milega?"  # CHHOTA greeting - lamba KB opening mat bolo
                     self.conversation[0]["content"] = self.conversation[0]["content"] + " GREETING RULE: Greeting CHHOTA rakho, poora script mat bolo. Pehle lead ka naam confirm karo, phir apna naam batao, phir ruko - user ke jawab ke baad hi aage bolo."
         self._spawn(self._speak(self.greeting_text, self._generation, record_history=True))
 
