@@ -19,14 +19,15 @@ async function getTenant(request: Request) {
   if (!membership?.tenant_id) return { error: "No tenant found" };
   return { supabase, tenant_id: membership.tenant_id };
 }
-export async function DELETE(request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth: any = await getTenant(request);
   if (auth.error) return NextResponse.json({ error: auth.error }, { status: 401 });
-  const { error } = await auth.supabase.from("leads").delete().eq("id", params.id).eq("tenant_id", auth.tenant_id);
+  const { id } = await params;
+  const { error } = await auth.supabase.from("leads").delete().eq("id", id).eq("tenant_id", auth.tenant_id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
 }
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth: any = await getTenant(request);
   if (auth.error) return NextResponse.json({ error: auth.error }, { status: 401 });
   const body = await request.json();
@@ -35,7 +36,8 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   if (body.call_outcome) patch.call_outcome = body.call_outcome;
   if (body.ai_summary) patch.ai_summary = body.ai_summary;
   if (body.callback_datetime) patch.callback_datetime = body.callback_datetime;
-  const { error } = await auth.supabase.from("leads").update(patch).eq("id", params.id).eq("tenant_id", auth.tenant_id);
+  const { id } = await params;
+  const { error } = await auth.supabase.from("leads").update(patch).eq("id", id).eq("tenant_id", auth.tenant_id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
 }
