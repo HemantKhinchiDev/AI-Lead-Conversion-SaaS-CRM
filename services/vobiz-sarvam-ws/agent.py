@@ -71,6 +71,22 @@ async def fetch_client_faqs(client_id):
         return []
 
 
+async def fetch_agent_config(client_id):
+    if not client_id or not SUPABASE_URL or not SUPABASE_KEY:
+        return {}
+    try:
+        async with httpx.AsyncClient(timeout=8.0) as http:
+            r = await http.get(SUPABASE_URL + "/rest/v1/agent_configs", headers={"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY}, params={"client_id": "eq." + client_id, "select": "business_name,owner_name,agent_name,greeting_template,pitch_template", "limit": "1"})
+            if r.status_code != 200:
+                print("[CFG] fetch failed", r.status_code)
+                return {}
+            data = r.json()
+            return data[0] if data else {}
+    except Exception as e:
+        print("[CFG] err", e)
+        return {}
+
+
 def is_filler_only(text: str) -> bool:
     cleaned = re.sub(r"[^\w\s\u0900-\u097F\u0A80-\u0AFF]", "", text.lower()).strip()
     if not cleaned:
@@ -178,6 +194,9 @@ class CallSession:
         self.client = VoicePipelineClient()
         self.conversation = [{"role": "system", "content": SYSTEM_PROMPT}]
         self.faq_text = ""
+        self.agent_config = {}
+        self.greeting_text = GREETING
+        self.pitch_text = ""
         self._last_assistant_reply = ""
         self._audio = bytearray()
         self._rms_weighted_sum = 0.0
@@ -234,7 +253,28 @@ class CallSession:
                     _lines.append("Q: " + _q + "\nA: " + _a)
                 self.faq_text = "\n".join(_lines)
                 self.conversation[0]["content"] = SYSTEM_PROMPT + "\n" + self.faq_text
-        self._spawn(self._speak(GREETING, self._generation, record_history=True))
+        if FAQ_CLIENT_ID:
+            _cfg = await fetch_agent_config(FAQ_CLIENT_ID)
+            if _cfg:
+                self.agent_config = _cfg
+                _biz = (_cfg.get("business_name") or "").strip()
+                _own = (_cfg.get("owner_name") or "").strip()
+                _agn = (_cfg.get("agent_name") or "Ragini").strip() or "Ragini"
+                _tpl = (_cfg.get("greeting_template") or "").strip()
+                _pitch = (_cfg.get("pitch_template") or "").strip()
+                if _pitch:
+                    _pitch2 = _pitch.replace("{business}", _biz).replace("{owner}", _own).replace("{agent}", _agn)
+                    self.pitch_text = "Business pitch: " + _pitch2
+                    self.conversation[0]["content"] = self.conversation[0]["content"] + "\n" + self.pitch_text
+                if _tpl:
+                    self.greeting_text = _tpl.replace("{business}", _biz or "hamari company").replace("{owner}", _own or "owner").replace("{agent}", _agn).replace("{name}", _own or "aap")
+                elif _biz and _own:
+                    self.greeting_text = "Namaste, main " + _biz + " se " + _agn + " bol rahi hoon, " + _own + " ji ki taraf se. Kaise hain aap?"
+                elif _biz:
+                    self.greeting_text = "Namaste, main " + _biz + " se " + _agn + " bol rahi hoon. Kaise hain aap?"
+                elif _own:
+                    self.greeting_text = "Namaste, main " + _own + " ji ki taraf se " + _agn + " bol rahi hoon. Kaise hain aap?"
+        self._spawn(self._speak(self.greeting_text, self._generation, record_history=True))
 
     async def _handle_media(self, data: dict) -> None:
         media = data.get("media") or {}
@@ -335,6 +375,10 @@ class CallSession:
         self.conversation[0]["content"] = f"{SYSTEM_PROMPT}\n{directive}"
         if self.faq_text:
             self.conversation[0]["content"] = self.conversation[0]["content"] + "\n" + self.faq_text
+        if self.pitch_text:
+            self.conversation[0]["content"] = self.conversation[0]["content"] + "\n" + self.pitch_text
+        if self.pitch_text:
+            self.conversation[0]["content"] = self.conversation[0]["content"] + "\n" + self.pitch_text
         self.conversation.append({
             "role": "user",
             "content": f"{transcript}\n({directive})",
