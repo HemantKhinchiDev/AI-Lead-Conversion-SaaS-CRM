@@ -315,8 +315,13 @@ export default function TrainAgentCard() {
     if (!supabase) return;
     const { data: authData } = await supabase.auth.getUser();
     if (!authData?.user) return;
-    const { data: membership } = await supabase.from("tenant_memberships").select("tenant_id").eq("user_id", authData.user.id).maybeSingle();
-    const tenantId = typeof membership?.tenant_id === "string" ? membership.tenant_id : "";
+    let tenantId = "";
+    const { data: userRow } = await supabase.from("users").select("tenant_id").eq("id", authData.user.id).maybeSingle();
+    if (typeof userRow?.tenant_id === "string") tenantId = userRow.tenant_id;
+    if (!tenantId) {
+      const { data: membership } = await supabase.from("tenant_memberships").select("tenant_id").eq("user_id", authData.user.id).maybeSingle();
+      if (typeof membership?.tenant_id === "string") tenantId = membership.tenant_id;
+    }
     if (!tenantId) return;
     const { data } = await supabase.from("agent_configs").select("business_name,owner_name,agent_name,greeting_template,pitch_template").eq("client_id", tenantId).maybeSingle();
     if (data) {
@@ -335,8 +340,13 @@ export default function TrainAgentCard() {
     if (!supabase) { setCfgMessage("Supabase not configured."); setCfgSaving(false); return; }
     const { data: authData } = await supabase.auth.getUser();
     if (!authData?.user) { setCfgMessage("Please sign in."); setCfgSaving(false); return; }
-    const { data: membership } = await supabase.from("tenant_memberships").select("tenant_id").eq("user_id", authData.user.id).maybeSingle();
-    const tenantId = typeof membership?.tenant_id === "string" ? membership.tenant_id : "";
+    let tenantId = "";
+    const { data: userRow } = await supabase.from("users").select("tenant_id").eq("id", authData.user.id).maybeSingle();
+    if (typeof userRow?.tenant_id === "string") tenantId = userRow.tenant_id;
+    if (!tenantId) {
+      const { data: membership } = await supabase.from("tenant_memberships").select("tenant_id").eq("user_id", authData.user.id).maybeSingle();
+      if (typeof membership?.tenant_id === "string") tenantId = membership.tenant_id;
+    }
     if (!tenantId) { setCfgMessage("No tenant found."); setCfgSaving(false); return; }
     const { error } = await supabase.from("agent_configs").upsert({ client_id: tenantId, business_name: cfgBusiness.trim() || null, owner_name: cfgOwner.trim() || null, agent_name: cfgAgent.trim() || null, greeting_template: cfgGreeting.trim() || null, pitch_template: cfgPitch.trim() || null }, { onConflict: "client_id" });
     if (error) setCfgMessage("Save failed: " + error.message);
