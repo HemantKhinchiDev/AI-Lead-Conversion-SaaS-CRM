@@ -128,7 +128,6 @@ export async function POST(request: Request): Promise<Response> {
         .update({
           Lead_name: lead.Lead_name,
           Phone_number: lead.Phone_number,
-          consent_given: lead.consent_given,
           status: lead.status,
         })
         .eq("id", existingByRow.id)
@@ -153,9 +152,7 @@ export async function POST(request: Request): Promise<Response> {
       tenant_id: tenantId,
       Lead_name: lead.Lead_name,
       Phone_number: lead.Phone_number,
-      consent_given: lead.consent_given,
       status: lead.status,
-      source: sheetId ? "google_sheet_import" : lead.source,
       sheet_id: sheetId || null,
       sheet_row_index: rowIndex,
     });
