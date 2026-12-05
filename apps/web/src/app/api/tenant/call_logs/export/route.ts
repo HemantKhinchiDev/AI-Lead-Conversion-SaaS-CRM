@@ -10,7 +10,7 @@ const CSV_COLUMNS = [
   "call_status",
   "duration_seconds",
   "transcript",
-  "ai_summary",
+  "AI_Summary",
   "next_action",
   "estimated_cost_inr",
   "mode",

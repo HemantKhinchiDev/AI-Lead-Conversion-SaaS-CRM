@@ -124,7 +124,7 @@ function normalizeHeader(header) {
 }
 
 const HEADER_ALIASES = {
-  full_name: ["full_name", "name", "customer_name", "lead_name", "contact_name"],
+  Lead_name: ["Lead_name", "name", "customer_name", "lead_name", "contact_name"],
   phone: ["phone", "mobile", "phone_number", "mobile_number", "contact_number", "whatsapp"],
   source: ["source", "lead_source"],
   consent_given: ["consent_given", "consent", "permission", "opt_in", "permission_verified"],
@@ -144,7 +144,7 @@ export function rowsToSheetLeadRows(rows) {
   if (table.length < 2) return [];
 
   const headers = table[0].map(normalizeHeader);
-  const nameIndex = findColumn(headers, HEADER_ALIASES.full_name);
+  const nameIndex = findColumn(headers, HEADER_ALIASES.Lead_name);
   const phoneIndex = findColumn(headers, HEADER_ALIASES.phone);
   if (nameIndex < 0 || phoneIndex < 0) return [];
 
@@ -157,7 +157,7 @@ export function rowsToSheetLeadRows(rows) {
     const cells = table[index] || [];
     if (cells.every((cell) => String(cell ?? "").trim() === "")) continue;
     output.push({
-      full_name: String(cells[nameIndex] ?? "").trim(),
+      Lead_name: String(cells[nameIndex] ?? "").trim(),
       phone: String(cells[phoneIndex] ?? "").trim(),
       source: String(cells[sourceIndex] ?? "").trim() || "google_sheet_import",
       consent_given: String(cells[consentIndex] ?? "").trim(),
@@ -194,19 +194,16 @@ function cellText(value) {
   return String(value).trim();
 }
 
+// FIX-SHEET-VALUES: Sheet me hamesha standard format likho — Lead_name, Phone_number, business_name, status, Outcome, Callback_Time, AI_Summary
 export function leadSheetValues(lead) {
   const row = lead && typeof lead === "object" ? lead : {};
   return [
-    cellText(row.full_name),
-    cellText(row.phone),
-    cellText(row.email),
+    cellText(row.Lead_name || row.Lead_name),
+    cellText(row.Phone_number || row.Phone_number),
+    cellText(row.business_name),
     cellText(row.status),
-    cellText(row.consent_given),
-    cellText(row.call_outcome),
-    cellText(row.callback_datetime),
-    cellText(row.ai_summary),
-    cellText(row.full_transcript).slice(0, 5000),
-    cellText(row.sheet_row_index),
-    cellText(row.updated_at),
+    cellText(row.Outcome || row.Outcome),
+    cellText(row.Callback_Time || row.Callback_Time),
+    cellText(row.AI_Summary || row.AI_Summary),
   ];
 }

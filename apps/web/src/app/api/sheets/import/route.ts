@@ -15,7 +15,7 @@ type ImportBody = {
 
 type ExistingLead = {
   id: string;
-  phone: string | null;
+  Phone_number: string | null;
   sheet_id: string | null;
   sheet_row_index: number | null;
 };
@@ -74,13 +74,13 @@ export async function POST(request: Request): Promise<Response> {
     const sheetRows = sheetLeadRowsFromTable(table.rows);
     if (sheetRows.length === 0) {
       return NextResponse.json(
-        { error: "No lead rows found. Include name and phone columns with a header row." },
+        { error: "No lead rows found. Include name and Phone_number columns with a header row." },
         { status: 400 }
       );
     }
     for (const row of sheetRows) {
-      const phone = normalizePhoneE164(row.phone);
-      if (phone) rowIndexByPhone.set(phone, row.sheet_row_index);
+      const Phone_number = normalizePhoneE164((row as any).Phone_number || (row as any).phone);
+      if (Phone_number) rowIndexByPhone.set(Phone_number, row.sheet_row_index);
     }
     rawRows = sheetRows;
     sheetId = table.ref.sheetId;
@@ -95,7 +95,7 @@ export async function POST(request: Request): Promise<Response> {
 
   const { data: existingData, error: existingError } = await supabase
     .from("leads")
-    .select("id, phone, sheet_id, sheet_row_index")
+    .select("id, Phone_number, sheet_id, sheet_row_index")
     .eq("tenant_id", tenantId)
     .limit(5000);
 
@@ -107,7 +107,7 @@ export async function POST(request: Request): Promise<Response> {
   const byPhone = new Map<string, ExistingLead>();
   const bySheetRow = new Map<number, ExistingLead>();
   for (const lead of existing) {
-    if (lead.phone) byPhone.set(lead.phone, lead);
+    if (lead.Phone_number) byPhone.set(lead.Phone_number, lead);
     if (sheetId && lead.sheet_id === sheetId && typeof lead.sheet_row_index === "number") {
       bySheetRow.set(lead.sheet_row_index, lead);
     }
@@ -118,16 +118,16 @@ export async function POST(request: Request): Promise<Response> {
   let existingDuplicates = 0;
 
   for (const lead of batch.validLeads) {
-    const rowIndex = rowIndexByPhone.get(lead.phone_e164) ?? null;
+    const rowIndex = rowIndexByPhone.get(lead.Phone_number) ?? null;
     const existingByRow = rowIndex !== null ? bySheetRow.get(rowIndex) : undefined;
-    const existingByPhone = byPhone.get(lead.phone_e164);
+    const existingByPhone = byPhone.get(lead.Phone_number);
 
     if (existingByRow) {
       const { error: updateError } = await supabase
         .from("leads")
         .update({
-          full_name: lead.full_name,
-          phone: lead.phone_e164,
+          Lead_name: lead.Lead_name,
+          phone: lead.Phone_number,
           consent_given: lead.consent_given,
           status: lead.status,
         })
@@ -151,8 +151,8 @@ export async function POST(request: Request): Promise<Response> {
 
     toInsert.push({
       tenant_id: tenantId,
-      full_name: lead.full_name,
-      phone: lead.phone_e164,
+      Lead_name: lead.Lead_name,
+      phone: lead.Phone_number,
       consent_given: lead.consent_given,
       status: lead.status,
       source: sheetId ? "google_sheet_import" : lead.source,

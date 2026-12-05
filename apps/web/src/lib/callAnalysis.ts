@@ -16,9 +16,9 @@ export type CallAnalysisInput = {
 };
 
 export type CallAnalysis = {
-  call_outcome: CallOutcome;
-  callback_datetime: string | null;
-  ai_summary: string;
+  Outcome: CallOutcome;
+  Callback_Time: string | null;
+  AI_Summary: string;
   full_transcript: string;
   provider: "groq" | "fallback";
   warnings: string[];
@@ -34,9 +34,9 @@ type GroqPayload = {
 };
 
 type GroqExtract = {
-  call_outcome: CallOutcome | null;
-  callback_datetime: string | null;
-  ai_summary: string;
+  Outcome: CallOutcome | null;
+  Callback_Time: string | null;
+  AI_Summary: string;
 };
 
 const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
@@ -174,9 +174,9 @@ export function buildFallbackAnalysis(transcript: string, callStatus = ""): Call
   };
 
   return {
-    call_outcome: callOutcome,
-    callback_datetime: callback ? readCallbackDatetime(transcript) : null,
-    ai_summary: summaries[callOutcome],
+    Outcome: callOutcome,
+    Callback_Time: callback ? readCallbackDatetime(transcript) : null,
+    AI_Summary: summaries[callOutcome],
     full_transcript: transcript,
     provider: "fallback",
     warnings: [],
@@ -197,13 +197,13 @@ async function extractWithGroq(
   const system = [
     "You classify the outcome of a completed sales call for a CRM.",
     "Reply with a single JSON object using this shape:",
-    '{"call_outcome":string,"callback_datetime":string,"ai_summary":string}',
-    'call_outcome must be exactly one of "INTERESTED", "NOT_INTERESTED", "CALLBACK_REQUESTED", "NO_ANSWER".',
+    '{"Outcome":string,"Callback_Time":string,"AI_Summary":string}',
+    'Outcome must be exactly one of "INTERESTED", "NOT_INTERESTED", "CALLBACK_REQUESTED", "NO_ANSWER".',
     "If the lead explicitly expresses interest, choose INTERESTED even when they also ask for a callback.",
     "If the lead says call tomorrow / kal sham / kal subah / baad me call / abhi time nahi hai, choose CALLBACK_REQUESTED, never NOT_INTERESTED.",
     "Do NOT choose NOT_INTERESTED just because the lead said nahi / not now / abhi nahi - that alone is a callback.",
-    "callback_datetime must be a valid ISO 8601 date-time derived only from an agreed time in the transcript, or an empty string.",
-    "ai_summary must be one short factual sentence.",
+    "Callback_Time must be a valid ISO 8601 date-time derived only from an agreed time in the transcript, or an empty string.",
+    "AI_Summary must be one short factual sentence.",
     "Use only the supplied transcript. Never invent prices, availability, appointments, names, or commitments.",
   ].join(" ");
 
@@ -254,9 +254,9 @@ async function extractWithGroq(
     const parsed = JSON.parse(jsonText) as Record<string, unknown>;
 
     return {
-      call_outcome: sanitizeCallOutcome(parsed.call_outcome),
-      callback_datetime: sanitizeIsoDatetime(parsed.callback_datetime),
-      ai_summary: asText(parsed.ai_summary, MAX_SUMMARY_CHARS),
+      Outcome: sanitizeCallOutcome(parsed.Outcome),
+      Callback_Time: sanitizeIsoDatetime(parsed.Callback_Time),
+      AI_Summary: asText(parsed.AI_Summary, MAX_SUMMARY_CHARS),
     };
   } catch {
     return null;
@@ -277,13 +277,13 @@ export async function analyzeCall(
 
   const groqResult = await extractWithGroq(transcript, callStatus, language, deps);
   if (groqResult) {
-    if (!groqResult.call_outcome) {
+    if (!groqResult.Outcome) {
       warnings.push("Invalid Groq outcome; used the deterministic classifier.");
     }
     return {
-      call_outcome: groqResult.call_outcome ?? fallback.call_outcome,
-      callback_datetime: groqResult.callback_datetime ?? fallback.callback_datetime,
-      ai_summary: groqResult.ai_summary || fallback.ai_summary,
+      Outcome: groqResult.Outcome ?? fallback.Outcome,
+      Callback_Time: groqResult.Callback_Time ?? fallback.Callback_Time,
+      AI_Summary: groqResult.AI_Summary || fallback.AI_Summary,
       full_transcript: transcript,
       provider: "groq",
       warnings,
@@ -301,9 +301,9 @@ export async function analyzeCall(
 
 export function callOutcomeFields(analysis: CallAnalysis) {
   return {
-    call_outcome: analysis.call_outcome,
-    callback_datetime: analysis.callback_datetime,
-    ai_summary: analysis.ai_summary,
+    Outcome: analysis.Outcome,
+    Callback_Time: analysis.Callback_Time,
+    AI_Summary: analysis.AI_Summary,
     full_transcript: analysis.full_transcript,
   };
 }

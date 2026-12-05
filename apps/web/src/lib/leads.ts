@@ -24,7 +24,7 @@ export type LeadStatus = (typeof LEAD_STATUSES)[number];
 
 export type Lead = {
   id: string;
-  full_name: string;
+  Lead_name: string;
   phone: string;
   source: LeadSource;
   permission: PermissionState;
@@ -40,7 +40,7 @@ export type LeadListResponse = {
 };
 
 export type LeadCreatePayload = {
-  full_name: string;
+  Lead_name: string;
   phone: string;
   source: LeadSource;
 };
@@ -59,8 +59,8 @@ export function isLead(value: unknown): value is Lead {
   }
   return (
     typeof value.id === "string" &&
-    typeof value.full_name === "string" &&
-    typeof value.phone === "string" &&
+    typeof value.Lead_name === "string" &&
+    typeof value.Phone_number === "string" &&
     isAllowed(value.source, LEAD_SOURCES) &&
     isAllowed(value.permission, PERMISSION_STATES) &&
     isAllowed(value.lead_status, LEAD_STATUSES) &&

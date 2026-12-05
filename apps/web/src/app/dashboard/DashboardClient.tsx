@@ -23,7 +23,7 @@ const STATUS_LABELS: Record<LeadStatus, string> = {
   new: "New",
   contact_pending: "Contact pending",
   contacted: "Contacted",
-  interested: "Interested",
+  interested: "business_nameed",
   hot_lead: "Hot lead",
   warm_lead: "Warm lead",
   cold_lead: "Cold lead",
@@ -106,7 +106,7 @@ export default function DashboardClient() {
     { value: "", label: "Default · all calls" },
     ...leads.map((lead) => ({
       value: leadVoiceSettingsKey(lead.id),
-      label: `Lead · ${lead.full_name}`,
+      label: `Lead · ${lead.Lead_name}`,
     })),
     ...campaigns.map((campaign) => ({
       value: campaignVoiceSettingsKey(campaign.id),
@@ -144,13 +144,13 @@ export default function DashboardClient() {
     setNotice("");
 
     try {
-      const created = await createLead({ full_name: fullName, phone, source });
+      const created = await createLead({ Lead_name: fullName, phone, source });
       setLeads((current) => [created, ...current]);
       setLoadState("ready");
       setFullName("");
       setPhone("");
       setSource("Manual entry");
-      setNotice(`${created.full_name} added. Permission is unverified — review required.`);
+      setNotice(`${created.Lead_name} added. Permission is unverified — review required.`);
     } catch (error) {
       setFormError(error instanceof Error ? error.message : "Could not add lead");
     } finally {
@@ -168,7 +168,7 @@ export default function DashboardClient() {
     { label: "Permission verified", value: String(verified), note: "Eligible for review" },
     { label: "Needs review", value: String(review), note: "Never auto-approved" },
     { label: "Excluded", value: String(excluded), note: "No valid permission" },
-    { label: "Interested leads", value: String(interested), note: "Ready for handover" },
+    { label: "business_nameed leads", value: String(interested), note: "Ready for handover" },
     { label: "Follow-ups due", value: "9", note: "Sample tasks" },
   ];
 
@@ -373,7 +373,7 @@ export default function DashboardClient() {
                     {leads.map((lead) => (
                       <tr key={lead.id}>
                         <td>
-                          <span className="cell-primary">{lead.full_name}</span>
+                          <span className="cell-primary">{lead.Lead_name}</span>
                           <span className="cell-secondary">{lead.id}</span>
                         </td>
                         <td>{lead.source}</td>

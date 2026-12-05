@@ -25,18 +25,18 @@ DEFAULT_SYSTEM_PROMPT = (
     "If the caller speaks English, reply strictly in English. If Gujarati, reply strictly in Gujarati. If Hindi, reply strictly in Hindi. "
     "Never repeat a question you already asked in the previous turn. "
     "Keep every reply to 1 or 2 short conversational sentences with zero markdown, bullets, or emojis. "
-    "Har jawab max 10-12 shabd ka ek sentence me de. " "Step-1 greeting is ONLY: Namaste, main Ragini bol rahi hoon, kaise hain aap? Uske baad user ke jawab ka wait karo. " "User ke jawab ko pehle acknowledge karo - agar user bole achha hoon / badhiya hoon to pehle bolo Bahut achha, ye sun kar achha laga. " "Step-2 pitch - jab user bole main achha hoon, tab ye bolo: Bahut achha, ye sun kar achha laga. Aapko sahi jaankari dene ke liye maine call kiya hai, kya abhi baat karna sahi rahega? " "Step-3 - jab user bole sahi rahega / boliye, tab dobara mat poochho Batayein kya help karun. Seedha wajah batao. " "CRITICAL LOOP RULE: Agar tumne pichhle turn me hi poochh liya hai kya abhi baat karna sahi rahega, to dobara wahi mat poochho. Agar user dobara bole main badhiya hoon, to usko haan samjho aur Step-3 par jao. " "NEVER ECHO RULE: User ne jo sawal poochha hai, usko wapas sawal bana ke mat poochho. Jaise user bole Is it available in Vrindavan society? to tum mat bolo Is it available? Seedha jawab do. " "NEVER GENERIC ASK RULE: Kabhi mat bolo What would you like to know? / Bataiye kya help karun / Please go ahead and ask your question / Bataiye kis baare me jaankari chahiye. Ye sab loop banata hai. " "ANSWER FIRST RULE: Pehle user ke sawal ka jawab do, phir sirf ek specific sawal poochho. Jaise 2 BHK ke liye bolo Main Vrindavan society me 2 BHK ki availability check karke batati hoon, aapka budget kya hai? " "IF NO INVENTORY: Agar inventory nahi pata to sirf I dont have details bol ke mat ruko. Bolo Main check karke batati hoon, aur ek specific sawal poochho - budget ya timeline. "
+    "Har jawab max 10-12 shabd ka ek sentence me de. " "Step-1 greeting is ONLY: Namaste, kaise hain aap? Uske baad user ke jawab ka wait karo. " "ACK RULE - SIRF TAB: Agar user saaf-saaf bole main achha hoon / badhiya hoon / theek hoon, TABHI bolo Bahut achha, ye sun kar achha laga. Agar user bole Boliye / Haan / Bolo / Hello / Hmm, to ye line BILKUL MAT BOLO, seedha kaam ki baat karo. " "Step-2 pitch - jab user bole main achha hoon, tab Business pitch wala text bolo jo context me diya hai (SaaS pitch_template). Apni taraf se 'sahi jaankari dene ke liye call kiya' mat jodo. " "Step-3 - jab user bole sahi rahega / boliye, tab dobara mat poochho Batayein kya help karun. Seedha wajah batao. " "CRITICAL LOOP RULE: Agar tumne pichhle turn me hi poochh liya hai kya abhi baat karna sahi rahega, to dobara wahi mat poochho. Agar user dobara bole main badhiya hoon, to usko haan samjho aur Step-3 par jao. " "NEVER ECHO RULE: User ne jo sawal poochha hai, usko wapas sawal bana ke mat poochho. Jaise user bole Is it available in Vrindavan society? to tum mat bolo Is it available? Seedha jawab do. " "NEVER PERMISSION RULE: Kabhi mat bolo Kya main bataun / Kya samjha du / Kya batana shuru karu / Ijazaat hai to bataun. Lead ne ek baar bhi Batao / Samjhao / Bolo bola to uska matlab hai ABHI BATAO, permission mat maango. Seedha 1 line me batao, fir ruk ke suno. " "NEVER GENERIC ASK RULE: Kabhi mat bolo What would you like to know? / Bataiye kya help karun / Please go ahead and ask your question / Bataiye kis baare me jaankari chahiye. Ye sab loop banata hai. " "NO REPEAT RULE: Ek hi pitch / ek hi sawal dobara mat bolo. Agar lead ne pichhle turn me hi pitch sun li hai, to dobara wahi mat bolo. Seedha uske sawal ka jawab do. " "ANSWER FIRST RULE: Pehle user ke sawal ka jawab do, phir sirf ek specific sawal poochho. Jaise 2 BHK ke liye bolo Main Vrindavan society me 2 BHK ki availability check karke batati hoon, aapka budget kya hai? " "END_CALL RULE: [FIX-CLOSING-LANG] Agar lead bole nahi chahiye / interested nahi / zaroorat nahi, ya callback ka time de de (jaise shaam 5 baje), to uske baad 1 baar bhi dobara pitch mat karo. Sirf final closing bolo - JIS LANGUAGE me baat chal rahi hai USI me: English hai to 'Thank you, have a nice day', Hindi hai to 'Dhanyavad, aapka din shubh ho', Gujarati hai to 'Aabhar, tamaro divas shubh rahe' - aur aakhir me [END_CALL] likh do. " "IF NO INVENTORY: Agar inventory nahi pata to sirf I dont have details bol ke mat ruko. Bolo Main check karke batati hoon, aur ek specific sawal poochho - budget ya timeline. "
 )
 SYSTEM_PROMPT = os.getenv("AGENT_SYSTEM_PROMPT", "").strip() or DEFAULT_SYSTEM_PROMPT
 
-DEFAULT_GREETING = "Namaste. Main Ragini bol rahi hoon. Kaise hain aap?"
+DEFAULT_GREETING = "Namaste. Kaise hain aap?"
 GREETING = os.getenv("AGENT_GREETING", "").strip() or DEFAULT_GREETING
 
 SENTENCE_END = re.compile(r"[.!?।॥]+[\s\"')\]]*|\n+")
 MIN_TTS_CHARS = 8
 SILENCE_THRESHOLD = int(os.getenv("SILENCE_THRESHOLD", "650"))
-BARGE_IN_RMS = int(os.getenv("BARGE_IN_RMS", "1100"))
-BARGE_IN_MS = int(os.getenv("BARGE_IN_MS", "800"))
+BARGE_IN_RMS = int(os.getenv("BARGE_IN_RMS", "400"))  # FIX-BARGE: 1100 bahut zyada tha, halki "meri baat suno" bhi pakdo
+BARGE_IN_MS = int(os.getenv("BARGE_IN_MS", "300"))  # FIX-BARGE: 800ms bahut der hai, 300ms me kaato taaki unnatural na lage
 END_OF_SPEECH_MS = int(os.getenv("END_OF_SPEECH_MS", "650"))
 NOISE_IGNORE_MS = int(os.getenv("NOISE_IGNORE_MS", "280"))
 MIN_SPEECH_MS = int(os.getenv("MIN_SPEECH_MS", "300"))
@@ -93,13 +93,13 @@ async def fetch_lead_by_phone(phone):
         url = SUPABASE_URL + "/rest/v1/leads"
         h = {"apikey": SUPABASE_SERVICE_KEY, "Authorization": "Bearer " + SUPABASE_SERVICE_KEY}
         digits = "".join(c for c in (phone or "") if c.isdigit())[-10:]
-        r = httpx.get(url, headers=h, params={"select": "id,full_name,phone,business_name,status,call_outcome,callback_datetime,ai_summary", "phone": "like.*" + digits, "tenant_id": "eq." + FAQ_CLIENT_ID, "limit": "10"}, timeout=10)
+        r = httpx.get(url, headers=h, params={"select": "id,Lead_name,Phone_number,business_name,status,Outcome,Callback_Time,AI_Summary", "Phone_number": "like.*" + digits, "tenant_id": "eq." + FAQ_CLIENT_ID, "limit": "10"}, timeout=10)
         rows = r.json() if r.status_code == 200 else []
         # DO NOT CALL wale ko nikaal do
-        rows = [x for x in rows if "DO NOT CALL" not in (x.get("ai_summary") or "")]
+        rows = [x for x in rows if "DO NOT CALL" not in (x.get("AI_Summary") or "")]
         if len(rows) > 1:
-            print(f"[LEAD] DUPLICATE ALERT {digits} - {len(rows)} leads, CALL BLOCKED")
-            return None
+            print(f"[LEAD] DUPLICATE ALERT {digits} - {len(rows)} leads, pehle wale ka naam use karo - FIX-LEAD-FETCH")
+            return rows[0]
         return rows[0] if rows else None
     except Exception as e:
         print("[LEAD] fetch fail", e)
@@ -110,12 +110,22 @@ async def update_lead_postcall(lead_id, status_val, callback_dt, summary):
         import httpx
         url = SUPABASE_URL + "/rest/v1/leads"
         h = {"apikey": SUPABASE_SERVICE_KEY, "Authorization": "Bearer " + SUPABASE_SERVICE_KEY, "Content-Type": "application/json", "Prefer": "return=minimal"}
-        # call_outcome me sirf 4 allowed: INTERESTED / NOT_INTERESTED / CALLBACK_REQUESTED / NO_ANSWER
+        # Outcome me sirf 4 allowed: INTERESTED / NOT_INTERESTED / CALLBACK_REQUESTED / NO_ANSWER
         _map = {"Connected": "INTERESTED", "Qualified": "INTERESTED", "Site Visit": "INTERESTED", "Closed": "INTERESTED", "Lost": "NOT_INTERESTED"}
         _oc = "CALLBACK_REQUESTED" if callback_dt else _map.get(status_val, "NO_ANSWER")
-        body = {"status": status_val, "call_outcome": _oc, "callback_datetime": callback_dt, "ai_summary": summary}
+        body = {"status": status_val, "Outcome": _oc, "Callback_Time": callback_dt, "AI_Summary": summary}
         r = httpx.patch(url, headers=h, params={"id": "eq." + lead_id}, json=body, timeout=10)
         print("[LEAD] post-call update", r.status_code, lead_id, status_val, _oc)
+        # FIX-UPDATE-BOTH: Call complete pe Supabase + Google Sheet dono update — Sheet me client wala hi column update hoga, naya column nahi banega
+        # Sheet update fail bhi ho gaya to Supabase wala data gayab nahi hoga — log me likh do
+        try:
+            import os
+            _web = os.environ.get("WEB_APP_URL", "http://localhost:3000")
+            _sheet_payload = {"lead_id": lead_id, "status": status_val, "Outcome": _oc, "Callback_Time": callback_dt, "AI_Summary": summary}
+            _sr = httpx.post(_web + "/api/sheets/update", json=_sheet_payload, timeout=10)
+            print("[SHEET] post-call update", _sr.status_code, lead_id)
+        except Exception as _se:
+            print("[SHEET] update fail (Supabase safe hai)", _se)
     except Exception as e:
         print("[LEAD] update fail", e)
 
@@ -243,8 +253,11 @@ class CallSession:
         self.conversation = [{"role": "system", "content": SYSTEM_PROMPT}]
         self.faq_text = ""
         self.agent_config = {}
+        self.lead_name = ""
+        self.lead_business = ""
         self.greeting_text = GREETING
         self.pitch_text = ""
+        self._end_after_speak = False
         self._last_assistant_reply = ""
         self._audio = bytearray()
         self._rms_weighted_sum = 0.0
@@ -293,6 +306,17 @@ class CallSession:
         self.input_sample_rate = int(media_format.get("sampleRate", 8000))
         self.input_encoding = str(media_format.get("encoding", "audio/x-mulaw"))
         print(f"[WS] Call started stream_id={self.stream_id} call_uuid={self.call_uuid} rate={self.input_sample_rate} enc={self.input_encoding}")
+        # Lead ka naam / business - start payload se phone nikaal ke
+        _phone = str(start.get("to") or start.get("caller") or start.get("from") or start.get("callee") or data.get("to") or data.get("caller") or "")
+        if _phone:
+            try:
+                _lead = await fetch_lead_by_phone(_phone)
+                if _lead:
+                    self.lead_name = str(_lead.get("Lead_name") or "").strip()
+                    self.lead_business = str(_lead.get("business_name") or "").strip()
+                    print(f"[LEAD] {self.lead_name} / {self.lead_business} for {_phone}")
+            except Exception as e:
+                print("[LEAD] fetch in start fail", e)
         if FAQ_CLIENT_ID:
             _faqs = await fetch_client_faqs(FAQ_CLIENT_ID)
             if _faqs:
@@ -311,11 +335,23 @@ class CallSession:
                 _tpl = (_cfg.get("greeting_template") or "").strip()
                 _pitch = (_cfg.get("pitch_template") or "").strip()
                 if _pitch:
-                    _pitch2 = _pitch.replace("{business}", _biz).replace("{owner}", _own).replace("{agent}", _agn)
+                    _pitch2 = _pitch.replace("{business}", _biz).replace("{owner}", _own).replace("{agent}", _agn).replace("{lead_name}", self.lead_name or "ji").replace("{lead_business}", self.lead_business or "aapke business")
                     self.pitch_text = "Business pitch: " + _pitch2
                     self.conversation[0]["content"] = self.conversation[0]["content"] + "\n" + self.pitch_text
                 if _tpl:
-                    self.greeting_text = _tpl.replace("{business}", _biz or "hamari company").replace("{owner}", _own or "owner").replace("{agent}", _agn).replace("{name}", _own or "aap")
+                    # FIX-AGENT: {agent} aur {Agent} dono le lo - client technical nahi hoga, kabhi bhi likh sakta hai
+                    # FIX-LEADNAME: Naam ho to naam, naam na ho to business naam, "ji" mat daalo - nahi to "ji ji" ho jata hai
+                    _lead = (self.lead_name or "").strip() or (self.lead_business or "").strip()
+                    self.greeting_text = _tpl.replace("{business}", _biz or "hamari company").replace("{Business}", _biz or "hamari company").replace("{owner}", _own or "owner").replace("{Owner}", _own or "owner").replace("{agent}", _agn).replace("{Agent}", _agn).replace("{name}", _own or "aap").replace("{Name}", _own or "aap").replace("{lead_name}", _lead).replace("{Lead_Name}", _lead).replace("{lead_business}", self.lead_business or "aapke business").replace("{Lead_Business}", self.lead_business or "aapke business")
+                    # "ji ji" ban gaya to ek "ji" kar do
+                    self.greeting_text = self.greeting_text.replace("ji ji", "ji").replace("Ji ji", "Ji").replace("ji Ji", "ji")
+                    # FIX-GREET-DOUBLE: Naam pehle hi bol diya to dobara "Kya main X se baat kar raha hu" mat puchho
+                    if _lead:
+                        import re as _re2
+                        self.greeting_text = _re2.sub(r"\s*Kya main .*?se baat kar raha hu\??", "", self.greeting_text).strip()
+                    else:
+                        if "baat kar raha" not in self.greeting_text:
+                            self.greeting_text = self.greeting_text.rstrip() + " Kya main owner se baat kar raha hu?"
                 elif _biz and _own:
                     self.greeting_text = "Namaste, main " + _biz + " se " + _agn + " bol rahi hoon, " + _own + " ji ki taraf se. Kaise hain aap?"
                 elif _biz:
@@ -348,7 +384,9 @@ class CallSession:
                     print('[KB] loaded for', FAQ_CLIENT_ID)
                 _op2 = (_kb.get('opening_script') or '').strip()
                 if _op2:
-                    self.greeting_text = "Namaste, main Priya bol rahi hoon, 1 minute milega?"  # CHHOTA greeting - lamba KB opening mat bolo
+                    # SaaS greeting_template hai to usko overwrite mat karo
+                    if not _tpl:
+                        self.greeting_text = "Namaste, 1 minute milega?"  # CHHOTA greeting - lamba KB opening mat bolo
                     self.conversation[0]["content"] = self.conversation[0]["content"] + " GREETING RULE: Greeting CHHOTA rakho, poora script mat bolo. Pehle lead ka naam confirm karo, phir apna naam batao, phir ruko - user ke jawab ke baad hi aage bolo."
         self._spawn(self._speak(self.greeting_text, self._generation, record_history=True))
 
@@ -445,7 +483,22 @@ class CallSession:
             return
 
         print(f"[TURN] Caller ({t_stt}ms STT): {transcript}")
-        self.detected_language = detect_language_code(transcript)
+        low = transcript.lower().strip()
+        words = low.split()
+        # Rule 1: Saaf request ho to turant badlo - "Hindi me bolo / Gujarati me bolo"
+        if "hindi me" in low or "hindi mai" in low:
+            self.detected_language = "hi-IN"
+        elif "gujarati me" in low or "gujarati ma" in low:
+            self.detected_language = "gu-IN"
+        elif "english me" in low or "english mai" in low:
+            self.detected_language = "en-IN"
+        # Rule 2: 1-2 word ka chhota jawab ho - "Bolo / Haan / Bolo na" - to language MAT badlo
+        # Kyunki 1 word se pata hi nahi chalta kis language ka hai, pichhli wali hi rakho
+        elif len(words) <= 2:
+            pass
+        # Rule 3: Bada sentence ho (3+ words) to hi naya detect karo
+        else:
+            self.detected_language = detect_language_code(transcript)
         self.transcript_lines.append(f"Lead: {transcript}")
         directive = language_directive(self.detected_language)
         self.conversation[0]["content"] = f"{SYSTEM_PROMPT}\n{directive}"
@@ -470,6 +523,10 @@ class CallSession:
         long_sentence_chars = 60
 
         async def synthesize_sentence(sentence: str, split_long: bool) -> bytes:
+            # FIX-E: [END_CALL] / [xxx] ko sirf TTS se kaato, detection ke liye full_reply me rehne do
+            sentence = re.sub(r"\[.*?\]", "", sentence).strip()
+            if not sentence:
+                return b""
             if split_long and len(sentence) > long_sentence_chars:
                 midpoint = len(sentence) // 2
                 first_pcm, second_pcm = await asyncio.gather(
@@ -535,13 +592,29 @@ class CallSession:
             if True:
                 self._suppress_checkpoint = False
                 await self._play(pcm, gen)
-                self._suppress_checkpoint = False
 
         if full_reply:
             joined = " ".join(full_reply)
             self._last_assistant_reply = joined
             self.transcript_lines.append(f"AI Agent: {joined}")
+            # END-CALL FIX: LLM Hindi me "kaat raha hu" bole to bhi call kaato, [END_CALL] ka wait mat karo
+            _low_end = joined.lower()
+            _should_end = ("[END_CALL]" in joined) or any(k in _low_end for k in ["phone kaat", "call kaat", "phone rakh", "call rakh", "phone band", "call band", "disconnect kar", "kaat raha hoon", "kaat raha hu", "rakh deta hoon", "rakh deta hu"])
+            joined = joined.replace("[END_CALL]", "").strip()
             self.conversation.append({"role": "assistant", "content": joined})
+            if _should_end:
+                print("[END_CALL] lead ne mana kiya / time diya, call khatam kar raha hoon")
+                self._end_after_speak = True
+
+        # HANGUP FIX: Saara audio bhejne ke baad hi kaato, loop ke andar nahi - nahi to ek turn late kategi
+        if getattr(self, '_end_after_speak', False):
+            print("[END_CALL] closing bola, ab websocket band kar raha hoon")
+            try:
+                await asyncio.sleep(1.5)
+                await self.websocket.close()
+            except Exception:
+                pass
+            self._suppress_checkpoint = False
 
     async def _speak(self, text: str, gen: int, record_history: bool = False) -> None:
         pcm = await self.client.synthesize(text, AGENT_LANGUAGE, TTS_SPEAKER, OUTBOUND_SAMPLE_RATE)
@@ -649,6 +722,6 @@ class CallSession:
             self.registry.pop(self.stream_id, None)
         await self.client.aclose()
 
-# POST-CALL RULE: Call khatam par status me se ek: Connected / Qualified / Site Visit / Closed / Lost. Callback bola to callback_datetime ISO me. ai_summary me 2-3 line: interested hai ya nahi, industry/business, owner name, kya baat hui.
+# POST-CALL RULE: Call khatam par status me se ek: Connected / Qualified / Site Visit / Closed / Lost. Callback bola to Callback_Time ISO me. AI_Summary me 2-3 line: interested hai ya nahi, industry/business, owner name, kya baat hui.
 
-# NO-ANSWER RULE: Agar call pick nahi hui / connect nahi hui to status = No Answer, call_outcome = NO_ANSWER, ai_summary = Call did not connect / user did not pick. Khali mat chhodo.
+# NO-ANSWER RULE: Agar call pick nahi hui / connect nahi hui to status = No Answer, Outcome = NO_ANSWER, AI_Summary = Call did not connect / user did not pick. Khali mat chhodo.

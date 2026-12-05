@@ -13,16 +13,16 @@ import { getVoiceSettings, leadVoiceSettingsKey } from "../../lib/voiceSettings"
 
 type Lead = {
   id: string;
-  full_name: string;
-  phone: string;
+  Lead_name: string;
+  Phone_number: string;
   email: string | null;
-  property_interest: string | null;
+  business_name_Note: string | null;
   consent_given: boolean;
   status: "new" | "contacted" | "qualified" | "site_visit" | "closed" | "lost" | "No Answer" | "no_answer" | "Do Not Call" | "do_not_call";
   created_at: string;
-  call_outcome: CallOutcome | null;
-  callback_datetime: string | null;
-  ai_summary: string | null;
+  Outcome: CallOutcome | null;
+  Callback_Time: string | null;
+  AI_Summary: string | null;
   full_transcript: string | null;
 };
 
@@ -32,22 +32,22 @@ type CallLog = {
   duration_seconds: number | null;
   transcript: string | null;
   full_transcript: string | null;
-  ai_summary: string | null;
-  call_outcome: CallOutcome | null;
-  callback_datetime: string | null;
+  AI_Summary: string | null;
+  Outcome: CallOutcome | null;
+  Callback_Time: string | null;
   next_action: string | null;
   created_at: string;
 };
 
 type CallSummary = {
   call_status: string;
-  ai_summary: string | null;
-  call_outcome: CallOutcome | null;
-  callback_datetime: string | null;
+  AI_Summary: string | null;
+  Outcome: CallOutcome | null;
+  Callback_Time: string | null;
 };
 
 const OUTCOME_LABELS: Record<CallOutcome, string> = {
-  INTERESTED: "Interested",
+  INTERESTED: "business_nameed",
   NOT_INTERESTED: "Not interested",
   CALLBACK_REQUESTED: "Callback requested",
   NO_ANSWER: "No answer",
@@ -104,7 +104,7 @@ export default function DashboardPage() {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [propertyInterest, setPropertyInterest] = useState("");
+  const [propertybusiness_name, setPropertybusiness_name] = useState("");
   const [consentGiven, setConsentGiven] = useState(true);
   const [voiceSettingsLeadId, setVoiceSettingsLeadId] = useState("");
   const { settings: voiceSettings, updateSettings: updateVoiceSettings } = useVoiceSettings(
@@ -125,7 +125,7 @@ export default function DashboardPage() {
       supabase!.from("leads").select("*").order("created_at", { ascending: false }),
       supabase!
         .from("call_logs")
-        .select("lead_id, call_status, ai_summary, call_outcome, callback_datetime")
+        .select("lead_id, call_status, AI_Summary, Outcome, Callback_Time")
         .order("created_at", { ascending: false }),
     ]);
 
@@ -140,16 +140,16 @@ export default function DashboardPage() {
       for (const row of logsData as Array<{
         lead_id: string;
         call_status: string;
-        ai_summary: string | null;
-        call_outcome: CallOutcome | null;
-        callback_datetime: string | null;
+        AI_Summary: string | null;
+        Outcome: CallOutcome | null;
+        Callback_Time: string | null;
       }>) {
         if (!latest[row.lead_id]) {
           latest[row.lead_id] = {
             call_status: row.call_status,
-            ai_summary: row.ai_summary,
-            call_outcome: row.call_outcome,
-            callback_datetime: row.callback_datetime,
+            AI_Summary: row.AI_Summary,
+            Outcome: row.Outcome,
+            Callback_Time: row.Callback_Time,
           };
         }
       }
@@ -158,13 +158,15 @@ export default function DashboardPage() {
     setLoading(false);
   }
 
+  // FIX-UPDATE-REFRESH: 10 sec wala auto-refresh band — call complete hone pe hi refresh hoga
   useEffect(() => {
     loadUserAndLeads();
-    // Auto-refresh: webhook ke baad table bina manual refresh ke update ho
-    const id = setInterval(() => { loadUserAndLeads(); }, 10000);
+    // Call complete pe refresh: webhook / call-complete event aane pe table refresh hoga
+    const onCallComplete = () => { loadUserAndLeads(); };
+    window.addEventListener("lead-call-complete", onCallComplete);
     const onFocus = () => { loadUserAndLeads(); };
     window.addEventListener("focus", onFocus);
-    return () => { clearInterval(id); window.removeEventListener("focus", onFocus); };
+    return () => { window.removeEventListener("lead-call-complete", onCallComplete); window.removeEventListener("focus", onFocus); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -173,9 +175,9 @@ export default function DashboardPage() {
     if (!q) return leads;
     return leads.filter(
       (l) =>
-        l.full_name.toLowerCase().includes(q) ||
-        l.phone.toLowerCase().includes(q) ||
-        (l.property_interest || "").toLowerCase().includes(q)
+        l.Lead_name.toLowerCase().includes(q) ||
+        l.Phone_number.toLowerCase().includes(q) ||
+        (l.business_name_Note || "").toLowerCase().includes(q)
     );
   }, [leads, searchQuery]);
 
@@ -208,10 +210,10 @@ export default function DashboardPage() {
       .insert([
         {
           user_id: authData.user.id,
-          full_name: fullName.trim(),
-          phone: phone.trim(),
+          Lead_name: fullName.trim(),
+          Phone_number: phone.trim(),
           email: email.trim() || null,
-          property_interest: propertyInterest.trim() || null,
+          business_name_Note: propertybusiness_name.trim() || null,
           consent_given: consentGiven,
           status: "new",
         },
@@ -231,7 +233,7 @@ export default function DashboardPage() {
     setFullName("");
     setPhone("");
     setEmail("");
-    setPropertyInterest("");
+    setPropertybusiness_name("");
     setSuccessMsg("Lead added to workspace.");
   }
 
@@ -266,21 +268,21 @@ export default function DashboardPage() {
       if (!response.ok || json.error) {
         setErrorMsg(json.error || "Failed to trigger AI call.");
         // Call laga hi nahi to status update karo - warna purana hi rahega
-        try { await fetch(`/api/leads/${lead.id}`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ status: "No Answer", call_outcome: "NO_ANSWER", ai_summary: "Call did not connect / user did not pick." }) }); setLeads((prev: Lead[]) => prev.map((x: Lead) => x.id === lead.id ? { ...x, status: "No Answer", call_outcome: "NO_ANSWER", ai_summary: "Call did not connect / user did not pick." } : x)); } catch {}
+        try { await fetch(`/api/leads/${lead.id}`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ status: "No Answer", Outcome: "NO_ANSWER", AI_Summary: "Call did not connect / user did not pick." }) }); setLeads((prev: Lead[]) => prev.map((x: Lead) => x.id === lead.id ? { ...x, status: "No Answer", Outcome: "NO_ANSWER", AI_Summary: "Call did not connect / user did not pick." } : x)); } catch {}
         return;
       }
 
-      const outcome = sanitizeCallOutcome(json.call_outcome);
-      const callbackDatetime = typeof json.callback_datetime === "string" ? json.callback_datetime : null;
-      const aiSummary = typeof json.ai_summary === "string" ? json.ai_summary : null;
+      const outcome = sanitizeCallOutcome(json.Outcome);
+      const callbackDatetime = typeof json.Callback_Time === "string" ? json.Callback_Time : null;
+      const aiSummary = typeof json.AI_Summary === "string" ? json.AI_Summary : null;
 
       setCallMap((prev) => ({
         ...prev,
         [lead.id]: {
           call_status: json.status,
-          ai_summary: aiSummary,
-          call_outcome: outcome,
-          callback_datetime: callbackDatetime,
+          AI_Summary: aiSummary,
+          Outcome: outcome,
+          Callback_Time: callbackDatetime,
         },
       }));
       setLeads((prev) =>
@@ -289,14 +291,14 @@ export default function DashboardPage() {
             ? {
                 ...item,
                 status: json.mode === "sandbox" ? "contacted" : item.status,
-                call_outcome: outcome ?? item.call_outcome,
-                callback_datetime: callbackDatetime ?? item.callback_datetime,
-                ai_summary: aiSummary ?? item.ai_summary,
+                Outcome: outcome ?? item.Outcome,
+                Callback_Time: callbackDatetime ?? item.Callback_Time,
+                AI_Summary: aiSummary ?? item.AI_Summary,
               }
             : item
         )
       );
-      setSuccessMsg(`AI Voice Call (${json.status}) completed for ${lead.full_name}.`);
+      setSuccessMsg(`AI Voice Call (${json.status}) completed for ${lead.Lead_name}.`);
     } catch (caught) {
       setErrorMsg(caught instanceof Error ? caught.message : "Could not trigger the AI call.");
     } finally {
@@ -306,17 +308,17 @@ export default function DashboardPage() {
 
   async function handleAutocallAll() {
     // GATE 1: Duplicate check - upload pe hi filter, bich me nahi atkega
-    const phones = leads.map((l: Lead) => (l.phone || "").replace(/\D/g, "").slice(-10));
+    const phones = leads.map((l: Lead) => (l.Phone_number || "").replace(/\D/g, "").slice(-10));
     const seen = new Set<string>(); const dupes: string[] = [];
     for (const ph of phones) { if (seen.has(ph)) dupes.push(ph); else seen.add(ph); }
-    // Lost / Closed wale ko pehle se nikaal do - ai_summary me DO NOT CALL nahi likhenge
+    // Lost / Closed wale ko pehle se nikaal do - AI_Summary me DO NOT CALL nahi likhenge
     // RAW list me duplicate check - Lost wala bhi count hoga, taaki banner dikhe
-    const rawPhones = leads.map((l: Lead) => (l.phone || "").replace(/\D/g, "").slice(-10));
+    const rawPhones = leads.map((l: Lead) => (l.Phone_number || "").replace(/\D/g, "").slice(-10));
     const rawSeen = new Set<string>(); let rawHasDup = false;
     for (const ph of rawPhones) { if (rawSeen.has(ph)) rawHasDup = true; else rawSeen.add(ph); }
     if (rawHasDup) { setAutocallMsg("⚠️ List me Duplicate number hai - upar banner me choose karo kaunsa rakhna hai, tabhi Autocall chalega."); return; }
     const cleanLeads = leads.filter((l: Lead) => l.status !== "lost" && l.status !== "closed" && l.status !== "Do Not Call" && l.status !== "do_not_call");
-    const cleanPhones = cleanLeads.map((l: Lead) => (l.phone || "").replace(/\D/g, "").slice(-10));
+    const cleanPhones = cleanLeads.map((l: Lead) => (l.Phone_number || "").replace(/\D/g, "").slice(-10));
     const seen2 = new Set<string>(); let hasDup = false;
     for (const ph of cleanPhones) { if (seen2.has(ph)) hasDup = true; else seen2.add(ph); }
     if (hasDup) { setAutocallMsg("⚠️ Duplicate mila - pehle Duplicate saaf karo, tabhi Autocall chalega."); return; }
@@ -327,7 +329,7 @@ export default function DashboardPage() {
     for (let i = 0; i < queue.length; i++) {
       if ((window as any).__stopAutocall) break;
       setAutocallIdx(i + 1);
-      setAutocallMsg(`Call ${i+1}/${queue.length} - ${queue[i].full_name} (${queue[i].phone})`);
+      setAutocallMsg(`Call ${i+1}/${queue.length} - ${queue[i].Lead_name} (${queue[i].Phone_number})`);
       await handleTriggerVoiceCall(queue[i]);
       if (i < queue.length - 1) await new Promise(r => setTimeout(r, 30000)); // 30 sec gap
     }
@@ -355,7 +357,7 @@ export default function DashboardPage() {
 
     const { data, error } = await supabase
       .from("call_logs")
-      .select("id, call_status, duration_seconds, transcript, full_transcript, ai_summary, call_outcome, callback_datetime, next_action, created_at")
+      .select("id, call_status, duration_seconds, transcript, full_transcript, AI_Summary, Outcome, Callback_Time, next_action, created_at")
       .eq("lead_id", lead.id)
       .order("created_at", { ascending: false });
 
@@ -375,9 +377,9 @@ export default function DashboardPage() {
         ...prev,
         [lead.id]: {
           call_status: latest.call_status,
-          ai_summary: latest.ai_summary,
-          call_outcome: latest.call_outcome,
-          callback_datetime: latest.callback_datetime,
+          AI_Summary: latest.AI_Summary,
+          Outcome: latest.Outcome,
+          Callback_Time: latest.Callback_Time,
         },
       }));
     }
@@ -522,10 +524,10 @@ export default function DashboardPage() {
                     />
                   </label>
                   <label className="dash-field">
-                    <span>Interest / Requirement</span>
+                    <span>business_name / Requirement</span>
                     <input
-                      value={propertyInterest}
-                      onChange={(e) => setPropertyInterest(e.target.value)}
+                      value={propertybusiness_name}
+                      onChange={(e) => setPropertybusiness_name(e.target.value)}
                       placeholder="e.g. 3BHK SG Highway"
                       className="dash-input"
                     />
@@ -576,7 +578,7 @@ export default function DashboardPage() {
                   { value: "", label: "Default · all calls" },
                   ...leads.map((lead) => ({
                     value: lead.id,
-                    label: `Lead · ${lead.full_name}`,
+                    label: `Lead · ${lead.Lead_name}`,
                   })),
                 ]}
                 onTargetChange={setVoiceSettingsLeadId}
@@ -597,7 +599,7 @@ export default function DashboardPage() {
                       Workspace Leads ({filteredLeads.length})
                     </h2>
                     <p className="card-subtitle">
-                      Update status, review call outcomes and trigger consented AI calls.                       <div style={{marginTop: 8, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap"}}>                         {(() => { const mp = new Map<string, Lead[]>(); leads.forEach((l: Lead) => { const ph = (l.phone || "").replace(/\D/g, "").slice(-10); if (!mp.has(ph)) mp.set(ph, []); mp.get(ph)!.push(l); }); const dups = [...mp.entries()].filter(([_, v]) => v.length > 1); if (dups.length === 0) return null; return (<div style={{background: "#fef3c7", border: "1px solid #f59e0b", padding: 12, borderRadius: 8, marginBottom: 8}}><b>⚠️ Duplicate Number Found - Choose Which One To Keep:</b>{dups.map(([ph, arr]) => (<div key={ph} style={{marginTop: 6}}><b>{ph}</b> — {arr.map((x: Lead) => (<span key={x.id} style={{marginRight: 8}}>{x.full_name} ({x.status}) <button onClick={() => handleDeleteDuplicate(x.id)} style={{background: "#ef4444", color: "white", border: "none", padding: "2px 8px", borderRadius: 4, cursor: "pointer"}}>Delete</button></span>))}<span style={{marginLeft: 8}}>→ Keep one, delete the other:</span></div>))}</div>); })()}
+                      Update status, review call outcomes and trigger consented AI calls.                       <div style={{marginTop: 8, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap"}}>                         {(() => { const mp = new Map<string, Lead[]>(); leads.forEach((l: Lead) => { const ph = (l.Phone_number || "").replace(/\D/g, "").slice(-10); if (!mp.has(ph)) mp.set(ph, []); mp.get(ph)!.push(l); }); const dups = [...mp.entries()].filter(([_, v]) => v.length > 1); if (dups.length === 0) return null; return (<div style={{background: "#fef3c7", border: "1px solid #f59e0b", padding: 12, borderRadius: 8, marginBottom: 8}}><b>⚠️ Duplicate Number Found - Choose Which One To Keep:</b>{dups.map(([ph, arr]) => (<div key={ph} style={{marginTop: 6}}><b>{ph}</b> — {arr.map((x: Lead) => (<span key={x.id} style={{marginRight: 8}}>{x.Lead_name} ({x.status}) <button onClick={() => handleDeleteDuplicate(x.id)} style={{background: "#ef4444", color: "white", border: "none", padding: "2px 8px", borderRadius: 4, cursor: "pointer"}}>Delete</button></span>))}<span style={{marginLeft: 8}}>→ Keep one, delete the other:</span></div>))}</div>); })()}
                         <button onClick={handleAutocallAll} disabled={isAutocalling} style={{padding: "8px 16px", borderRadius: 8, background: isAutocalling ? "#999" : "#16a34a", color: "#fff", fontWeight: 700, cursor: isAutocalling ? "not-allowed" : "pointer", border: "none"}}>{isAutocalling ? `📞 Autocalling ${autocallIdx}/${autocallTotal}...` : "▶️ Autocall All"}</button>                         {isAutocalling && <button onClick={handleStopAutocall} style={{padding: "8px 16px", borderRadius: 8, background: "#dc2626", color: "#fff", fontWeight: 700, cursor: "pointer", border: "none"}}>⏹️ Stop</button>}                         {autocallMsg && <span style={{fontSize: 13}}>{autocallMsg}</span>}                       </div>
                     </p>
                   </div>
@@ -622,7 +624,6 @@ export default function DashboardPage() {
                         <tr>
                           <th scope="col">Lead</th>
                           <th scope="col">Phone</th>
-                          <th scope="col">Interest</th>
                           <th scope="col">Status</th>
                           <th scope="col">Outcome</th>
                           <th scope="col">Callback Time</th>
@@ -634,21 +635,20 @@ export default function DashboardPage() {
                       <tbody>
                         {filteredLeads.map((lead) => {
                           const summary = callMap[lead.id];
-                          const outcome = lead.call_outcome ?? summary?.call_outcome ?? null;
+                          const outcome = lead.Outcome ?? summary?.Outcome ?? null;
                           const callbackDatetime =
-                            lead.callback_datetime ?? summary?.callback_datetime ?? null;
-                          const aiSummary = lead.ai_summary ?? summary?.ai_summary ?? null;
+                            lead.Callback_Time ?? summary?.Callback_Time ?? null;
+                          const aiSummary = lead.AI_Summary ?? summary?.AI_Summary ?? null;
                           return (
                             <tr key={lead.id}>
                               <td>
-                                <span className="lead-name">{lead.full_name}</span>
+                                <span className="lead-name">{lead.Lead_name}</span>
                                 {lead.email && <span className="lead-email">{lead.email}</span>}
                               </td>
-                              <td className="lead-mono">{lead.phone}</td>
-                              <td>{lead.property_interest || "—"}</td>
+                              <td className="lead-mono">{lead.Phone_number}</td>
                               <td>
                                 <select
-                                  aria-label={`Status for ${lead.full_name}`}
+                                  aria-label={`Status for ${lead.Lead_name}`}
                                   value={lead.status}
                                   onChange={(e) => handleStatusChange(lead.id, e.target.value as Lead["status"])}
                                   className="status-select"
@@ -744,7 +744,7 @@ export default function DashboardPage() {
                   Call History
                 </h2>
                 <p className="drawer-subtitle">
-                  {historyLead.full_name} · {historyLead.phone}
+                  {historyLead.Lead_name} · {historyLead.Phone_number}
                 </p>
               </div>
               <button
@@ -783,15 +783,15 @@ export default function DashboardPage() {
                         </div>
                         <div>
                           <dt>Outcome</dt>
-                          <dd>{log.call_outcome ? OUTCOME_LABELS[log.call_outcome] : "—"}</dd>
+                          <dd>{log.Outcome ? OUTCOME_LABELS[log.Outcome] : "—"}</dd>
                         </div>
                         <div>
                           <dt>Callback Time</dt>
-                          <dd>{formatCallbackTime(log.callback_datetime)}</dd>
+                          <dd>{formatCallbackTime(log.Callback_Time)}</dd>
                         </div>
                         <div>
                           <dt>AI Summary</dt>
-                          <dd>{log.ai_summary || "—"}</dd>
+                          <dd>{log.AI_Summary || "—"}</dd>
                         </div>
                         <div>
                           <dt>Next Action</dt>

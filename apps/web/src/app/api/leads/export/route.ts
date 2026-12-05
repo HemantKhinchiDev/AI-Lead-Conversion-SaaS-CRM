@@ -3,15 +3,15 @@ import { createClient } from "@supabase/supabase-js";
 
 export const dynamic = "force-dynamic";
 
+// FIX-EXPORT-STD: Export hamesha standard format me — taaki dobara import me mapping na karni pade
 const CSV_COLUMNS = [
-  "id",
-  "full_name",
-  "phone",
-  "email",
-  "property_interest",
-  "consent_given",
+  "Lead_name",
+  "Phone_number",
+  "business_name",
   "status",
-  "created_at",
+  "Outcome",
+  "Callback_Time",
+  "AI_Summary",
 ] as const;
 
 type CsvColumn = (typeof CSV_COLUMNS)[number];

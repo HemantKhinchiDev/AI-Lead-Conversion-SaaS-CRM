@@ -131,7 +131,7 @@ export async function POST(req: Request) {
 
     const supabase = createClient(supabaseUrl, serviceKey);
     const callFields =
-      "id, lead_id, tenant_id, transcript, full_transcript, call_status, provider, ai_summary";
+      "id, lead_id, tenant_id, transcript, full_transcript, call_status, provider, AI_Summary";
     let existingCall: Dict | null = null;
     let lookupError: { message: string } | null = null;
 
@@ -146,7 +146,7 @@ export async function POST(req: Request) {
         .from("call_logs")
         .select(callFields)
         .eq("provider", "vobiz")
-        .ilike("ai_summary", `%${escapeIlike(providerCallId)}%`)
+        .ilike("AI_Summary", `%${escapeIlike(providerCallId)}%`)
         .order("created_at", { ascending: false })
         .limit(1)
         .maybeSingle();
@@ -165,7 +165,7 @@ export async function POST(req: Request) {
         duration_seconds: Number(body.duration_seconds ?? 0),
         transcript: rawTranscript || null,
         full_transcript: rawTranscript || null,
-        ai_summary: readText(body.ai_summary, 500) || null,
+        AI_Summary: readText(body.AI_Summary, 500) || null,
         next_action: readText(body.next_action, 200) || null,
         provider: vobizEvent ? "vobiz" : readText(body.provider, 40) || "sandbox_voice_sim",
       };
@@ -179,8 +179,8 @@ export async function POST(req: Request) {
         newCall.id = directCallId;
       }
       if (providerCallId && vobizEvent) {
-        newCall.ai_summary =
-          `${String(newCall.ai_summary ?? "")} Provider call ID: ${providerCallId}`.trim().slice(0, 500);
+        newCall.AI_Summary =
+          `${String(newCall.AI_Summary ?? "")} Provider call ID: ${providerCallId}`.trim().slice(0, 500);
       }
 
       const { error: insertError } = await supabase.from("call_logs").insert([newCall]);
@@ -217,18 +217,18 @@ export async function POST(req: Request) {
       call_status: callStatus,
       language: readText(body.language),
     });
-    const explicitOutcome = sanitizeCallOutcome(body.call_outcome);
+    const explicitOutcome = sanitizeCallOutcome(body.Outcome);
     const fields = callOutcomeFields(analysis);
 
     if (explicitOutcome) {
-      fields.call_outcome = explicitOutcome;
+      (fields as any).Outcome = explicitOutcome;
     }
-    const explicitCallback = sanitizeIsoDatetime(body.callback_datetime);
+    const explicitCallback = sanitizeIsoDatetime(body.Callback_Time);
     if (explicitCallback) {
-      fields.callback_datetime = explicitCallback;
+      (fields as any).Callback_Time = explicitCallback;
     }
-    if (typeof body.ai_summary === "string" && body.ai_summary.trim()) {
-      fields.ai_summary = body.ai_summary.trim().slice(0, 500);
+    if (typeof body.AI_Summary === "string" && body.AI_Summary.trim()) {
+      (fields as any).AI_Summary = body.AI_Summary.trim().slice(0, 500);
     }
 
     const vobizEvent = isVobizEvent(body);
@@ -242,8 +242,8 @@ export async function POST(req: Request) {
     };
     if (vobizEvent) {
       callUpdate.provider = "vobiz";
-      if (providerCallId && !readText(existingCall.ai_summary).includes(providerCallId)) {
-        callUpdate.ai_summary = `${fields.ai_summary} Provider call ID: ${providerCallId}`.slice(0, 500);
+      if (providerCallId && !readText(existingCall.AI_Summary).includes(providerCallId)) {
+        callUpdate.AI_Summary = `${(fields as any).AI_Summary} Provider call ID: ${providerCallId}`.slice(0, 500);
       }
     }
 
@@ -300,9 +300,9 @@ export async function POST(req: Request) {
     return NextResponse.json({
       ok: true,
       call: data,
-      outcome: fields.call_outcome,
-      callback_datetime: fields.callback_datetime,
-      ai_summary: fields.ai_summary,
+      outcome: (fields as any).Outcome,
+      Callback_Time: (fields as any).Callback_Time,
+      AI_Summary: (fields as any).AI_Summary,
       provider: analysis.provider,
       call_provider: vobizEvent ? "vobiz" : readText(existingCall.provider, 40) || null,
       vobiz_event: vobizEvent ? (hangup ? "hangup" : dtmf ? "dtmf" : "status") : null,

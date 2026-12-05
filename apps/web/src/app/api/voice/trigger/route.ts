@@ -120,7 +120,7 @@ export async function POST(req: Request) {
 
     const { data: lead, error: leadErr } = await supabase
       .from("leads")
-      .select("id, tenant_id, full_name, phone, property_interest, consent_given, status")
+      .select("id, tenant_id, Lead_name, Phone_number, business_name, consent_given, status")
       .eq("id", leadId)
       .eq("tenant_id", tenantId)
       .single();
@@ -135,7 +135,7 @@ export async function POST(req: Request) {
     }
 
     const vobizConfig = getVobizConfig();
-    const vobizDestination = normalizeVobizNumber(lead.phone);
+    const vobizDestination = normalizeVobizNumber(lead.Phone_number);
     const vobizAnswerUrl = resolveVobizAnswerUrl(req, voiceSettings);
     const vobizHangupUrl = (() => {
       try {
@@ -158,7 +158,7 @@ export async function POST(req: Request) {
             call_status: "queued",
             duration_seconds: 0,
             transcript: null,
-            ai_summary: "Outbound AI call queued via Vobiz.",
+            AI_Summary: "Outbound AI call queued via Vobiz.",
             next_action: "await_webhook",
           },
         ])
@@ -178,17 +178,17 @@ export async function POST(req: Request) {
         { config: { ...vobizConfig, answerUrl: vobizAnswerUrl } }
       );
       if (!dispatch.ok) {
-        await supabase.from("call_logs").update({ call_status: "failed", ai_summary: `Vobiz outbound call failed: ${dispatch.error ?? "unknown error"}` }).eq("id", callRowPre.id);
+        await supabase.from("call_logs").update({ call_status: "failed", AI_Summary: `Vobiz outbound call failed: ${dispatch.error ?? "unknown error"}` }).eq("id", callRowPre.id);
         return NextResponse.json({ error: dispatch.error ?? "Vobiz call failed", call_id: callRowPre.id, mode: "live", provider: "vobiz" }, { status: 502 });
       }
       const providerCallSuffix = dispatch.providerCallId ? ` Provider call ID: ${dispatch.providerCallId}` : "";
-      await supabase.from("call_logs").update({ ai_summary: `Outbound AI call queued via Vobiz.${providerCallSuffix}` }).eq("id", callRowPre.id);
+      await supabase.from("call_logs").update({ AI_Summary: `Outbound AI call queued via Vobiz.${providerCallSuffix}` }).eq("id", callRowPre.id);
       // NOTE: leads status yahan change nahi karenge - webhook hangup pe hi update hoga
-      return NextResponse.json({ call_id: callRowPre.id, status: "queued", ai_summary: `Outbound AI call queued via Vobiz.${providerCallSuffix}`, mode: "live", provider: "vobiz", provider_call_id: dispatch.providerCallId ?? null, voice_settings: voiceSettings });
+      return NextResponse.json({ call_id: callRowPre.id, status: "queued", AI_Summary: `Outbound AI call queued via Vobiz.${providerCallSuffix}`, mode: "live", provider: "vobiz", provider_call_id: dispatch.providerCallId ?? null, voice_settings: voiceSettings });
     }
 
     const plivoConfig = getPlivoConfig();
-    const destination = normalizePlivoNumber(lead.phone);
+    const destination = normalizePlivoNumber(lead.Phone_number);
 
     if (plivoConfig && destination) {
       const dispatch = await placePlivoCall(
@@ -209,7 +209,7 @@ export async function POST(req: Request) {
               call_status: "failed",
               duration_seconds: 0,
               transcript: null,
-              ai_summary: `Plivo outbound call failed: ${dispatch.error ?? "unknown error"}`,
+              AI_Summary: `Plivo outbound call failed: ${dispatch.error ?? "unknown error"}`,
               next_action: "retry",
             },
           ])
@@ -239,7 +239,7 @@ export async function POST(req: Request) {
             call_status: "queued",
             duration_seconds: 0,
             transcript: null,
-            ai_summary: "Outbound AI call queued via Plivo.",
+            AI_Summary: "Outbound AI call queued via Plivo.",
             next_action: "await_webhook",
           },
         ])
@@ -259,7 +259,7 @@ export async function POST(req: Request) {
       return NextResponse.json({
         call_id: callRow.id,
         status: callRow.call_status,
-        ai_summary: callRow.ai_summary,
+        AI_Summary: callRow.AI_Summary,
         mode: "live",
         provider: "plivo",
         provider_call_id: dispatch.providerCallId ?? null,
@@ -273,9 +273,9 @@ export async function POST(req: Request) {
         ? "Plivo is not configured; used simulated mode."
         : "Vobiz and Plivo are not configured; used simulated mode.";
 
-    const transcript = `AI Agent: Namaste ${lead.full_name}, following up on your recent enquiry. Lead: Yes, I am interested and would like a callback.`;
+    const transcript = `AI Agent: Namaste ${lead.Lead_name}, following up on your recent enquiry. Lead: Yes, I am interested and would like a callback.`;
     const analysis = await analyzeCall(
-      { transcript, call_status: "completed", language: "en-IN", lead_name: lead.full_name },
+      { transcript, call_status: "completed", language: "en-IN", lead_name: lead.Lead_name },
       { groqKey: "" }
     );
     const outcomeFields = callOutcomeFields(analysis);
@@ -293,7 +293,7 @@ export async function POST(req: Request) {
           duration_seconds: 42,
           transcript,
           ...outcomeFields,
-          ai_summary: `${outcomeFields.ai_summary} Consent verified.`,
+          AI_Summary: `${(outcomeFields as any).AI_Summary || (outcomeFields as any).AI_Summary} Consent verified.`,
           next_action: "callback",
         },
       ])
@@ -317,9 +317,9 @@ export async function POST(req: Request) {
     return NextResponse.json({
       call_id: callRow.id,
       status: callRow.call_status,
-      call_outcome: outcomeFields.call_outcome,
-      callback_datetime: outcomeFields.callback_datetime,
-      ai_summary: callRow.ai_summary,
+      Outcome: (outcomeFields as any).Outcome,
+      Callback_Time: (outcomeFields as any).Callback_Time,
+      AI_Summary: callRow.AI_Summary,
       full_transcript: outcomeFields.full_transcript,
       mode: "sandbox",
       provider: "sandbox_voice_sim",

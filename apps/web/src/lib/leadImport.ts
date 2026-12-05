@@ -1,6 +1,9 @@
 export interface RawImportRow {
-  full_name?: string;
+  Lead_name?: string;
+  Phone_number?: string;
   phone?: string;
+  business_name?: string;
+  Name?: string;
   source?: string;
   consent_given?: boolean | string;
   suppressed?: boolean | string;
@@ -8,16 +11,16 @@ export interface RawImportRow {
 
 export interface NormalizedImportLead {
   tenant_id: string;
-  full_name: string;
-  phone_e164: string;
+  Lead_name: string;
+  Phone_number: string;
   source: string;
   consent_given: boolean;
   status: "new" | "review_required" | "excluded";
   reason?: string;
 }
 
-export function normalizePhoneE164(rawPhone: string): string | null {
-  const digits = String(rawPhone || "").replace(/[^\d+]/g, "");
+export function normalizePhoneE164(rawPhone_number: string): string | null {
+  const digits = String(rawPhone_number || "").replace(/[^\d+]/g, "");
   if (digits.startsWith("+") && digits.length >= 11) return digits;
   const only = digits.replace(/\D/g, "");
   if (only.length === 10) return "+91" + only;
@@ -30,10 +33,16 @@ export function evaluateImportRow(
   tenantId: string
 ): { ok: boolean; lead?: NormalizedImportLead; error?: string } {
   if (!tenantId) return { ok: false, error: "missing_tenant" };
-  const name = String(row.full_name || "").trim();
-  if (name.length < 2) return { ok: false, error: "invalid_name" };
-  const phoneE164 = normalizePhoneE164(String(row.phone || ""));
-  if (!phoneE164) return { ok: false, error: "invalid_phone" };
+  // FIX-IMPORT-NAME: Lead_name khaali hai to business_name dekho, wo bhi khaali hai to Phone_number ko hi naam banao, Unknown mat likho, skip mat karo
+  const rawPhoneForName = String((row as any).Phone_number || (row as any).phone || "").trim();
+  let name = String((row as any).Lead_name || (row as any).Name || (row as any).Lead_name || "").trim();
+  if (name.length < 2) {
+    const biz = String((row as any).business_name || "").trim();
+    if (biz.length >= 2) name = biz;
+    else name = rawPhoneForName || "Unknown";
+  }
+  const Phone_numberE164 = normalizePhoneE164(String((row as any).Phone_number || (row as any).phone || ""));
+  if (!Phone_numberE164) return { ok: false, error: "invalid_phone" };
   const suppressed =
     row.suppressed === true ||
     String(row.suppressed || "").toLowerCase() === "true";
@@ -45,8 +54,8 @@ export function evaluateImportRow(
       ok: true,
       lead: {
         tenant_id: tenantId,
-        full_name: name,
-        phone_e164: phoneE164,
+        Lead_name: name,
+        Phone_number: Phone_numberE164,
         source: String(row.source || "csv_import"),
         consent_given: false,
         status: "excluded",
@@ -58,8 +67,8 @@ export function evaluateImportRow(
     ok: true,
     lead: {
       tenant_id: tenantId,
-      full_name: name,
-      phone_e164: phoneE164,
+      Lead_name: name,
+      Phone_number: Phone_numberE164,
       source: String(row.source || "csv_import"),
       consent_given: consent,
       status: consent ? "new" : "review_required",
@@ -94,8 +103,8 @@ export function parseCsvText(csvText: string): RawImportRow[] {
       row[h] = cols[idx] ?? "";
     });
     return {
-      full_name: row.full_name || row.name || "",
-      phone: row.phone || row.mobile || "",
+      Lead_name: row.Lead_name || row.name || "",
+      phone: row.Phone_number || row.mobile || "",
       source: row.source || "csv_import",
       consent_given: row.consent_given ?? row.consent ?? "false",
       suppressed: row.suppressed ?? row.dnc ?? "false",
@@ -124,11 +133,11 @@ export function prepareBatchImport(
       counts.invalid += 1;
       continue;
     }
-    if (seenPhones.has(res.lead.phone_e164)) {
+    if (seenPhones.has(res.lead.Phone_number)) {
       counts.duplicates += 1;
       continue;
     }
-    seenPhones.add(res.lead.phone_e164);
+    seenPhones.add(res.lead.Phone_number);
     validLeads.push(res.lead);
     if (res.lead.status === "new") counts.eligible += 1;
     else if (res.lead.status === "review_required") counts.review_required += 1;
