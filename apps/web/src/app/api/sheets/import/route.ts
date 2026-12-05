@@ -152,7 +152,7 @@ export async function POST(request: Request): Promise<Response> {
       tenant_id: tenantId,
       Lead_name: lead.Lead_name,
       Phone_number: lead.Phone_number,
-      status: lead.status,
+      status: "new",
       sheet_id: sheetId || null,
       sheet_row_index: rowIndex,
     });
