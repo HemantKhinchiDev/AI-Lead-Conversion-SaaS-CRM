@@ -127,7 +127,7 @@ export async function POST(request: Request): Promise<Response> {
         .from("leads")
         .update({
           Lead_name: lead.Lead_name,
-          phone: lead.Phone_number,
+          Phone_number: lead.Phone_number,
           consent_given: lead.consent_given,
           status: lead.status,
         })
@@ -152,7 +152,7 @@ export async function POST(request: Request): Promise<Response> {
     toInsert.push({
       tenant_id: tenantId,
       Lead_name: lead.Lead_name,
-      phone: lead.Phone_number,
+      Phone_number: lead.Phone_number,
       consent_given: lead.consent_given,
       status: lead.status,
       source: sheetId ? "google_sheet_import" : lead.source,

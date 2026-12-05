@@ -51,8 +51,8 @@ export async function POST(request: Request): Promise<Response> {
   if (batch.validLeads.length > 0) {
     const dbRows = batch.validLeads.map((l) => ({
       tenant_id: tenantId,
-      full_name: l.full_name,
-      phone: l.phone_e164,
+      Lead_name: l.Lead_name,
+      Phone_number: l.Phone_number,
       consent_given: l.consent_given,
       status: l.status,
     }));
