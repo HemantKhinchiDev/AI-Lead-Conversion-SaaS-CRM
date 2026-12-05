@@ -128,7 +128,7 @@ export async function POST(request: Request): Promise<Response> {
         .update({
           Lead_name: lead.Lead_name,
           Phone_number: lead.Phone_number,
-          status: lead.status,
+          status: "new",
         })
         .eq("id", existingByRow.id)
         .eq("tenant_id", tenantId);
