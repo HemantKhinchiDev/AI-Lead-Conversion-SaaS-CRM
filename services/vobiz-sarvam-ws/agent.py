@@ -386,8 +386,14 @@ class CallSession:
                 if _op2:
                     # SaaS greeting_template hai to usko overwrite mat karo
                     if not _tpl:
-                        self.greeting_text = "Namaste, 1 minute milega?"  # CHHOTA greeting - lamba KB opening mat bolo
-                    self.conversation[0]["content"] = self.conversation[0]["content"] + " GREETING RULE: Greeting CHHOTA rakho, poora script mat bolo. Pehle lead ka naam confirm karo, phir apna naam batao, phir ruko - user ke jawab ke baad hi aage bolo."
+                        # FIX-GREET-DYNAMIC: Greeting dynamic banao — Lead_name + business_name se, static kumod / cold call mat bolo
+                    _lead = getattr(self, "lead_name", "") or getattr(self, "business_name", "") or ""
+                    _lead = str(_lead).strip()
+                    if _lead:
+                        self.greeting_text = f"Namaste {_lead} ji, main Ragini bol rahi hu, Help Our Business se. Kya 1 minute baat ho sakti hai?"
+                    else:
+                        self.greeting_text = "Namaste, main Ragini bol rahi hu, Help Our Business se. Kya 1 minute baat ho sakti hai?"
+                    self.conversation[0]["content"] = self.conversation[0]["content"] + " GREETING RULE: Greeting me kabhi 'cold call' mat bolo, kabhi 'Hi ji' mat bolo, sirf 'Namaste {Lead_name} ji' bolo. Lead ka naam pata hai to wahi bolo, dobara mat pucho. Lead jis language me bole usi me jawab do., poora script mat bolo. Pehle lead ka naam confirm karo, phir apna naam batao, phir ruko - user ke jawab ke baad hi aage bolo."
         self._spawn(self._speak(self.greeting_text, self._generation, record_history=True))
 
     async def _handle_media(self, data: dict) -> None:
