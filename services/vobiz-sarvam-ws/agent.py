@@ -335,7 +335,7 @@ class CallSession:
                 _tpl = (_cfg.get("greeting_template") or "").strip()
                 _pitch = (_cfg.get("pitch_template") or "").strip()
                 if _pitch:
-                    _pitch2 = _pitch.replace("{business}", _biz).replace("{owner}", _own).replace("{agent}", _agn).replace("{lead_name}", self.lead_name or "ji").replace("{lead_business}", self.lead_business or "aapke business")
+                    _pitch2 = _pitch.replace("{business}", _biz).replace("{Business}", _biz).replace("{owner}", _own).replace("{Owner}", _own).replace("{agent}", _agn).replace("{Agent}", _agn).replace("{lead_name}", self.lead_name or "ji").replace("{Lead_Name}", self.lead_name or "ji").replace("{lead_business}", self.lead_business or "aapke business").replace("{Lead_Business}", self.lead_business or "aapke business")
                     self.pitch_text = "Business pitch: " + _pitch2
                     self.conversation[0]["content"] = self.conversation[0]["content"] + "\n" + self.pitch_text
                 if _tpl:
@@ -345,6 +345,11 @@ class CallSession:
                     self.greeting_text = _tpl.replace("{business}", _biz or "hamari company").replace("{Business}", _biz or "hamari company").replace("{owner}", _own or "owner").replace("{Owner}", _own or "owner").replace("{agent}", _agn).replace("{Agent}", _agn).replace("{name}", _own or "aap").replace("{Name}", _own or "aap").replace("{lead_name}", _lead).replace("{Lead_Name}", _lead).replace("{lead_business}", self.lead_business or "aapke business").replace("{Lead_Business}", self.lead_business or "aapke business")
                     # "ji ji" ban gaya to ek "ji" kar do
                     self.greeting_text = self.greeting_text.replace("ji ji", "ji").replace("Ji ji", "Ji").replace("ji Ji", "ji")
+                    # FIX-GREET-SANITIZE: Supabase me purana template hai (kumod / cold call / Hi ji) to usko naya dynamic greeting se badlo — purana kabhi mat bolo
+                    _low = self.greeting_text.lower()
+                    if "kumod" in _low or "cold call" in _low or _low.strip().startswith("hi ji") or _low.strip().startswith("hi "):
+                        _lead2 = (self.lead_name or "").strip() or (self.lead_business or "").strip()
+                        self.greeting_text = f"Namaste {_lead2} ji, main Ragini bol rahi hu, Help Our Business se. Kya 1 minute baat ho sakti hai?" if _lead2 else "Namaste, main Ragini bol rahi hu, Help Our Business se. Kya 1 minute baat ho sakti hai?"
                     # FIX-GREET-DOUBLE: Naam pehle hi bol diya to dobara "Kya main X se baat kar raha hu" mat puchho
                     if _lead:
                         import re as _re2
@@ -387,13 +392,13 @@ class CallSession:
                     # SaaS greeting_template hai to usko overwrite mat karo
                     if not _tpl:
                         # FIX-GREET-DYNAMIC: Greeting dynamic banao — Lead_name + business_name se, static kumod / cold call mat bolo
-                    _lead = getattr(self, "lead_name", "") or getattr(self, "business_name", "") or ""
-                    _lead = str(_lead).strip()
-                    if _lead:
-                        self.greeting_text = f"Namaste {_lead} ji, main Ragini bol rahi hu, Help Our Business se. Kya 1 minute baat ho sakti hai?"
-                    else:
-                        self.greeting_text = "Namaste, main Ragini bol rahi hu, Help Our Business se. Kya 1 minute baat ho sakti hai?"
-                    self.conversation[0]["content"] = self.conversation[0]["content"] + " GREETING RULE: Greeting me kabhi 'cold call' mat bolo, kabhi 'Hi ji' mat bolo, sirf 'Namaste {Lead_name} ji' bolo. Lead ka naam pata hai to wahi bolo, dobara mat pucho. Lead jis language me bole usi me jawab do., poora script mat bolo. Pehle lead ka naam confirm karo, phir apna naam batao, phir ruko - user ke jawab ke baad hi aage bolo."
+                        _lead = getattr(self, "lead_name", "") or getattr(self, "business_name", "") or ""
+                        _lead = str(_lead).strip()
+                        if _lead:
+                            self.greeting_text = f"Namaste {_lead} ji, main Ragini bol rahi hu, Help Our Business se. Kya 1 minute baat ho sakti hai?"
+                        else:
+                            self.greeting_text = "Namaste, main Ragini bol rahi hu, Help Our Business se. Kya 1 minute baat ho sakti hai?"
+                    self.conversation[0]["content"] = self.conversation[0]["content"] + " GREETING RULE: Greeting me kabhi 'cold call' mat bolo, kabhi 'Hi ji' mat bolo, sirf 'Namaste {Lead_name} ji' bolo. Lead ka naam pata hai to wahi bolo, dobara mat pucho. Lead jis language me bole usi me jawab do. NUMBER RULE: Number usi language me bolo jis me lead bol raha hai — English me hai to fourteen, Hindi me hai to chaudah, Gujarati me hai to chaud. English me kabhi chaudah mat bolo, Hindi me kabhi fourteen mat bolo. REPEAT RULE: Ek hi line dobara mat bolo — agar lead ne sawal pucha to uska jawab do, pichhli pitch dobara mat bolo., poora script mat bolo. Pehle lead ka naam confirm karo, phir apna naam batao, phir ruko - user ke jawab ke baad hi aage bolo."
         self._spawn(self._speak(self.greeting_text, self._generation, record_history=True))
 
     async def _handle_media(self, data: dict) -> None:

@@ -93,6 +93,7 @@ async def stream_status(request: Request) -> Response:
     return Response(status_code=204)
 
 
+@app.api_route("/api/voice/webhook", methods=["GET", "POST"])
 @app.api_route("/hangup", methods=["GET", "POST"])
 async def hangup(request: Request) -> Response:
     body = (await request.body()).decode("utf-8", errors="replace")
