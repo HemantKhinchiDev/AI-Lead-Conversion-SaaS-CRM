@@ -124,7 +124,7 @@ function normalizeHeader(header) {
 }
 
 const HEADER_ALIASES = {
-  Lead_name: ["Lead_name", "name", "customer_name", "lead_name", "contact_name"],
+  Lead_name: ["Lead_name", "name", "customer_name", "lead_name", "contact_name", "full_name", "fullname"],
   phone: ["phone", "mobile", "phone_number", "mobile_number", "contact_number", "whatsapp"],
   source: ["source", "lead_source"],
   consent_given: ["consent_given", "consent", "permission", "opt_in", "permission_verified"],
