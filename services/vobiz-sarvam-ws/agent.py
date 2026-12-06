@@ -517,10 +517,13 @@ class CallSession:
             self.detected_language = "gu-IN"
         elif "english me" in low or "english mai" in low:
             self.detected_language = "en-IN"
-        # Rule 2: 1-2 word ka chhota jawab ho - "Bolo / Haan / Bolo na" - to language MAT badlo
-        # Kyunki 1 word se pata hi nahi chalta kis language ka hai, pichhli wali hi rakho
+        # FIX-LANG-SHORT: 1-2 word bhi saaf English ho (Hello / Yes / Okay) to English me switch karo - warna Hello pe bhi Hindi bolegi aur number bhi Hindi me bolegi
+        # Sirf Hindi/Gujarati chhote jawab (Haan / Bolo) pe hi language mat badlo
         elif len(words) <= 2:
-            pass
+            _short = detect_language_code(transcript)
+            if _short == 'en-IN' and any(w in ('hello','hi','yes','yeah','okay','ok','sure','please','thanks') for w in words):
+                self.detected_language = 'en-IN'
+            # warna pichhli wali hi rakho
         # Rule 3: Bada sentence ho (3+ words) to hi naya detect karo
         else:
             self.detected_language = detect_language_code(transcript)
@@ -555,11 +558,11 @@ class CallSession:
             if split_long and len(sentence) > long_sentence_chars:
                 midpoint = len(sentence) // 2
                 first_pcm, second_pcm = await asyncio.gather(
-                    self.client.synthesize(sentence[:midpoint], AGENT_LANGUAGE, TTS_SPEAKER, OUTBOUND_SAMPLE_RATE),
-                    self.client.synthesize(sentence[midpoint:], AGENT_LANGUAGE, TTS_SPEAKER, OUTBOUND_SAMPLE_RATE),
+                    self.client.synthesize(sentence[:midpoint], self.detected_language, TTS_SPEAKER, OUTBOUND_SAMPLE_RATE),
+                    self.client.synthesize(sentence[midpoint:], self.detected_language, TTS_SPEAKER, OUTBOUND_SAMPLE_RATE),
                 )
                 return first_pcm + second_pcm
-            return await self.client.synthesize(sentence, AGENT_LANGUAGE, TTS_SPEAKER, OUTBOUND_SAMPLE_RATE)
+            return await self.client.synthesize(sentence, self.detected_language, TTS_SPEAKER, OUTBOUND_SAMPLE_RATE)
 
         async def enqueue_tts(sentence: str, split_long: bool = False) -> None:
             nonlocal first_logged
@@ -642,7 +645,7 @@ class CallSession:
             self._suppress_checkpoint = False
 
     async def _speak(self, text: str, gen: int, record_history: bool = False) -> None:
-        pcm = await self.client.synthesize(text, AGENT_LANGUAGE, TTS_SPEAKER, OUTBOUND_SAMPLE_RATE)
+        pcm = await self.client.synthesize(text, self.detected_language, TTS_SPEAKER, OUTBOUND_SAMPLE_RATE)
         if gen == self._generation:
             if record_history:
                 self._last_assistant_reply = text
