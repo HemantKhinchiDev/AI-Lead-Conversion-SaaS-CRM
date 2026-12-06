@@ -202,8 +202,12 @@ export function leadSheetValues(lead) {
     cellText(row.Phone_number || row.Phone_number),
     cellText(row.business_name),
     cellText(row.status),
+    cellText(row.consent_given ?? row.Consent ?? ''),
     cellText(row.Outcome || row.Outcome),
     cellText(row.Callback_Time || row.Callback_Time),
     cellText(row.AI_Summary || row.AI_Summary),
+    cellText(row.full_transcript || row.transcript || ''),
+    cellText(row.sheet_row_index ?? ''),
+    cellText(new Date().toISOString()),
   ];
 }

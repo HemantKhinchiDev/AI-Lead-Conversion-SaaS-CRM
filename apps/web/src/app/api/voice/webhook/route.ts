@@ -263,7 +263,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Call log not found" }, { status: 404 });
     }
 
-    const leadStatus = sanitizeWebhookLeadStatus(body?.lead_status);
+    const leadStatus = sanitizeWebhookLeadStatus(body?.lead_status) || (explicitOutcome === 'CALLBACK_REQUESTED' ? 'Callback' : explicitOutcome === 'NO_ANSWER' ? 'No Answer' : explicitOutcome === 'INTERESTED' ? 'Interested' : explicitOutcome === 'NOT_INTERESTED' ? 'Not Interested' : '');
     const leadId = data.lead_id ? String(data.lead_id) : "";
     let sheetSync: SheetSyncResult = { status: "skipped", reason: "Lead is not linked to a sheet row." };
 
