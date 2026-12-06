@@ -203,10 +203,10 @@ export default function SheetSyncCard() {
                   <input type="radio" name={g.Phone_number} checked={keepChoice[g.Phone_number] === nm} onChange={() => setKeepChoice((prev) => ({ ...prev, [g.Phone_number]: nm }))} /> {nm} {keepChoice[g.Phone_number] === nm ? "← Keep ye wala" : ""}
                 </label>
               ))}
-              <button type="button" style={{background: "#16a34a", color: "white", border: "none", padding: "6px 12px", borderRadius: 6, cursor: "pointer", marginTop: 6}} onClick={() => { const keep = keepChoice[g.Phone_number] || g.names[0]; const others = g.names.filter((n) => n !== keep); report(`Keep: ${keep} (${g.Phone_number}) — Sheet me baaki naam wali row manually delete karo: ${others.join(", ")} — fir Import dobara dabao.`); }}>Keep Selected — {keepChoice[g.Phone_number] || g.names[0]}</button>
+              <button type="button" style={{background: "#16a34a", color: "white", border: "none", padding: "6px 12px", borderRadius: 6, cursor: "pointer", marginTop: 6}} onClick={async () => { const keep = keepChoice[g.Phone_number] || g.names[0]; try { const res = await fetch("/api/sheets/keep-duplicate", { method: "POST", headers: { ...authHeaders(), "Content-Type": "application/json" }, body: JSON.stringify({ sheet_url: sheetUrl, Phone_number: g.Phone_number, keep_name: keep }) }); const d = await res.json().catch(() => ({})); if (!res.ok || !d.ok) { report(d.error || "Keep failed", "error"); return; } report(`✅ Keep ho gaya: ${d.kept} — Sheet se ${d.deleted_sheet_rows} row auto-delete, Dashboard se ${d.deleted_leads} lead delete. Ab Import dobara dabao.`); } catch { report("Keep nahi ho paya", "error"); } }}>Keep Selected — {keepChoice[g.Phone_number] || g.names[0]}</button>
             </div>
           ))}
-          <p style={{marginTop: 8, fontSize: 13}}>System apne aap delete nahi karega — tumne jo chuna wahi rahega, baaki tum Sheet me manual delete karoge.</p>
+          <p style={{marginTop: 8, fontSize: 13}}>Tum chunoge kon sa rakhna hai — Delete apne aap hoga, Sheet + Dashboard dono se.</p>
         </div>
       )}
       {counts && (

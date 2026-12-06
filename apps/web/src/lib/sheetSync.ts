@@ -285,6 +285,30 @@ export async function writeSheetRows(
   }
 }
 
+export async function deleteSheetRows(
+  sheetRef: SheetRef,
+  rowIndices: number[],
+  fetchImpl: FetchLike = fetch
+): Promise<SheetWriteResult> {
+  const token = await googleAccessToken(fetchImpl);
+  if (!token) return { ok: false, error: "Google Sheets credentials are not configured." };
+  if (rowIndices.length === 0) return { ok: true, updatedRows: 0 };
+  try {
+    // Sheet ka numeric sheetId chahiye — resolveSheetName jaisa, par id bhi chahiye
+    const metaRes = await fetchWithTimeout(`${SHEETS_ENDPOINT}/${encodeURIComponent(sheetRef.sheetId)}?fields=sheets.properties(sheetId,title)`, { headers: { Authorization: `Bearer ${token}` } }, fetchImpl);
+    if (!metaRes.ok) return { ok: false, error: "Could not read sheet for delete." };
+    const meta = (await metaRes.json()) as { sheets?: Array<{ properties?: { sheetId?: number; title?: string } }> };
+    const sheets = meta.sheets ?? [];
+    const match = sheets.find((s) => String(s.properties?.sheetId ?? "") === sheetRef.gid) ?? sheets[0];
+    const numericId = Number(match?.properties?.sheetId ?? 0);
+    // Neeche se upar delete — taaki upar wali row ka number shift na ho
+    const sorted = [...rowIndices].sort((a, b) => b - a);
+    const requests = sorted.map((row) => ({ deleteDimension: { range: { sheetId: numericId, dimension: "ROWS", startIndex: row - 1, endIndex: row } } }));
+    const res = await fetchWithTimeout(`${SHEETS_ENDPOINT}/${encodeURIComponent(sheetRef.sheetId)}:batchUpdate`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ requests }) }, fetchImpl);
+    if (!res.ok) { const d = await res.text().catch(() => ""); return { ok: false, error: `Delete failed (HTTP ${res.status}). ${d.slice(0, 200)}` }; }
+    return { ok: true, updatedRows: sorted.length };
+  } catch { return { ok: false, error: "Could not delete sheet rows." }; }
+}
 export function sheetLeadRowsFromTable(rows: string[][]): SheetLeadRow[] {
   return rowsToSheetLeadRows(rows);
 }
