@@ -12,7 +12,8 @@ export async function POST(request: Request) {
     const sheet_url = String(body.sheet_url || "");
     const phoneRaw = String(body.Phone_number || body.phone || "");
     const keepName = String(body.keep_name || "").trim();
-    if (!sheet_url || !phoneRaw || !keepName) return NextResponse.json({ error: "sheet_url, Phone_number, keep_name chahiye" }, { status: 400 });
+    const keepRowIndex = Number(body.keep_row_index || 0);
+    if (!sheet_url || !phoneRaw || (!keepName && !keepRowIndex)) return NextResponse.json({ error: "sheet_url, Phone_number, keep_name/keep_row_index chahiye" }, { status: 400 });
     const token = String(request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
     const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
@@ -31,7 +32,8 @@ export async function POST(request: Request) {
     const sheetRows = sheetLeadRowsFromTable(table.rows);
     const samePhone = sheetRows.filter((r: any) => normalizePhoneE164(r.Phone_number || r.phone || "") === phone);
     if (samePhone.length <= 1) return NextResponse.json({ ok: true, deleted: 0, message: "Duplicate hi nahi hai" });
-    const keepRow = samePhone.find((r: any) => String(r.Lead_name || "").trim() === keepName) || samePhone[0];
+    const keepRow = (keepRowIndex ? samePhone.find((r: any) => Number(r.sheet_row_index) === keepRowIndex) : samePhone.find((r: any) => String(r.Lead_name || "").trim() === keepName)) || samePhone[0];
+    const finalKeepName = String((keepRow as any).Lead_name || keepName);
     const deleteRows = samePhone.filter((r: any) => r !== keepRow).map((r: any) => Number(r.sheet_row_index)).filter((n) => Number.isInteger(n) && n >= 2);
     // Sheet se delete — neeche se upar, deleteSheetRows me hi hota hai
     let sheetDeleted = 0;
@@ -48,12 +50,12 @@ export async function POST(request: Request) {
     // Dashboard (Supabase) se — isi phone ke saare leads me se Keep wale ka naam rakho, baaki delete karo
     const { data: leads } = await supabase.from("leads").select("id, Lead_name").eq("tenant_id", tenantId).eq("Phone_number", phone);
     const list = (leads || []) as Array<{ id: string; Lead_name: string }>;
-    let keepLead = list.find((l) => String(l.Lead_name || "").trim() === keepName) || list[0];
+    let keepLead = list[0]; // Sheet Row number se Keep hua hai, DB me naam finalKeepName se update hoga
     if (keepLead) {
-      await supabase.from("leads").update({ Lead_name: keepName, sheet_id: table.ref.sheetId, sheet_row_index: newRowIndex }).eq("id", keepLead.id).eq("tenant_id", tenantId);
+      await supabase.from("leads").update({ Lead_name: finalKeepName, sheet_id: table.ref.sheetId, sheet_row_index: newRowIndex }).eq("id", keepLead.id).eq("tenant_id", tenantId);
       const others = list.filter((l) => l.id !== keepLead.id);
       for (const o of others) await supabase.from("leads").delete().eq("id", o.id).eq("tenant_id", tenantId);
     }
-    return NextResponse.json({ ok: true, kept: keepName, kept_row: newRowIndex, deleted_sheet_rows: sheetDeleted, deleted_leads: Math.max(0, list.length - 1) });
+    return NextResponse.json({ ok: true, kept: finalKeepName, kept_row: newRowIndex, deleted_sheet_rows: sheetDeleted, deleted_leads: Math.max(0, list.length - 1) });
   } catch (e: any) { return NextResponse.json({ error: e?.message || "keep failed" }, { status: 500 }); }
 }

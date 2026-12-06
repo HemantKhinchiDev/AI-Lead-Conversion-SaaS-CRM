@@ -17,7 +17,7 @@ type ImportResponse = {
   source?: string;
   sheet_id?: string | null;
   inserted?: number;
-  duplicateGroups?: Array<{ Phone_number: string; names: string[] }>;
+  duplicateGroups?: Array<{ Phone_number: string; names: string[]; rows?: Array<{ name: string; row_index: number }> }>;
   updated?: number;
   summary?: ImportSummary;
 };
@@ -200,10 +200,10 @@ export default function SheetSyncCard() {
               <b>{g.Phone_number}</b>
               {g.names.map((nm) => (
                 <label key={nm} style={{display: "block", marginTop: 4}}>
-                  <input type="radio" name={g.Phone_number} checked={keepChoice[g.Phone_number] === nm} onChange={() => setKeepChoice((prev) => ({ ...prev, [g.Phone_number]: nm }))} /> {nm} {keepChoice[g.Phone_number] === nm ? "← Keep ye wala" : ""}
+                  <input type="radio" name={g.Phone_number} checked={keepChoice[g.Phone_number] === nm} onChange={() => setKeepChoice((prev) => ({ ...prev, [g.Phone_number]: nm }))} /> {nm} (Row {(g.rows || []).find((r) => r.name === nm)?.row_index || '?'}) {keepChoice[g.Phone_number] === nm ? "← Keep ye wala" : ""}
                 </label>
               ))}
-              <button type="button" style={{background: "#16a34a", color: "white", border: "none", padding: "6px 12px", borderRadius: 6, cursor: "pointer", marginTop: 6}} onClick={async () => { const keep = keepChoice[g.Phone_number] || g.names[0]; try { const res = await fetch("/api/sheets/keep-duplicate", { method: "POST", headers: { ...authHeaders(), "Content-Type": "application/json" }, body: JSON.stringify({ sheet_url: sheetUrl, Phone_number: g.Phone_number, keep_name: keep }) }); const d = await res.json().catch(() => ({})); if (!res.ok || !d.ok) { report(d.error || "Keep failed", "error"); return; } report(`✅ Keep ho gaya: ${d.kept} — Sheet se ${d.deleted_sheet_rows} row auto-delete, Dashboard se ${d.deleted_leads} lead delete. Ab Import dobara dabao.`); } catch { report("Keep nahi ho paya", "error"); } }}>Keep Selected — {keepChoice[g.Phone_number] || g.names[0]}</button>
+              <button type="button" style={{background: "#16a34a", color: "white", border: "none", padding: "6px 12px", borderRadius: 6, cursor: "pointer", marginTop: 6}} onClick={async () => { const keep = keepChoice[g.Phone_number] || g.names[0]; try { const res = await fetch("/api/sheets/keep-duplicate", { method: "POST", headers: { ...authHeaders(), "Content-Type": "application/json" }, body: JSON.stringify({ sheet_url: sheetUrl, Phone_number: g.Phone_number, keep_name: keep, keep_row_index: (g.rows || []).find((r) => r.name === keep)?.row_index || 0 }) }); const d = await res.json().catch(() => ({})); if (!res.ok || !d.ok) { report(d.error || "Keep failed", "error"); return; } report(`✅ Keep ho gaya: ${d.kept} — Sheet se ${d.deleted_sheet_rows} row auto-delete, Dashboard se ${d.deleted_leads} lead delete. Ab Import dobara dabao.`); } catch { report("Keep nahi ho paya", "error"); } }}>Keep Selected — {keepChoice[g.Phone_number] || g.names[0]}</button>
             </div>
           ))}
           <p style={{marginTop: 8, fontSize: 13}}>Tum chunoge kon sa rakhna hai — Delete apne aap hoga, Sheet + Dashboard dono se.</p>

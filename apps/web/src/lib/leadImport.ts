@@ -87,7 +87,7 @@ export interface BatchImportSummary {
     duplicates: number;
     invalid: number;
   };
-  duplicateGroups?: Array<{ Phone_number: string; names: string[] }>;
+  duplicateGroups?: Array<{ Phone_number: string; names: string[]; rows: Array<{ name: string; row_index: number }> }>;
 }
 
 export function parseCsvText(csvText: string): RawImportRow[] {
@@ -118,7 +118,7 @@ export function prepareBatchImport(
   tenantId: string
 ): BatchImportSummary {
   const seenPhones = new Set<string>();
-  const dupMap = new Map<string, string[]>();
+  const dupMap = new Map<string, Array<{ name: string; row_index: number }>>();
   const validLeads: NormalizedImportLead[] = [];
   const counts = {
     total: rows.length,
@@ -137,12 +137,14 @@ export function prepareBatchImport(
     }
     if (seenPhones.has(res.lead.Phone_number)) {
       counts.duplicates += 1;
-      const arr = dupMap.get(res.lead.Phone_number) || [];
-      if (!arr.includes(res.lead.Lead_name)) arr.push(res.lead.Lead_name);
-      dupMap.set(res.lead.Phone_number, arr);
+      const lead = res.lead!;
+      const arr = dupMap.get(lead.Phone_number) || [];
+      const ri = Number((row as any).sheet_row_index || 0);
+      if (!arr.find((x) => x.name === lead.Lead_name)) arr.push({ name: lead.Lead_name, row_index: ri });
+      dupMap.set(lead.Phone_number, arr);
       continue;
     }
-    dupMap.set(res.lead.Phone_number, [res.lead.Lead_name]);
+    dupMap.set(res.lead.Phone_number, [{ name: res.lead.Lead_name, row_index: Number((row as any).sheet_row_index || 0) }]);
     seenPhones.add(res.lead.Phone_number);
     validLeads.push(res.lead);
     if (res.lead.status === "new") counts.eligible += 1;
@@ -150,6 +152,6 @@ export function prepareBatchImport(
     else if (res.lead.status === "excluded") counts.excluded += 1;
   }
 
-  const duplicateGroups = [...dupMap.entries()].filter(([, n]) => n.length > 1).map(([Phone_number, names]) => ({ Phone_number, names }));
+  const duplicateGroups = [...dupMap.entries()].filter(([, n]) => n.length > 1).map(([Phone_number, rows]) => ({ Phone_number, names: rows.map((r) => r.name), rows }));
   return { validLeads, counts, duplicateGroups };
 }
