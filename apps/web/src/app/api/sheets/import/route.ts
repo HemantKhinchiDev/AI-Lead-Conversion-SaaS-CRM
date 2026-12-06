@@ -173,6 +173,7 @@ export async function POST(request: Request): Promise<Response> {
       inserted: toInsert.length,
       updated,
       duplicateGroups: (batch as any).duplicateGroups || [],
+      invalidDetails: (batch as any).invalidDetails || [],
       summary: {
         ...batch.counts,
         duplicates: batch.counts.duplicates + existingDuplicates,

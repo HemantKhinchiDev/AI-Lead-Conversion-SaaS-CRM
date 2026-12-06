@@ -128,11 +128,13 @@ export function prepareBatchImport(
     duplicates: 0,
     invalid: 0,
   };
+  const invalidDetails: Array<{ row_index: number; phone: string; name: string; error: string }> = [];
 
   for (const row of rows) {
     const res = evaluateImportRow(row, tenantId);
     if (!res.ok || !res.lead) {
       counts.invalid += 1;
+      invalidDetails.push({ row_index: Number((row as any).sheet_row_index || 0), phone: String((row as any).Phone_number || (row as any).phone || ''), name: String((row as any).Lead_name || ''), error: res.error || 'invalid' });
       continue;
     }
     if (seenPhones.has(res.lead.Phone_number)) {
@@ -153,5 +155,5 @@ export function prepareBatchImport(
   }
 
   const duplicateGroups = [...dupMap.entries()].filter(([, n]) => n.length > 1).map(([Phone_number, rows]) => ({ Phone_number, names: rows.map((r) => r.name), rows }));
-  return { validLeads, counts, duplicateGroups };
+  return { validLeads, counts, duplicateGroups, invalidDetails } as any;
 }
