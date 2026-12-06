@@ -140,7 +140,7 @@ export function prepareBatchImport(
       const lead = res.lead!;
       const arr = dupMap.get(lead.Phone_number) || [];
       const ri = Number((row as any).sheet_row_index || 0);
-      if (!arr.find((x) => x.name === lead.Lead_name)) arr.push({ name: lead.Lead_name, row_index: ri });
+      if (!arr.find((x) => x.row_index === ri)) arr.push({ name: lead.Lead_name, row_index: ri });
       dupMap.set(lead.Phone_number, arr);
       continue;
     }
