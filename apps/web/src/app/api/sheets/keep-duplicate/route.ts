@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { fetchSheetTable, deleteSheetRows, sheetLeadRowsFromTable } from "../../../../../lib/sheetSync";
-import { normalizePhoneE164 } from "../../../../../lib/leadImport";
-import { parseGoogleSheetUrl } from "../../../../../lib/sheetSyncCore.mjs";
+import { fetchSheetTable, deleteSheetRows, sheetLeadRowsFromTable } from "../../../../lib/sheetSync";
+import { normalizePhoneE164 } from "../../../../lib/leadImport";
+import { parseGoogleSheetUrl } from "../../../../lib/sheetSyncCore.mjs";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 // LOGIC: Tum chunoge Keep kaunsa hai, system baaki ko Sheet + Dashboard dono se AUTO delete karega
