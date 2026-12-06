@@ -118,11 +118,11 @@ export async function POST(request: Request): Promise<Response> {
   if (leadId) {
     const { data: lead } = await supabase
       .from("leads")
-      .select("full_name")
+      .select("Lead_name")
       .eq("id", leadId)
       .eq("tenant_id", tenantId)
       .maybeSingle();
-    leadName = readText(lead?.full_name, 120);
+    leadName = readText(lead?.Lead_name, 120);
   }
 
   const result = await generateVoiceResponse({

@@ -371,7 +371,7 @@ async function resolveCallContext(url: URL, payload: Dict): Promise<CallContext 
     "provider_call_id"
   );
 
-  const fields = "id, tenant_id, lead_id, transcript, full_transcript, ai_summary";
+  const fields = "id, tenant_id, lead_id, transcript, full_transcript, AI_Summary";
   let row: Dict | null = null;
 
   if (callId) {
@@ -386,7 +386,7 @@ async function resolveCallContext(url: URL, payload: Dict): Promise<CallContext 
       .from("call_logs")
       .select(fields)
       .eq("provider", "vobiz")
-      .ilike("ai_summary", `%${escapeIlike(providerCallId)}%`)
+      .ilike("AI_Summary", `%${escapeIlike(providerCallId)}%`)
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle();
@@ -409,12 +409,12 @@ async function resolveCallContext(url: URL, payload: Dict): Promise<CallContext 
   if (row.lead_id) {
     const { data: lead } = await supabase
       .from("leads")
-      .select("full_name")
+      .select("Lead_name")
       .eq("id", String(row.lead_id))
       .eq("tenant_id", tenantId)
       .maybeSingle();
     if (isDict(lead)) {
-      leadName = readText(lead.full_name, 120);
+      leadName = readText(lead.Lead_name, 120);
     }
   }
 

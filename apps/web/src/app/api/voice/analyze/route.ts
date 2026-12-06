@@ -116,7 +116,7 @@ export async function POST(request: Request): Promise<Response> {
       return NextResponse.json({ error: "Lead not found" }, { status: 404 });
     }
     leadRow = lead as unknown as Record<string, unknown>;
-    leadName = readText(String(lead.full_name ?? ""), 120);
+    leadName = readText(String(lead.Lead_name ?? ""), 120);
   }
 
   const transcriptSource =

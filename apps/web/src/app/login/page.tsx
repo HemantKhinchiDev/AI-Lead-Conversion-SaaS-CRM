@@ -72,7 +72,7 @@ export default function LoginPage() {
             emailRedirectTo: redirectUrl,
             data: {
               business_name: businessName.trim(),
-              full_name: fullName.trim(),
+              Lead_name: fullName.trim(),
             },
           },
         });

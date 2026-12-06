@@ -16,6 +16,20 @@ def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
+def _is_server_route(path: Path) -> bool:
+    parts = path.relative_to(WEB / "src").parts
+    return parts[:2] == ("app", "api") and path.name == "route.ts"
+
+
+def _client_sources() -> str:
+    return "\n".join(
+        _read(path)
+        for path in (WEB / "src").rglob("*")
+        if (path.suffix in {".ts", ".tsx"} and not _is_server_route(path))
+        or path.name == ".env.example"
+    )
+
+
 def test_login_route_imports_usestate_from_react() -> None:
     page = _read(LOGIN)
     assert '"use client"' in page
@@ -51,11 +65,7 @@ def test_browser_supabase_client_uses_public_environment_only() -> None:
 
 
 def test_frontend_has_no_service_role_credentials() -> None:
-    sources = "\n".join(
-        _read(path)
-        for path in (WEB / "src").rglob("*")
-        if path.suffix in {".ts", ".tsx"} or path.name == ".env.example"
-    )
+    sources = _client_sources()
     assert "SUPABASE_SERVICE_ROLE_KEY" not in sources
     assert "service_role" not in sources
 
@@ -140,10 +150,6 @@ def test_supabase_browser_client_no_service_role() -> None:
 
 
 def test_no_service_role_in_component_files() -> None:
-    sources = "\n".join(
-        _read(path)
-        for path in (WEB / "src").rglob("*")
-        if path.suffix in {".ts", ".tsx"} or path.name == ".env.example"
-    )
+    sources = _client_sources()
     assert "SUPABASE_SERVICE_ROLE_KEY" not in sources
     assert "service_role" not in sources

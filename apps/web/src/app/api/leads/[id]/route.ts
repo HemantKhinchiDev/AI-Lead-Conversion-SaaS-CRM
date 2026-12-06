@@ -33,9 +33,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const body = await request.json();
   const patch: any = {};
   if (body.status) patch.status = body.status;
-  if (body.call_outcome) patch.call_outcome = body.call_outcome;
-  if (body.ai_summary) patch.ai_summary = body.ai_summary;
-  if (body.callback_datetime) patch.callback_datetime = body.callback_datetime;
+  if (body.Outcome) patch.Outcome = body.Outcome;
+  if (body.AI_Summary) patch.AI_Summary = body.AI_Summary;
+  if (body.Callback_Time) patch.Callback_Time = body.Callback_Time;
   const { id } = await params;
   const { error } = await auth.supabase.from("leads").update(patch).eq("id", id).eq("tenant_id", auth.tenant_id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
