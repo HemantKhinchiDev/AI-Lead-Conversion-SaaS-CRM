@@ -17,6 +17,7 @@ type ImportResponse = {
   source?: string;
   sheet_id?: string | null;
   inserted?: number;
+  duplicateGroups?: Array<{ Phone_number: string; names: string[] }>;
   updated?: number;
   summary?: ImportSummary;
 };
@@ -55,6 +56,7 @@ export default function SheetSyncCard() {
   const [message, setMessage] = useState("");
   const [messageState, setMessageState] = useState<"success" | "error">("success");
   const [summary, setSummary] = useState<ImportResponse | null>(null);
+  const [keepChoice, setKeepChoice] = useState<Record<string, string>>({});
 
   function report(text: string, state: "success" | "error" = "success") {
     setMessage(text);
@@ -76,6 +78,7 @@ export default function SheetSyncCard() {
         return;
       }
       setSummary(data);
+      if (data.duplicateGroups) { const m: Record<string, string> = {}; data.duplicateGroups.forEach((g) => { m[g.Phone_number] = g.names[0]; }); setKeepChoice(m); }
       const counts = data.summary;
       report(
         `Imported ${data.inserted ?? 0} new leads, updated ${data.updated ?? 0} sheet rows · ${counts?.total ?? 0} rows read, ${counts?.duplicates ?? 0} duplicates, ${counts?.invalid ?? 0} invalid.`
@@ -189,6 +192,23 @@ export default function SheetSyncCard() {
         </p>
       )}
 
+      {summary?.duplicateGroups && summary.duplicateGroups.length > 0 && (
+        <div style={{background: "#fef3c7", border: "1px solid #f59e0b", padding: 12, borderRadius: 8, marginTop: 12}}>
+          <b>⚠ Duplicate Number — Tum Chunoge Kon Sa Rakhna Hai, System Nahi:</b>
+          {summary.duplicateGroups.map((g) => (
+            <div key={g.Phone_number} style={{marginTop: 8}}>
+              <b>{g.Phone_number}</b>
+              {g.names.map((nm) => (
+                <label key={nm} style={{display: "block", marginTop: 4}}>
+                  <input type="radio" name={g.Phone_number} checked={keepChoice[g.Phone_number] === nm} onChange={() => setKeepChoice((prev) => ({ ...prev, [g.Phone_number]: nm }))} /> {nm} {keepChoice[g.Phone_number] === nm ? "← Keep ye wala" : ""}
+                </label>
+              ))}
+              <button type="button" style={{background: "#16a34a", color: "white", border: "none", padding: "6px 12px", borderRadius: 6, cursor: "pointer", marginTop: 6}} onClick={() => { const keep = keepChoice[g.Phone_number] || g.names[0]; const others = g.names.filter((n) => n !== keep); report(`Keep: ${keep} (${g.Phone_number}) — Sheet me baaki naam wali row manually delete karo: ${others.join(", ")} — fir Import dobara dabao.`); }}>Keep Selected — {keepChoice[g.Phone_number] || g.names[0]}</button>
+            </div>
+          ))}
+          <p style={{marginTop: 8, fontSize: 13}}>System apne aap delete nahi karega — tumne jo chuna wahi rahega, baaki tum Sheet me manual delete karoge.</p>
+        </div>
+      )}
       {counts && (
         <div className="dash-result">
           <p>

@@ -172,6 +172,7 @@ export async function POST(request: Request): Promise<Response> {
       sheet_id: sheetId || null,
       inserted: toInsert.length,
       updated,
+      duplicateGroups: (batch as any).duplicateGroups || [],
       summary: {
         ...batch.counts,
         duplicates: batch.counts.duplicates + existingDuplicates,

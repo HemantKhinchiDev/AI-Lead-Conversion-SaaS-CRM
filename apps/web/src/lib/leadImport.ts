@@ -87,6 +87,7 @@ export interface BatchImportSummary {
     duplicates: number;
     invalid: number;
   };
+  duplicateGroups?: Array<{ Phone_number: string; names: string[] }>;
 }
 
 export function parseCsvText(csvText: string): RawImportRow[] {
@@ -117,6 +118,7 @@ export function prepareBatchImport(
   tenantId: string
 ): BatchImportSummary {
   const seenPhones = new Set<string>();
+  const dupMap = new Map<string, string[]>();
   const validLeads: NormalizedImportLead[] = [];
   const counts = {
     total: rows.length,
@@ -135,8 +137,12 @@ export function prepareBatchImport(
     }
     if (seenPhones.has(res.lead.Phone_number)) {
       counts.duplicates += 1;
+      const arr = dupMap.get(res.lead.Phone_number) || [];
+      if (!arr.includes(res.lead.Lead_name)) arr.push(res.lead.Lead_name);
+      dupMap.set(res.lead.Phone_number, arr);
       continue;
     }
+    dupMap.set(res.lead.Phone_number, [res.lead.Lead_name]);
     seenPhones.add(res.lead.Phone_number);
     validLeads.push(res.lead);
     if (res.lead.status === "new") counts.eligible += 1;
@@ -144,5 +150,6 @@ export function prepareBatchImport(
     else if (res.lead.status === "excluded") counts.excluded += 1;
   }
 
-  return { validLeads, counts };
+  const duplicateGroups = [...dupMap.entries()].filter(([, n]) => n.length > 1).map(([Phone_number, names]) => ({ Phone_number, names }));
+  return { validLeads, counts, duplicateGroups };
 }
