@@ -306,11 +306,25 @@ class CallSession:
         self.input_sample_rate = int(media_format.get("sampleRate", 8000))
         self.input_encoding = str(media_format.get("encoding", "audio/x-mulaw"))
         print(f"[WS] Call started stream_id={self.stream_id} call_uuid={self.call_uuid} rate={self.input_sample_rate} enc={self.input_encoding}")
+        # FIX-LEADNAME-WSQUERY: /answer se /ws me aaya lead_name bhi le lo - Vobiz start me nahi bhejta, WS query me aata hai
+        try:
+            _ws_q = dict(getattr(getattr(self, 'websocket', None), 'query_params', {}) or {})
+            _ws_name = str(_ws_q.get('lead_name') or '').strip()
+            if _ws_name and not self.lead_name:
+                self.lead_name = _ws_name
+                print(f"[LEAD] direct name from WS query: {self.lead_name}")
+        except Exception as e:
+            print('[LEAD] WS query read fail', e)
+        # FIX-LEADNAME-TRIGGER: Trigger se aaya lead_name hi use karo - phone se dhoondhna band, duplicate pe galat naam aata tha
+        _direct_name = str(start.get("lead_name") or start.get("leadName") or data.get("lead_name") or data.get("leadName") or start.get("custom") or "").strip() if isinstance(start.get("lead_name") or start.get("leadName") or data.get("lead_name") or data.get("leadName"), str) else ""
+        if _direct_name:
+            self.lead_name = _direct_name
+            print(f"[LEAD] direct name from trigger: {self.lead_name}")
         # Lead ka naam / business - start payload se phone nikaal ke
         _phone = str(start.get("to") or start.get("caller") or start.get("from") or start.get("callee") or data.get("to") or data.get("caller") or "")
         if _phone:
             try:
-                _lead = await fetch_lead_by_phone(_phone)
+                _lead = await fetch_lead_by_phone(_phone) if not self.lead_name else None
                 if _lead:
                     self.lead_name = str(_lead.get("Lead_name") or "").strip()
                     self.lead_business = str(_lead.get("business_name") or "").strip()

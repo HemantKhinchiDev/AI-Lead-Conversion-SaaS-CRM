@@ -55,7 +55,13 @@ async def health() -> JSONResponse:
 @app.api_route("/answer", methods=["GET", "POST"])
 async def answer(request: Request) -> Response:
     base_url = derive_base_url(request)
-    ws_url = html.escape(websocket_url(base_url), quote=False)
+    # FIX-LEADNAME-ANSWER: Trigger se aaya lead_id/lead_name ko /ws me forward karo, warna WS start me naam aayega hi nahi
+    _q = dict(request.query_params)
+    _lead_q = ""
+    if _q.get("lead_id") or _q.get("lead_name"):
+        from urllib.parse import urlencode
+        _lead_q = "?" + urlencode({k: v for k, v in _q.items() if k in ("lead_id", "lead_name")})
+    ws_url = html.escape(websocket_url(base_url) + _lead_q, quote=False)
     status_url = html.escape(f"{base_url}/stream-status", quote=True)
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Response>

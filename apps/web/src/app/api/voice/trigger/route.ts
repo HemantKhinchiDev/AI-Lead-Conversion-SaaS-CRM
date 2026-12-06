@@ -173,8 +173,9 @@ export async function POST(req: Request) {
           return `${u.origin}/api/voice/webhook?call_id=${encodeURIComponent(String(callRowPre.id))}`;
         } catch { return vobizHangupUrl; }
       })();
+      const vobizAnswerUrlWithLead = vobizAnswerUrl + (vobizAnswerUrl.includes('?') ? '&' : '?') + `lead_id=${encodeURIComponent(String(lead.id))}&lead_name=${encodeURIComponent(String(lead.Lead_name || ''))}`;
       const dispatch = await placeVobizCall(
-        { to: vobizDestination, answerUrl: vobizAnswerUrl, hangupUrl: vobizHangupUrlWithId },
+        { to: vobizDestination, answerUrl: vobizAnswerUrlWithLead, hangupUrl: vobizHangupUrlWithId },
         { config: { ...vobizConfig, answerUrl: vobizAnswerUrl } }
       );
       if (!dispatch.ok) {

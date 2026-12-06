@@ -92,6 +92,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [callingLeadId, setCallingLeadId] = useState<string>("");
+  const [updatingSheetId, setUpdatingSheetId] = useState<string>("");
   const [isAutocalling, setIsAutocalling] = useState(false);
   const [autocallIdx, setAutocallIdx] = useState(0);
   const [autocallTotal, setAutocallTotal] = useState(0);
@@ -656,7 +657,7 @@ export default function DashboardPage() {
                           return (
                             <tr key={lead.id}>
                               <td>
-                                <span className="lead-name">{lead.Lead_name}</span>
+                                <span className="lead-name">{lead.Lead_name}</span>{updatingSheetId === lead.id && <span style={{marginLeft: 6, fontSize: 12, color: "#d97706"}}>⏳ Sheet updating...</span>}
                                 {lead.email && <span className="lead-email">{lead.email}</span>}
                               </td>
                               <td className="lead-mono">{lead.Phone_number}</td>
