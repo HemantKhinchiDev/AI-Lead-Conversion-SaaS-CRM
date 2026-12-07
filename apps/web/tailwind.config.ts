@@ -10,9 +10,12 @@ const config: Config = {
       colors: {
         tx: "#1f1f1f",
         "tx-secondary": "#3d3d3d",
+        "tx-tertiary": "#666666",
         "sf-secondary": "#f5f5f5",
         "sr-slate": "#2a2c33",
+        st: "#e6e6e6",
         "st-secondary": "#f0f0f0",
+        "sr-grey-50": "#f9f9f9",
         "sr-indigo": {
           50: "#fafcff",
           100: "#e8effc",
@@ -29,6 +32,8 @@ const config: Config = {
       },
       fontFamily: {
         matter: ["var(--font-body)", "Matter", "sans-serif"],
+        display: ["var(--font-display)", "Instrument Serif", "Georgia", "serif"],
+        "matter-semi-mono": ["Matter Semi Mono", "Matter", "var(--font-body)", "monospace"],
       },
       transitionDuration: {
         350: "350ms",
@@ -38,6 +43,9 @@ const config: Config = {
       },
       maxWidth: {
         "width-mx": "1400px",
+      },
+      maxHeight: {
+        "height-mx": "1080px",
       },
     },
   },
