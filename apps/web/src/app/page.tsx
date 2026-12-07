@@ -192,77 +192,141 @@ const footerColumns = [
   },
 ];
 
+const headerNav = [
+  { label: "Products", href: "#features" },
+  { label: "Developers", href: "#how" },
+  { label: "Resources", href: "#industries" },
+  { label: "Company", href: "#contact" },
+];
+
+const navLinkClass =
+  "flex min-h-10 items-center rounded-full px-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-indigo-600";
+
+const navLabelClass =
+  "whitespace-nowrap font-matter text-[15px] leading-[normal] text-tx";
+
+const primaryButtonClass =
+  "inline-flex min-h-[40px] items-center justify-center whitespace-nowrap rounded-full bg-sr-slate px-5 py-2 font-matter text-[15px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-2px_0_rgba(0,0,0,0.2)] transition-[background-color,box-shadow,color,transform] duration-350 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.96] active:duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-indigo-600";
+
+const secondaryButtonClass =
+  "inline-flex min-h-[40px] items-center justify-center whitespace-nowrap rounded-full bg-sf-secondary px-5 py-2 font-matter text-[15px] font-medium text-tx shadow-[inset_0_2px_0_rgba(200,200,200,0.1),inset_0_-1px_0_rgba(0,0,0,0.05)] transition-[background-color,box-shadow,color,transform] duration-350 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-white active:scale-[0.96] active:duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-indigo-600";
+
+function Wordmark({ className }: { className: string }) {
+  return (
+    <svg
+      viewBox="0 0 113 16"
+      className={`${className} overflow-visible`}
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <text
+        x="0"
+        y="8"
+        dominantBaseline="central"
+        fontFamily="var(--font-body), Matter, sans-serif"
+        fontSize="16"
+        fontWeight="600"
+        letterSpacing="-0.6"
+        textLength="113"
+        lengthAdjust="spacing"
+      >
+        swarsathi
+      </text>
+    </svg>
+  );
+}
+
 export default function LandingPage() {
   return (
     <div className={`${styles.landing} ${bodyFont.variable} ${displayFont.variable}`} id="top">
-      <header className={styles.header}>
-        <div className={`${styles.container} ${styles.headerInner}`}>
-          <a href="#top" className={styles.logo} aria-label="SwarSathi home">
-            SwarSathi
-          </a>
-
-          <nav className={styles.navLinks} aria-label="Primary">
-            <a className={styles.navLink} href="#features">
-              Products
-            </a>
-            <a className={styles.navLink} href="#how">
-              Developers
-            </a>
-            <a className={styles.navLink} href="#industries">
-              Resources
-            </a>
-            <a className={styles.navLink} href="#contact">
-              Company
-            </a>
-          </nav>
-
-          <div className={styles.headerActions}>
-            <a href="/dashboard" className={`${styles.btn} ${styles.btnDark} ${styles.btnSmall}`}>
-              Go to Dashboard
-            </a>
-            <a href="#contact" className={`${styles.btn} ${styles.btnOutline} ${styles.btnSmall}`}>
-              Contact Us
+      <header className="fixed left-0 right-0 top-0 z-10000 w-full bg-white">
+        <div className="relative flex h-9 items-center justify-center overflow-hidden border-b border-solid border-st-secondary bg-gradient-to-b from-white to-sr-indigo-50 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-1px_4px_rgba(129,160,233,0.45)]">
+          <div className="flex items-center gap-2 font-matter text-[14px] font-medium tracking-wide text-tx">
+            <span className="hidden sm:inline">
+              SwarSathi now speaks Hindi, English, and regional languages.
+            </span>
+            <span className="sm:hidden">SwarSathi speaks Hindi, English &amp; regional</span>
+            <a
+              href="#features"
+              className="whitespace-nowrap text-sr-indigo-900 transition-colors duration-200 hover:text-sr-indigo-950"
+            >
+              Try it now
             </a>
           </div>
+        </div>
 
-          <input
-            id="nav-toggle"
-            type="checkbox"
-            className={styles.navToggle}
-            aria-label="Toggle navigation menu"
-          />
-          <label htmlFor="nav-toggle" className={styles.navBurger} aria-label="Toggle navigation menu">
-            <span />
-            <span />
-            <span />
-          </label>
+        <div className="relative z-20 hidden w-full lg:block">
+          <div className="mx-auto flex w-10/12 items-center justify-between py-3.5 2xl:max-w-width-mx">
+            <a
+              href="#top"
+              aria-label="SwarSathi home"
+              className="flex flex-1 items-center text-black"
+            >
+              <Wordmark className="h-4 w-[113px]" />
+            </a>
 
-          <div className={styles.mobileMenu}>
-            <div className={styles.mobileMenuInner}>
-              <a className={styles.mobileLink} href="#features">
-                Products
-              </a>
-              <a className={styles.mobileLink} href="#how">
-                Developers
-              </a>
-              <a className={styles.mobileLink} href="#industries">
-                Resources
-              </a>
-              <a className={styles.mobileLink} href="#contact">
-                Company
-              </a>
-              <div className={styles.mobileActions}>
-                <a href="/dashboard" className={`${styles.btn} ${styles.btnDark}`}>
-                  Go to Dashboard
+            <nav aria-label="Primary" className="flex shrink-0 items-center">
+              {headerNav.map((item) => (
+                <a key={item.label} href={item.href} className={navLinkClass}>
+                  <span className={navLabelClass}>{item.label}</span>
                 </a>
-                <a href="#contact" className={`${styles.btn} ${styles.btnOutline}`}>
-                  Contact Us
-                </a>
-              </div>
+              ))}
+            </nav>
+
+            <div className="flex flex-1 items-center justify-end gap-2">
+              <a href="/login" className={primaryButtonClass}>
+                Log In
+              </a>
+              <a href="#contact" className={secondaryButtonClass}>
+                Contact Us
+              </a>
             </div>
           </div>
         </div>
+
+        <div className="relative z-10 mx-auto flex w-[88%] items-center justify-between py-3 lg:hidden">
+          <a href="#top" aria-label="SwarSathi home" className="flex items-center text-black">
+            <Wordmark className="h-4 w-[101px]" />
+          </a>
+
+          <div className="flex items-center gap-3">
+            <a href="/login" className={secondaryButtonClass}>
+              Log In
+            </a>
+
+            <details className="relative">
+              <summary
+                aria-label="Toggle navigation menu"
+                className="flex h-10 w-10 cursor-pointer list-none flex-col items-center justify-center gap-[3px] rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-indigo-600 [&::-webkit-details-marker]:hidden"
+              >
+                <span className="h-[1.5px] w-[18px] bg-tx" />
+                <span className="h-[1.5px] w-[18px] bg-tx" />
+                <span className="h-[1.5px] w-[18px] bg-tx" />
+              </summary>
+
+              <div className="fixed left-0 right-0 top-[100px] w-full border-t border-solid border-st-secondary bg-white shadow-[0_24px_40px_rgba(17,17,17,0.06)]">
+                <div className="mx-auto flex w-[88%] flex-col py-2">
+                  {headerNav.map((item) => (
+                    <a
+                      key={item.label}
+                      href={item.href}
+                      className="border-b border-solid border-st-secondary py-3 font-matter text-[15px] text-tx last:border-b-0"
+                    >
+                      {item.label}
+                    </a>
+                  ))}
+                  <a href="#contact" className={`${secondaryButtonClass} mb-4 mt-4 w-full`}>
+                    Contact Us
+                  </a>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
       </header>
+
+      <div aria-hidden="true" className="h-[100px] lg:h-[104px]" />
 
       <main>
         <section className={styles.hero}>
