@@ -629,7 +629,7 @@ export default function LandingPage() {
                 }}
                 aria-hidden="true"
               />
-              <p className="px-8 font-matter text-sr-indigo-900 text-sm md:text-base text-center leading-normal tracking-wide">
+              <p className="px-8 font-matter text-white text-sm md:text-base text-center leading-normal tracking-wide">
                 AI Calling Agent for Every Indian Business
               </p>
               <div
@@ -652,7 +652,7 @@ export default function LandingPage() {
             </p>
 
             <div className="flex flex-wrap justify-center items-center gap-4 md:gap-5 mt-5 md:mt-8">
-              <a href="/login" aria-label="Sign up for SwarSathi" className="group relative inline-flex items-center justify-center cursor-pointer font-display font-medium overflow-hidden rounded-full touch-manipulation disabled:opacity-40 disabled:pointer-events-none min-h-[44px] text-white active:scale-[0.97] active:duration-150 transition-all duration-350 ease-[cubic-bezier(0.2,0,0,1)] px-6 py-3 text-base px-6 py-3.5" style={{ background: "linear-gradient(to bottom, #3a3f5c 0%, #1e2033 100%)" }}>
+              <a href="/login" aria-label="Sign up for SwarSathi" className="group relative inline-flex items-center justify-center cursor-pointer font-season font-medium overflow-hidden rounded-full touch-manipulation disabled:opacity-40 disabled:pointer-events-none min-h-[44px] text-white active:scale-[0.97] active:duration-150 transition-all duration-350 ease-[cubic-bezier(0.2,0,0,1)] px-6 py-3 text-base px-6 py-3.5" style={{ background: "linear-gradient(to bottom, #3a3f5c 0%, #1e2033 100%)" }}>
                 <span
                   aria-hidden="true"
                   data-btn-glow
@@ -668,7 +668,7 @@ export default function LandingPage() {
                 />
                 <span className="relative z-10 flex items-center gap-2">Sign up</span>
               </a>
-              <a href="#contact" aria-label="Contact SwarSathi" className="group relative inline-flex items-center justify-center cursor-pointer font-display font-medium rounded-full touch-manipulation disabled:opacity-40 disabled:pointer-events-none overflow-hidden min-h-[44px] text-[#1e2033] active:scale-[0.97] active:duration-150 transition-all duration-350 ease-[cubic-bezier(0.2,0,0,1)] px-6 py-3 text-base px-6 py-3.5" style={{ background: "linear-gradient(to bottom, #ffffff 0%, #f0f1f5 100%)", boxShadow: "inset 0 0 0 1px rgba(30,32,51,0.14)" }}>
+              <a href="#contact" aria-label="Contact SwarSathi" className="group relative inline-flex items-center justify-center cursor-pointer font-season font-medium rounded-full touch-manipulation disabled:opacity-40 disabled:pointer-events-none overflow-hidden min-h-[44px] text-[#1e2033] active:scale-[0.97] active:duration-150 transition-all duration-350 ease-[cubic-bezier(0.2,0,0,1)] px-6 py-3 text-base px-6 py-3.5" style={{ background: "linear-gradient(to bottom, #ffffff 0%, #f0f1f5 100%)", boxShadow: "inset 0 0 0 1px rgba(30,32,51,0.14)" }}>
                 <span className="relative z-10 flex items-center gap-2">Contact Us</span>
               </a>
             </div>
