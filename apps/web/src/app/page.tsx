@@ -252,7 +252,14 @@ function GreenStar({ id }: { id: string }) {
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id={id} x1="12" y1="24" x2="12" y2="0" gradientUnits="userSpaceOnUse">
+        <linearGradient
+          id={id}
+          x1="12"
+          y1="23.9999"
+          x2="12"
+          y2="-3.67886"
+          gradientUnits="userSpaceOnUse"
+        >
           <stop stopColor="#E3F1D8" />
           <stop offset="0.33" stopColor="#C8E4B0" />
           <stop offset="0.66" stopColor="#83C040" />
@@ -260,7 +267,9 @@ function GreenStar({ id }: { id: string }) {
         </linearGradient>
       </defs>
       <path
-        d="M12 0C12.5 6.9 17.1 11.5 24 12C17.1 12.5 12.5 17.1 12 24C11.5 17.1 6.9 12.5 0 12C6.9 11.5 11.5 6.9 12 0Z"
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M12.0035 0C13.927 1.92336 14.7378 4.55104 14.4269 7.06239C15.3696 6.39209 16.5224 5.99794 17.7672 5.99791H17.9981C17.998 7.2792 17.5948 8.4699 16.9085 9.4474C19.3436 9.12122 21.8977 9.89379 23.7691 11.7651L24 11.996C22.0413 13.9546 19.3522 14.7596 16.7993 14.4011C17.5521 15.4058 17.9984 16.6535 17.9983 18.0015C16.6523 18.0015 15.4063 17.5566 14.4024 16.8059C14.7587 19.3568 13.9535 22.0429 11.9964 23.9999C10.0408 22.0444 9.23528 19.3609 9.58954 16.8117C8.58701 17.5588 7.34402 18.0014 6.00159 18.0014V17.7706C6.00162 16.5237 6.39701 15.3691 7.06934 14.4255C4.55586 14.7387 1.92515 13.9283 0 12.0032L0.230859 11.7723C2.10358 9.89968 4.65997 9.12739 7.09662 9.45536C6.407 8.47643 6.00174 7.28284 6.00176 5.99816C7.3476 5.99814 8.5935 6.44286 9.59732 7.19339C9.24126 4.64272 10.0466 1.95683 12.0035 0ZM11.9994 11.9889C11.9969 11.9927 11.9934 11.9958 11.9891 11.9977C11.9893 11.999 11.9895 12.0004 11.9895 12.0018C11.9938 12.0037 11.9974 12.0069 11.9998 12.0109H12.0004C12.0029 12.007 12.0065 12.0038 12.0108 12.0019C12.0105 12.0005 12.0105 11.9991 12.0104 11.9977C12.0061 11.9958 12.0025 11.9927 12 11.9889H11.9994Z"
         fill={`url(#${id})`}
       />
     </svg>
@@ -1498,10 +1507,10 @@ export default function LandingPage() {
                     <div className="flex min-w-0 items-start gap-2 md:gap-5">
                       <GreenStar id="how-star-1" />
                       <div className="flex min-w-0 flex-1 flex-col gap-1 md:gap-1">
-                        <h3 className="m-0 font-matter text-lg font-medium leading-snug text-tx text-balance sm:text-xl md:text-[21px] md:leading-normal">
+                        <h3 className="m-0 font-matter text-lg font-[525] leading-snug text-tx text-balance sm:text-xl md:text-[21px] md:leading-normal">
                           Answers Every Lead Instantly
                         </h3>
-                        <p className="font-matter text-[15px] leading-[155%] text-tx-tertiary sm:text-base sm:leading-[165%]">
+                        <p className="font-matter text-[15px] font-[425] leading-[155%] text-tx-tertiary sm:text-base sm:leading-[165%]">
                           SwarSathi picks up every call in seconds, in Hindi, English, and Regional
                           language, so no lead ever goes to voicemail.
                         </p>
@@ -1510,10 +1519,10 @@ export default function LandingPage() {
                     <div className="flex min-w-0 items-start gap-2 md:gap-5">
                       <GreenStar id="how-star-2" />
                       <div className="flex min-w-0 flex-1 flex-col gap-1 md:gap-1">
-                        <h3 className="m-0 font-matter text-lg font-medium leading-snug text-tx text-balance sm:text-xl md:text-[21px] md:leading-normal">
+                        <h3 className="m-0 font-matter text-lg font-[525] leading-snug text-tx text-balance sm:text-xl md:text-[21px] md:leading-normal">
                           Qualifies And Books Automatically
                         </h3>
-                        <p className="font-matter text-[15px] leading-[155%] text-tx-tertiary sm:text-base sm:leading-[165%]">
+                        <p className="font-matter text-[15px] font-[425] leading-[155%] text-tx-tertiary sm:text-base sm:leading-[165%]">
                           It asks the right questions, checks interest, books appointments, and sends
                           follow-ups, like your best receptionist.
                         </p>
@@ -1522,10 +1531,10 @@ export default function LandingPage() {
                     <div className="flex min-w-0 items-start gap-2 md:gap-5">
                       <GreenStar id="how-star-3" />
                       <div className="flex min-w-0 flex-1 flex-col gap-1 md:gap-1">
-                        <h3 className="m-0 font-matter text-lg font-medium leading-snug text-tx text-balance sm:text-xl md:text-[21px] md:leading-normal">
+                        <h3 className="m-0 font-matter text-lg font-[525] leading-snug text-tx text-balance sm:text-xl md:text-[21px] md:leading-normal">
                           You Stay In Control
                         </h3>
-                        <p className="font-matter text-[15px] leading-[155%] text-tx-tertiary sm:text-base sm:leading-[165%]">
+                        <p className="font-matter text-[15px] font-[425] leading-[155%] text-tx-tertiary sm:text-base sm:leading-[165%]">
                           Every call, transcript, and outcome shows live on your dashboard. You decide
                           what happens next.
                         </p>
@@ -1535,7 +1544,7 @@ export default function LandingPage() {
                   <div className="w-full">
                     <a
                       href="/login"
-                      className="group relative inline-flex w-full cursor-pointer touch-manipulation items-center justify-center overflow-hidden whitespace-normal rounded-full bg-sr-slate px-5 py-2.5 font-matter text-base font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-2px_0_rgba(0,0,0,0.2)] transition-[background-color,box-shadow,color,transform] duration-350 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.96] active:duration-150 sm:whitespace-nowrap"
+                      className="group relative inline-flex min-h-[40px] w-full max-w-full cursor-pointer touch-manipulation items-center justify-center overflow-hidden whitespace-normal rounded-full bg-sr-slate px-5 py-2.5 font-matter text-base font-[525] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-2px_0_rgba(0,0,0,0.2)] transition-[background-color,box-shadow,color,transform] duration-350 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.96] active:duration-150 sm:whitespace-nowrap"
                     >
                       <span
                         aria-hidden="true"
