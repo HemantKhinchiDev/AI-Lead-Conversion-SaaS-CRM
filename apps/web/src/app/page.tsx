@@ -275,7 +275,7 @@ const headerNav = [
 ];
 
 const navLinkClass =
-  "flex items-center cursor-pointer px-4 min-h-10 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-indigo-600";
+  "flex items-center cursor-pointer appearance-none border-0 bg-transparent px-4 min-h-10 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-indigo-600";
 
 const navLabelClass =
   "font-matter text-[15px] leading-[normal] whitespace-nowrap transition-colors duration-200 ease-out text-tx";
@@ -293,12 +293,18 @@ const ctaLightButtonClass = `${ctaButtonClass} bg-white text-[#0a0a0a] hover:bg-
 
 const ctaGhostButtonClass = `${ctaButtonClass} border-white/30 bg-transparent text-white hover:border-white/60 hover:bg-white/[0.08]`;
 
-function Wordmark() {
+function Wordmark({
+  className = "h-7",
+  transparent = false,
+}: {
+  className?: string;
+  transparent?: boolean;
+}) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 680 140"
-      className="block h-7 w-auto shrink-0"
+      className={`block w-auto shrink-0 ${className}`}
       aria-hidden="true"
       focusable="false"
     >
@@ -313,7 +319,7 @@ function Wordmark() {
           }
         `}</style>
       </defs>
-      <rect width="100%" height="100%" fill="#ffffff" />
+      {!transparent && <rect width="100%" height="100%" fill="#ffffff" />}
       <text x="50%" y="98" textAnchor="middle" className="wordmark">
         swarsathi
       </text>
@@ -380,16 +386,7 @@ function TickerText({
             : "whitespace-nowrap"
         }
       >
-        SwarSathi now speaks Hindi, English, and regional languages.
-      </span>
-      <span
-        className={
-          mobile
-            ? "font-matter font-medium text-[14px] tracking-wide whitespace-nowrap underline underline-offset-2 text-sr-indigo-900 hover:text-sr-indigo-950"
-            : "whitespace-nowrap underline underline-offset-2 text-sr-indigo-900 hover:text-sr-indigo-950"
-        }
-      >
-        Try it now
+        SwarSathi — Answer Every Lead, Even When You&apos;re Busy
       </span>
       {children}
     </a>
@@ -406,10 +403,12 @@ export default function LandingPage() {
         :root{color-scheme:light;background:transparent}
         :focus-visible{outline-color:#101010}
         p{margin:0}
+        @font-face{font-family:"Season Mix";src:url("/fonts/season-mix.woff2") format("woff2");font-display:swap;font-weight:300 900;font-style:normal}
+        .font-season{font-family:"Season Mix",Arial,sans-serif}
         @keyframes ticker-marquee{0%{transform:translate(0)}to{transform:translate(-50%)}}
         .animate-ticker-marquee{animation:20s linear infinite ticker-marquee}
-        [data-header-bg]{transform:translateY(-100%);opacity:0;transition:transform 300ms cubic-bezier(0.2,0,0,1),opacity 300ms cubic-bezier(0.2,0,0,1)}
-        [data-header-bg].is-solid{transform:translateY(0);opacity:1}
+        [data-header-bg]{opacity:0;background-color:rgba(255,255,255,0.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(17,17,17,0.08);transition:opacity 300ms cubic-bezier(0.2,0,0,1),background-color 300ms ease,box-shadow 300ms ease,backdrop-filter 300ms ease}
+        [data-header-bg].is-solid{opacity:1}
         [data-nav-panel]{display:none}
         [data-nav-panel].is-open{display:block}
         [data-mobile-panel]{display:none}
@@ -426,7 +425,7 @@ export default function LandingPage() {
         }
       `}</style>
 
-      <header className="fixed left-0 right-0 top-0 z-10000 w-full bg-white">
+      <header className="fixed left-0 right-0 top-0 z-10000 w-full">
         <div className="relative z-10">
           <div
             data-site-ticker="true"
@@ -444,6 +443,8 @@ export default function LandingPage() {
                   className="flex items-center gap-3 shrink-0 pointer-events-none mr-3"
                 >
                   <TickerStar opacity={0.15} scale={0.5} />
+                  <TickerStar opacity={0.35} scale={0.7} />
+                  <TickerStar opacity={0.6} scale={0.9} />
                 </span>
                 <TickerText />
                 <span
@@ -451,6 +452,8 @@ export default function LandingPage() {
                   className="flex items-center gap-3 shrink-0 pointer-events-none ml-3"
                 >
                   <TickerStar opacity={0.6} scale={0.9} />
+                  <TickerStar opacity={0.35} scale={0.7} />
+                  <TickerStar opacity={0.15} scale={0.5} />
                 </span>
               </div>
             </div>
@@ -472,16 +475,8 @@ export default function LandingPage() {
           </div>
 
           <div className="relative z-20 hidden lg:block w-full">
-            <div className="relative w-full overflow-hidden">
-              <div
-                data-header-bg
-                className="absolute inset-0 bg-white"
-                aria-hidden="true"
-              />
-              <div
-                className="absolute inset-x-0 bottom-0 h-px bg-st-secondary"
-                aria-hidden="true"
-              />
+            <div data-header-bg className="absolute inset-0" aria-hidden="true">
+              <div className="absolute inset-x-0 bottom-0 h-px bg-st-secondary" />
             </div>
             <div className="relative flex justify-between items-center mx-auto w-10/12 2xl:max-w-width-mx py-3.5">
               <a
@@ -489,7 +484,7 @@ export default function LandingPage() {
                 aria-label="SwarSathi home"
                 className="flex flex-1 items-center"
               >
-                <Wordmark />
+                <Wordmark transparent />
               </a>
 
               <nav aria-label="Primary" className="flex items-center gap-0 shrink-0">
@@ -540,20 +535,12 @@ export default function LandingPage() {
 
           <div className="lg:hidden relative z-10">
             <div className="relative z-20">
-              <div className="relative w-full overflow-hidden">
-                <div
-                  data-header-bg
-                  className="absolute inset-0 bg-white"
-                  aria-hidden="true"
-                />
-                <div
-                  className="absolute inset-x-[6%] bottom-0 h-px bg-st-secondary"
-                  aria-hidden="true"
-                />
+              <div data-header-bg className="absolute inset-0" aria-hidden="true">
+                <div className="absolute inset-x-[6%] bottom-0 h-px bg-st-secondary" />
               </div>
               <div className="relative flex justify-between items-center mx-auto w-[88%] py-3">
                 <a href="#top" aria-label="SwarSathi home" className="flex items-center">
-                  <Wordmark />
+                  <Wordmark transparent />
                 </a>
 
                 <div className="flex items-center gap-3">
@@ -567,7 +554,7 @@ export default function LandingPage() {
                       aria-label="Toggle menu"
                       aria-expanded="false"
                       data-mobile-trigger
-                      className="flex flex-col justify-center items-center space-y-[3px] focus:outline-none min-w-10 min-h-10 w-7 h-7"
+                      className="flex flex-col justify-center items-center space-y-[3px] focus:outline-none appearance-none border-0 bg-transparent min-w-10 min-h-10 w-7 h-7"
                     >
                       <span className="w-[18px] h-[1.5px] transition-[transform,opacity,background-color] duration-300 ease-out origin-center bg-tx " />
                       <span className="w-[18px] h-[1.5px] transition-[transform,opacity,background-color] duration-300 ease-out bg-tx " />
@@ -643,7 +630,7 @@ export default function LandingPage() {
                 aria-hidden="true"
               />
               <p className="px-8 font-matter text-sr-indigo-900 text-sm md:text-base text-center leading-normal tracking-wide">
-                AI calling for every business
+                AI Calling Agent for Every Indian Business
               </p>
               <div
                 className="w-full h-px"
@@ -654,7 +641,7 @@ export default function LandingPage() {
               />
             </div>
 
-            <h1 className="mt-5 md:mt-8 max-w-4xl font-display font-normal text-[44px] text-tx md:text-[64px] text-center leading-[1.05] tracking-tight">
+            <h1 className="mt-5 md:mt-8 max-w-4xl font-season font-[425] text-[44px] text-tx md:text-[64px] text-center leading-[1.05] tracking-tight">
               AI Calling Agent for Every Business
             </h1>
 
