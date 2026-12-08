@@ -477,6 +477,11 @@ export default function LandingPage() {
         .demo-orb{animation:demo-orb 4s ease-in-out infinite}
         .demo-scrollbar::-webkit-scrollbar{display:none}
         .demo-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+        [data-stack] .stack-row{border:0 !important;border-bottom:1px solid #e6e6e6 !important;transition:color 200ms cubic-bezier(0.2,0,0,1),border-color 200ms cubic-bezier(0.2,0,0,1)}
+        [data-stack] .stack-row:last-child{border-bottom:0 !important}
+        [data-stack] .stack-row:hover{color:#1f1f1f;border-bottom-color:rgba(102,102,102,0.5) !important}
+        [data-stack] .stack-row:hover .stack-row-icon{color:#1f1f1f}
+        .stack-row-icon{transition:color 200ms cubic-bezier(0.2,0,0,1)}
         [data-cw-row]{display:flex;width:100%;align-items:stretch;overflow:hidden}
         [data-cw-col]{position:relative;flex:1 1 0%;min-width:0;border:1px solid #e6e6e6;border-radius:16px;background:#fff;overflow:hidden;cursor:pointer;transition:flex-grow 500ms cubic-bezier(0.2,0,0,1)}
         [data-cw-col][data-active]{flex-grow:10;cursor:default}
@@ -1718,7 +1723,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-                <section className="scroll-mt-24 py-[clamp(5rem,9vw,8rem)]" id="industries">
+                        <section className="scroll-mt-24 py-[clamp(5rem,9vw,8rem)]" id="industries">
           <div className="relative mx-auto w-[88%] md:w-10/12 2xl:max-w-width-mx">
             <div className="flex flex-col gap-10 md:gap-14">
               <div className="flex flex-col items-center text-center">
@@ -1731,23 +1736,27 @@ export default function LandingPage() {
                 <div className="flex flex-col gap-6">
                   <div
                     className="relative flex aspect-[368/169] w-full items-center justify-center overflow-hidden rounded-xl"
-                    style={{
-                      background:
-                        "linear-gradient(120deg,#e9d6f6 0%,#cdc6f2 48%,#b7c8f2 100%)",
-                    }}
+                    style={{ background: "linear-gradient(120deg,#e3cdf5 0%,#c3bcf1 50%,#a9c0f2 100%)" }}
                   >
+                    <div
+                      className="pointer-events-none absolute inset-0 opacity-30 mix-blend-overlay"
+                      aria-hidden="true"
+                      style={{
+                        backgroundImage: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.6'/></svg>")`,
+                      }}
+                    />
                     <svg
-                      width="84"
-                      height="84"
+                      className="relative z-10"
+                      width="92"
+                      height="92"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="#ffffff"
-                      strokeOpacity="0.92"
-                      strokeWidth="1.1"
+                      strokeWidth="1.6"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       aria-hidden="true"
-                      style={{ filter: "drop-shadow(0 2px 8px rgba(255,255,255,0.35))" }}
+                      style={{ filter: "drop-shadow(0 2px 7px rgba(90,70,140,0.25))" }}
                     >
                       <circle cx="12" cy="12" r="9.2" />
                       <ellipse cx="12" cy="12" rx="4.1" ry="9.2" />
@@ -1764,48 +1773,51 @@ export default function LandingPage() {
                       Talk to leads before they go cold.
                     </p>
                   </div>
-                  <div className="flex flex-col md:mt-0">
-                    <div className="flex items-center justify-between gap-3 border-b border-solid border-[#e6e6e6] py-3 text-[16px] font-matter font-[425] leading-[1.55] tracking-[-0.14px] text-tx-secondary last:border-b-0">
+                  <div data-stack className="flex flex-col md:mt-0">
+                    <div className="stack-row flex items-center justify-between gap-3 py-3 text-[16px] font-matter font-[425] leading-[1.55] tracking-[-0.14px] text-tx-secondary">
                       <span className="flex items-center gap-3">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-tx-tertiary" aria-hidden="true">
+                        <svg className="stack-row-icon shrink-0 text-tx-tertiary" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                           <path d="M20 16.9v2.4a2 2 0 0 1-2.2 2 19.7 19.7 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.7 19.7 0 0 1 .1 3.6 2 2 0 0 1 2.1 1.4h2.4a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L5.6 9.2a16 16 0 0 0 6 6l1.2-1.1a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" />
                         </svg>
                         <span>AutoCall</span>
                       </span>
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[#e6e6e6]" aria-hidden="true">
+                      <svg className="shrink-0 text-[#e6e6e6]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M18.5 12H5M13 18c0 0 6-4.4 6-6s-6-6-6-6" />
                       </svg>
                     </div>
-                    <div className="flex items-center justify-between gap-3 border-b border-solid border-[#e6e6e6] py-3 text-[16px] font-matter font-[425] leading-[1.55] tracking-[-0.14px] text-tx-secondary last:border-b-0">
+                    <div className="stack-row flex items-center justify-between gap-3 py-3 text-[16px] font-matter font-[425] leading-[1.55] tracking-[-0.14px] text-tx-secondary">
                       <span className="flex items-center gap-3">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-tx-tertiary" aria-hidden="true">
-                          <path d="M20 16.9v2.4a2 2 0 0 1-2.2 2 19.7 19.7 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.7 19.7 0 0 1 .1 3.6 2 2 0 0 1 2.1 1.4h2.4a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L5.6 9.2a16 16 0 0 0 6 6l1.2-1.1a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" />
+                        <svg className="stack-row-icon shrink-0 text-tx-tertiary" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <rect x="9" y="2.5" width="6" height="11" rx="3" />
+                          <path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M8.5 21h7" />
                         </svg>
                         <span>Voice Agents</span>
                       </span>
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[#e6e6e6]" aria-hidden="true">
+                      <svg className="shrink-0 text-[#e6e6e6]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M18.5 12H5M13 18c0 0 6-4.4 6-6s-6-6-6-6" />
                       </svg>
                     </div>
-                    <div className="flex items-center justify-between gap-3 border-b border-solid border-[#e6e6e6] py-3 text-[16px] font-matter font-[425] leading-[1.55] tracking-[-0.14px] text-tx-secondary last:border-b-0">
+                    <div className="stack-row flex items-center justify-between gap-3 py-3 text-[16px] font-matter font-[425] leading-[1.55] tracking-[-0.14px] text-tx-secondary">
                       <span className="flex items-center gap-3">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-tx-tertiary" aria-hidden="true">
-                          <path d="M20 16.9v2.4a2 2 0 0 1-2.2 2 19.7 19.7 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.7 19.7 0 0 1 .1 3.6 2 2 0 0 1 2.1 1.4h2.4a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L5.6 9.2a16 16 0 0 0 6 6l1.2-1.1a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" />
+                        <svg className="stack-row-icon shrink-0 text-tx-tertiary" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4" />
+                          <path d="M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4" />
                         </svg>
                         <span>Follow-up Calls</span>
                       </span>
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[#e6e6e6]" aria-hidden="true">
+                      <svg className="shrink-0 text-[#e6e6e6]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M18.5 12H5M13 18c0 0 6-4.4 6-6s-6-6-6-6" />
                       </svg>
                     </div>
-                    <div className="flex items-center justify-between gap-3 border-b border-solid border-[#e6e6e6] py-3 text-[16px] font-matter font-[425] leading-[1.55] tracking-[-0.14px] text-tx-secondary last:border-b-0">
+                    <div className="stack-row flex items-center justify-between gap-3 py-3 text-[16px] font-matter font-[425] leading-[1.55] tracking-[-0.14px] text-tx-secondary">
                       <span className="flex items-center gap-3">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-tx-tertiary" aria-hidden="true">
-                          <path d="M20 16.9v2.4a2 2 0 0 1-2.2 2 19.7 19.7 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.7 19.7 0 0 1 .1 3.6 2 2 0 0 1 2.1 1.4h2.4a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L5.6 9.2a16 16 0 0 0 6 6l1.2-1.1a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" />
+                        <svg className="stack-row-icon shrink-0 text-tx-tertiary" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7" />
+                          <path d="M10.5 20a2 2 0 0 0 3 0" />
                         </svg>
                         <span>Reminder Calls</span>
                       </span>
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[#e6e6e6]" aria-hidden="true">
+                      <svg className="shrink-0 text-[#e6e6e6]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M18.5 12H5M13 18c0 0 6-4.4 6-6s-6-6-6-6" />
                       </svg>
                     </div>
@@ -1815,23 +1827,27 @@ export default function LandingPage() {
                 <div className="flex flex-col gap-6">
                   <div
                     className="relative flex aspect-[368/169] w-full items-center justify-center overflow-hidden rounded-xl"
-                    style={{
-                      background:
-                        "linear-gradient(120deg,#fbe0c2 0%,#f0a566 52%,#e07a3c 100%)",
-                    }}
+                    style={{ background: "linear-gradient(120deg,#f8d3ab 0%,#ef9a55 55%,#dd6f2e 100%)" }}
                   >
+                    <div
+                      className="pointer-events-none absolute inset-0 opacity-30 mix-blend-overlay"
+                      aria-hidden="true"
+                      style={{
+                        backgroundImage: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.6'/></svg>")`,
+                      }}
+                    />
                     <svg
-                      width="84"
-                      height="84"
+                      className="relative z-10"
+                      width="92"
+                      height="92"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="#ffffff"
-                      strokeOpacity="0.92"
-                      strokeWidth="1.1"
+                      strokeWidth="1.6"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       aria-hidden="true"
-                      style={{ filter: "drop-shadow(0 2px 8px rgba(255,255,255,0.35))" }}
+                      style={{ filter: "drop-shadow(0 2px 7px rgba(150,70,20,0.25))" }}
                     >
                       <rect x="9" y="2.5" width="6" height="11" rx="3" />
                       <path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M8.5 21h7" />
@@ -1846,48 +1862,53 @@ export default function LandingPage() {
                       every language your customers speak.
                     </p>
                   </div>
-                  <div className="flex flex-col md:mt-0">
-                    <div className="flex items-center justify-between gap-3 border-b border-solid border-[#e6e6e6] py-3 text-[16px] font-matter font-[425] leading-[1.55] tracking-[-0.14px] text-tx-secondary last:border-b-0">
+                  <div data-stack className="flex flex-col md:mt-0">
+                    <div className="stack-row flex items-center justify-between gap-3 py-3 text-[16px] font-matter font-[425] leading-[1.55] tracking-[-0.14px] text-tx-secondary">
                       <span className="flex items-center gap-3">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-tx-tertiary" aria-hidden="true">
-                          <path d="M2 10v4M6 7v10M10 4v16M14 7v10M18 9v6M22 10v4" />
+                        <svg className="stack-row-icon shrink-0 text-tx-tertiary" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M3 10v4M7 7v10M11 4v16M15 7v10M19 9v6M21 10v4" />
                         </svg>
                         <span>Natural Voices</span>
                       </span>
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[#e6e6e6]" aria-hidden="true">
+                      <svg className="shrink-0 text-[#e6e6e6]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M18.5 12H5M13 18c0 0 6-4.4 6-6s-6-6-6-6" />
                       </svg>
                     </div>
-                    <div className="flex items-center justify-between gap-3 border-b border-solid border-[#e6e6e6] py-3 text-[16px] font-matter font-[425] leading-[1.55] tracking-[-0.14px] text-tx-secondary last:border-b-0">
+                    <div className="stack-row flex items-center justify-between gap-3 py-3 text-[16px] font-matter font-[425] leading-[1.55] tracking-[-0.14px] text-tx-secondary">
                       <span className="flex items-center gap-3">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-tx-tertiary" aria-hidden="true">
-                          <path d="M2 10v4M6 7v10M10 4v16M14 7v10M18 9v6M22 10v4" />
+                        <svg className="stack-row-icon shrink-0 text-tx-tertiary" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M6 2.5h8l4 4V20a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5z" />
+                          <path d="M14 2.5v4h4M8 11h7M8 15h7" />
                         </svg>
                         <span>Accurate Transcripts</span>
                       </span>
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[#e6e6e6]" aria-hidden="true">
+                      <svg className="shrink-0 text-[#e6e6e6]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M18.5 12H5M13 18c0 0 6-4.4 6-6s-6-6-6-6" />
                       </svg>
                     </div>
-                    <div className="flex items-center justify-between gap-3 border-b border-solid border-[#e6e6e6] py-3 text-[16px] font-matter font-[425] leading-[1.55] tracking-[-0.14px] text-tx-secondary last:border-b-0">
+                    <div className="stack-row flex items-center justify-between gap-3 py-3 text-[16px] font-matter font-[425] leading-[1.55] tracking-[-0.14px] text-tx-secondary">
                       <span className="flex items-center gap-3">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-tx-tertiary" aria-hidden="true">
-                          <path d="M2 10v4M6 7v10M10 4v16M14 7v10M18 9v6M22 10v4" />
+                        <svg className="stack-row-icon shrink-0 text-tx-tertiary" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="9" />
+                          <path d="M3 12h18M12 3c2.6 2.6 2.6 15 0 18M12 3c-2.6 2.6-2.6 15 0 18" />
                         </svg>
                         <span>Regional Language Support</span>
                       </span>
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[#e6e6e6]" aria-hidden="true">
+                      <svg className="shrink-0 text-[#e6e6e6]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M18.5 12H5M13 18c0 0 6-4.4 6-6s-6-6-6-6" />
                       </svg>
                     </div>
-                    <div className="flex items-center justify-between gap-3 border-b border-solid border-[#e6e6e6] py-3 text-[16px] font-matter font-[425] leading-[1.55] tracking-[-0.14px] text-tx-secondary last:border-b-0">
+                    <div className="stack-row flex items-center justify-between gap-3 py-3 text-[16px] font-matter font-[425] leading-[1.55] tracking-[-0.14px] text-tx-secondary">
                       <span className="flex items-center gap-3">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-tx-tertiary" aria-hidden="true">
-                          <path d="M2 10v4M6 7v10M10 4v16M14 7v10M18 9v6M22 10v4" />
+                        <svg className="stack-row-icon shrink-0 text-tx-tertiary" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M8 6h12M8 12h12M8 18h12" />
+                          <circle cx="4" cy="6" r="1" />
+                          <circle cx="4" cy="12" r="1" />
+                          <circle cx="4" cy="18" r="1" />
                         </svg>
                         <span>Call Summaries</span>
                       </span>
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[#e6e6e6]" aria-hidden="true">
+                      <svg className="shrink-0 text-[#e6e6e6]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M18.5 12H5M13 18c0 0 6-4.4 6-6s-6-6-6-6" />
                       </svg>
                     </div>
@@ -1897,23 +1918,27 @@ export default function LandingPage() {
                 <div className="flex flex-col gap-6">
                   <div
                     className="relative flex aspect-[368/169] w-full items-center justify-center overflow-hidden rounded-xl"
-                    style={{
-                      background:
-                        "linear-gradient(120deg,#e2f0cf 0%,#bfe0a0 50%,#8fc97a 100%)",
-                    }}
+                    style={{ background: "linear-gradient(120deg,#dcefc6 0%,#b4dd92 55%,#82c46a 100%)" }}
                   >
+                    <div
+                      className="pointer-events-none absolute inset-0 opacity-30 mix-blend-overlay"
+                      aria-hidden="true"
+                      style={{
+                        backgroundImage: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.6'/></svg>")`,
+                      }}
+                    />
                     <svg
-                      width="84"
-                      height="84"
+                      className="relative z-10"
+                      width="92"
+                      height="92"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="#ffffff"
-                      strokeOpacity="0.92"
-                      strokeWidth="1.1"
+                      strokeWidth="1.6"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       aria-hidden="true"
-                      style={{ filter: "drop-shadow(0 2px 8px rgba(255,255,255,0.35))" }}
+                      style={{ filter: "drop-shadow(0 2px 7px rgba(50,110,50,0.25))" }}
                     >
                       <path d="M12 3l7 2.5v5c0 4.6-3 8.1-7 10.5-4-2.4-7-5.9-7-10.5v-5z" />
                       <path d="m8.6 12 2.4 2.4 4.4-4.4" />
@@ -1928,8 +1953,8 @@ export default function LandingPage() {
                       not chasing.
                     </p>
                   </div>
-                  <div className="flex flex-col md:mt-0">
-                    <div className="flex items-baseline justify-between border-b border-solid border-[#e6e6e6] py-3 last:border-b-0">
+                  <div data-stack className="flex flex-col md:mt-0">
+                    <div className="stack-row flex items-baseline justify-between py-3">
                       <span className="font-matter text-[16px] font-[425] leading-[1.55] text-tx-tertiary">
                         answer time
                       </span>
@@ -1937,7 +1962,7 @@ export default function LandingPage() {
                         &lt;2 sec
                       </span>
                     </div>
-                    <div className="flex items-baseline justify-between border-b border-solid border-[#e6e6e6] py-3 last:border-b-0">
+                    <div className="stack-row flex items-baseline justify-between py-3">
                       <span className="font-matter text-[16px] font-[425] leading-[1.55] text-tx-tertiary">
                         languages
                       </span>
@@ -1945,7 +1970,7 @@ export default function LandingPage() {
                         3+
                       </span>
                     </div>
-                    <div className="flex items-baseline justify-between border-b border-solid border-[#e6e6e6] py-3 last:border-b-0">
+                    <div className="stack-row flex items-baseline justify-between py-3">
                       <span className="font-matter text-[16px] font-[425] leading-[1.55] text-tx-tertiary">
                         available
                       </span>
