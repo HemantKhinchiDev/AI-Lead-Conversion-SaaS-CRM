@@ -100,22 +100,83 @@ function Motif({ className }: { className?: string }) {
   );
 }
 
-const businesses = [
-  { label: "Real Estate", className: "font-display text-[20px] tracking-[-0.01em]" },
-  { label: "Clinics", className: "text-xs font-bold uppercase tracking-[0.14em]" },
-  { label: "Coaching", className: "font-display text-[20px] tracking-[-0.01em]" },
-  { label: "Salons", className: "text-[11px] font-medium uppercase tracking-[0.2em]" },
-  { label: "Shops", className: "text-[17px] font-bold tracking-[-0.03em]" },
-  { label: "Services", className: "text-[13px] font-medium uppercase tracking-[0.06em]" },
+type TechIconName =
+  | "next"
+  | "typescript"
+  | "supabase"
+  | "tailwind"
+  | "grok"
+  | "vercel"
+  | "node";
+
+const techStack: { label: string; icon: TechIconName }[] = [
+  { label: "Next.js", icon: "next" },
+  { label: "TypeScript", icon: "typescript" },
+  { label: "Supabase", icon: "supabase" },
+  { label: "Tailwind CSS", icon: "tailwind" },
+  { label: "Grok", icon: "grok" },
+  { label: "Vercel", icon: "vercel" },
+  { label: "Node.js", icon: "node" },
 ];
 
+function TechIcon({ name }: { name: TechIconName }) {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 18 18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      {name === "next" && (
+        <>
+          <circle cx="9" cy="9" r="7.2" />
+          <path d="M6.1 12.4V5.6l6 7.4" />
+          <path d="M11.7 5.7v5.2" />
+        </>
+      )}
+      {name === "typescript" && (
+        <>
+          <rect x="2" y="2" width="14" height="14" rx="3" />
+          <path d="M5.1 6.6h5.4M7.8 6.6v5.4" />
+          <path d="M12.1 11.8c.3.4.8.6 1.3.6.7 0 1.2-.4 1.2-1 0-1.4-2.4-.8-2.4-2.1 0-.6.5-1 1.2-1 .5 0 .9.2 1.2.5" />
+        </>
+      )}
+      {name === "supabase" && <path d="M9.5 1.6 2.6 10.1h5.1v6.3l7-8.6H9.6z" />}
+      {name === "tailwind" && (
+        <>
+          <path d="M2.4 8.3c1.2-2 2.8-3 4.7-3 2.7 0 3.2 2.4 4.8 2.4 1 0 1.9-.6 2.7-1.8" />
+          <path d="M2.4 12.3c1.2-2 2.8-3 4.7-3 2.7 0 3.2 2.4 4.8 2.4 1 0 1.9-.6 2.7-1.8" />
+        </>
+      )}
+      {name === "grok" && (
+        <>
+          <circle cx="9" cy="9" r="7.2" />
+          <path d="m6.2 6.2 5.6 5.6M11.8 6.2l-5.6 5.6" />
+        </>
+      )}
+      {name === "vercel" && <path d="M9 2.6 16 15.2H2z" fill="currentColor" stroke="none" />}
+      {name === "node" && (
+        <>
+          <path d="M9 1.9 15.6 5.5v7L9 16.1 2.4 12.5v-7z" />
+          <path d="M9 6.1v5.8" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 function LogoCarousel() {
-  const items = [...businesses, ...businesses];
   return (
     <div
       className="logo-carousel-container w-full mx-auto"
       role="region"
-      aria-label="Partner logos carousel"
+      aria-label="Our technology stack"
     >
       <div
         className="logo-carousel-track"
@@ -125,6 +186,10 @@ function LogoCarousel() {
           width: "100%",
           position: "relative",
           height: "45px",
+          WebkitMaskImage:
+            "linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%)",
+          maskImage:
+            "linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%)",
         }}
       >
         <div
@@ -136,28 +201,31 @@ function LogoCarousel() {
             height: "45px",
           }}
         >
-          {items.map((business, index) => (
+          {[0, 1].map((copy) => (
             <div
-              key={`${business.label}-${index}`}
-              className="logo-item"
+              key={copy}
+              className="logo-carousel-group"
               style={{
-                height: "45px",
-                marginRight: "60px",
-                flexShrink: 0,
                 display: "flex",
                 alignItems: "center",
-                justifyContent: "center",
-                overflow: "visible",
-                zIndex: 1,
+                justifyContent: "space-around",
+                minWidth: "100vw",
+                height: "45px",
+                flexShrink: 0,
               }}
             >
-              <div className="flex items-center justify-center h-full w-full overflow-visible ">
+              {techStack.map((tech) => (
                 <span
-                  className={`leading-none text-[#9b9b9b] opacity-90 transition-colors duration-200 hover:text-[#6f6f6f] ${business.className}`}
+                  key={tech.label}
+                  className="logo-item flex items-center gap-2.5 leading-none text-[#9b9b9b] opacity-90"
+                  style={{ margin: "0 24px", flexShrink: 0 }}
                 >
-                  {business.label}
+                  <TechIcon name={tech.icon} />
+                  <span className="font-matter text-[15px] font-medium tracking-[-0.01em] whitespace-nowrap">
+                    {tech.label}
+                  </span>
                 </span>
-              </div>
+              ))}
             </div>
           ))}
         </div>
@@ -676,7 +744,7 @@ export default function LandingPage() {
 
           <div className="z-10 relative flex flex-col items-center gap-5 md:gap-8 md:pb-12 w-full shrink-0">
             <p className="font-matter font-medium text-tx-tertiary text-xs uppercase tracking-[2px]">
-              India builds with SwarSathi
+              INDIA BUILDS WITH SWARSATHI
             </p>
             <LogoCarousel />
           </div>
