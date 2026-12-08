@@ -69,7 +69,7 @@ export default function LoginPage() {
 
   return (
     <div
-      className="min-h-[100dvh] w-full overflow-x-hidden bg-white font-sans text-tx"
+      className="min-h-[100dvh] w-full overflow-x-hidden bg-white p-3 font-sans text-tx"
       style={{ colorScheme: "light" }}
     >
       <style>{`
@@ -80,10 +80,10 @@ export default function LoginPage() {
         @media (prefers-reduced-motion:reduce){.login-eq-bar{animation:none}}
       `}</style>
 
-      <div className="flex min-h-[100dvh] w-full flex-col md:h-[100dvh] md:flex-row">
+      <div className="mx-auto flex min-h-[calc(100dvh_-_24px)] w-full flex-col gap-3 md:h-[calc(100dvh_-_24px)] md:flex-row md:gap-4">
         {/* LEFT PANEL */}
         <aside
-          className="relative flex min-h-[360px] w-full flex-col justify-between overflow-hidden p-6 sm:p-8 md:w-[32%]"
+          className="relative flex min-h-[360px] w-full flex-col justify-between overflow-hidden rounded-[20px] p-8 md:w-[32%]"
           style={{
             background:
               "linear-gradient(180deg,#ffe4c8 0%,#ffb072 18%,#f97316 42%,#c2410c 68%,#5c2410 100%)",
@@ -120,7 +120,9 @@ export default function LoginPage() {
 
           {/* logo */}
           <div className="relative z-10">
-            <span className="text-[20px] font-bold tracking-[-0.02em] text-[#2c1206]">SwarSathi</span>
+            <span className="text-[34px] font-extrabold tracking-[-0.02em] text-white" style={{ textShadow: "0 1px 3px rgba(90,30,10,0.35)" }}>
+              SwarSathi
+            </span>
           </div>
 
           {/* bottom content */}
@@ -146,7 +148,7 @@ export default function LoginPage() {
         </aside>
 
         {/* RIGHT PANEL */}
-        <section className="flex w-full flex-1 items-center justify-center bg-white px-4 py-8 sm:px-8 md:py-10">
+        <section className="flex w-full flex-1 items-center justify-center rounded-[20px] bg-white px-4 py-8 sm:px-8 md:py-10">
           <div className="w-full max-w-[420px]">
             <h2 className="m-0 text-[30px] font-bold tracking-[-0.02em] text-tx">Welcome back</h2>
             <p className="m-0 mt-2 text-[15px] text-tx-tertiary">
