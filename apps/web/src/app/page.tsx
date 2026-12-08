@@ -1427,7 +1427,9 @@ export default function LandingPage() {
             <div className="flex flex-col gap-12 md:gap-16 lg:gap-20">
               <div className="flex flex-col items-center gap-6 text-center">
                 <h2 className="m-0 w-full whitespace-pre-line text-center font-season font-[525] leading-[1.2] tracking-[-0.02em] text-tx text-[28px] md:text-[36px]">
-                  From First Ring To Booked Follow-up
+                  What SwarSathi Does
+                  <br />
+                  One agent. Every conversation.
                 </h2>
               </div>
               <div className="flex flex-col items-start gap-6 md:flex-row md:items-stretch md:justify-between md:gap-4">
