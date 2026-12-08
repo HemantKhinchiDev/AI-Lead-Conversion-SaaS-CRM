@@ -490,6 +490,14 @@ export default function LandingPage() {
         [data-mobile-panel].is-open{display:block}
         [data-btn-glow]{--gx:50%;--gy:50%}
         @keyframes logo-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+        [data-demo-panel]{display:none}
+        [data-demo-panel].is-active{display:block}
+        [data-demo-mobile-menu]{display:none}
+        [data-demo-mobile-menu].is-open{display:block}
+        @keyframes demo-orb{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+        .demo-orb{animation:demo-orb 4s ease-in-out infinite}
+        .demo-scrollbar::-webkit-scrollbar{display:none}
+        .demo-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
         [data-footer-wordmark] .wm-text{background-size:200% 100%;background-repeat:no-repeat}
         [data-footer-wordmark].is-playing .wm-text{animation:wm-gradient 8s ease-in-out infinite}
         @keyframes wm-gradient{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
@@ -497,6 +505,7 @@ export default function LandingPage() {
           .animate-ticker-marquee{animation:none}
           [data-footer-wordmark] .wm-text{animation:none}
           [data-header-bg]{transition:none}
+          .demo-orb{animation:none}
         }
       `}</style>
 
@@ -754,6 +763,622 @@ export default function LandingPage() {
               SWARSATHI BUILDS WITH TECH
             </p>
             <LogoCarousel />
+          </div>
+        </section>
+
+        <section
+          className="relative scroll-mt-24 overflow-x-clip py-[clamp(3.5rem,7vw,6rem)]"
+          id="demo"
+        >
+          <div
+            className="pointer-events-none absolute inset-x-0 top-[18%] z-0 mx-auto h-[460px] w-[80%] opacity-70 blur-[90px]"
+            style={{
+              background:
+                "radial-gradient(ellipse at 20% 50%, #c9d4ff 0%, transparent 55%), radial-gradient(ellipse at 80% 50%, #dcc9ff 0%, transparent 55%)",
+            }}
+            aria-hidden="true"
+          />
+          <div className="relative z-10 mx-auto flex w-[92%] max-w-[1200px] flex-col items-center gap-8 md:gap-10">
+            <h2 className="m-0 max-w-[22ch] text-center font-season font-[425] text-[28px] leading-[1.2] tracking-[-0.02em] text-[#0a0a0a] md:text-[36px]">
+              Businesses Grow With SwarSathi
+            </h2>
+
+            <div className="w-full rounded-[26px] border border-[#e6e6ee] bg-[#eef0f6] p-1.5 shadow-[0_30px_80px_rgba(30,30,60,0.10)]">
+              <div className="overflow-hidden rounded-[20px] bg-white">
+                <div className="relative md:hidden">
+                  <button
+                    type="button"
+                    data-demo-mobile-toggle
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-label="Product demos"
+                    className="flex w-full appearance-none items-center gap-2.5 border-0 bg-white px-5 py-3 text-left font-matter text-[15px] font-medium text-[#1f1f1f]"
+                  >
+                    <span data-demo-mobile-label className="flex-1 truncate">
+                      Voice Agents
+                    </span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-[#666]">
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </button>
+                  <div
+                    data-demo-mobile-menu
+                    className="absolute left-0 right-0 top-full z-20 rounded-b-2xl border border-t-0 border-[#ececf1] bg-white p-2 shadow-[0_20px_40px_rgba(17,17,17,0.10)]"
+                  >
+                    {[
+                      { key: "voice", label: "Voice Agents" },
+                      { key: "autocall", label: "AutoCall" },
+                      { key: "voices", label: "Voices" },
+                      { key: "transcripts", label: "Transcripts" },
+                      { key: "crm", label: "Lead CRM" },
+                    ].map((opt) => (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        data-demo-mobile-option={opt.key}
+                        className="block w-full appearance-none rounded-lg border-0 bg-transparent px-3 py-2.5 text-left font-matter text-[14px] text-[#3d3d3d] transition-colors duration-150 hover:bg-[#f5f5f7]"
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div
+                  role="tablist"
+                  aria-label="SwarSathi product demos"
+                  className="demo-scrollbar hidden items-stretch overflow-x-auto bg-[#f0f0f2] md:flex"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    data-demo-tab="voice"
+                    aria-selected="true"
+                    className="flex min-w-[128px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap border-r border-[#e6e6ee] px-4 py-3 font-matter text-[13px] font-medium leading-[1.35] text-[#666] transition-colors duration-150 last:border-r-0 hover:text-[#3d3d3d] aria-selected:bg-white aria-selected:text-[#3333cc] md:text-[15px]"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="9" y="2.5" width="6" height="11" rx="3" />
+                      <path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M8.5 21h7" />
+                    </svg>
+                    Voice Agents
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    data-demo-tab="autocall"
+                    aria-selected="false"
+                    className="flex min-w-[128px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap border-r border-[#e6e6ee] px-4 py-3 font-matter text-[13px] font-medium leading-[1.35] text-[#666] transition-colors duration-150 last:border-r-0 hover:text-[#3d3d3d] aria-selected:bg-white aria-selected:text-[#3333cc] md:text-[15px]"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M20 16.9v2.4a2 2 0 0 1-2.2 2 19.7 19.7 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.7 19.7 0 0 1 .1 3.6 2 2 0 0 1 2.1 1.4h2.4a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L5.6 9.2a16 16 0 0 0 6 6l1.2-1.1a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" />
+                    </svg>
+                    AutoCall
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    data-demo-tab="voices"
+                    aria-selected="false"
+                    className="flex min-w-[128px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap border-r border-[#e6e6ee] px-4 py-3 font-matter text-[13px] font-medium leading-[1.35] text-[#666] transition-colors duration-150 last:border-r-0 hover:text-[#3d3d3d] aria-selected:bg-white aria-selected:text-[#3333cc] md:text-[15px]"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M2 10v4M6 7v10M10 4v16M14 7v10M18 9v6M22 10v4" />
+                    </svg>
+                    Voices
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    data-demo-tab="transcripts"
+                    aria-selected="false"
+                    className="flex min-w-[128px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap border-r border-[#e6e6ee] px-4 py-3 font-matter text-[13px] font-medium leading-[1.35] text-[#666] transition-colors duration-150 last:border-r-0 hover:text-[#3d3d3d] aria-selected:bg-white aria-selected:text-[#3333cc] md:text-[15px]"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M6 2.5h8l4 4V21a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1z" />
+                      <path d="M14 2.5v4h4M8.5 12h7M8.5 16h7M8.5 8h4" />
+                    </svg>
+                    Transcripts
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    data-demo-tab="crm"
+                    aria-selected="false"
+                    className="flex min-w-[128px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap px-4 py-3 font-matter text-[13px] font-medium leading-[1.35] text-[#666] transition-colors duration-150 hover:text-[#3d3d3d] aria-selected:bg-white aria-selected:text-[#3333cc] md:text-[15px]"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <circle cx="9" cy="8" r="3.2" />
+                      <path d="M3.5 20a5.5 5.5 0 0 1 11 0M16.5 5.2a3 3 0 0 1 0 5.6M18 20a5.2 5.2 0 0 0-2.2-4.2" />
+                    </svg>
+                    Lead CRM
+                  </button>
+                </div>
+
+                <div className="relative">
+                  <div data-demo-panel="voice" className="is-active">
+                    <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr_440px]">
+                      <div className="border-b border-[#ececf1] p-6 lg:border-b-0 lg:border-r">
+                        <p className="font-matter text-[15px] font-medium text-[#1f1f1f]">Choose an agent</p>
+                        <div className="my-4 h-px bg-[#ececf1]" />
+                        <div className="flex flex-col gap-1.5">
+                          <span className="flex items-center gap-3 rounded-xl bg-[#f3f8ef] px-3 py-2.5 text-[14px] font-medium text-[#3f8f4a]">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 16.9v2.4a2 2 0 0 1-2.2 2 19.7 19.7 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.7 19.7 0 0 1 .1 3.6 2 2 0 0 1 2.1 1.4h2.4a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L5.6 9.2a16 16 0 0 0 6 6l1.2-1.1a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" /></svg>
+                            Lead Follow-up
+                          </span>
+                          <span className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium text-[#555]">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2" /><path d="M3 9h18M8 2.5v4M16 2.5v4" /></svg>
+                            Appointment Booking
+                          </span>
+                          <span className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium text-[#555]">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5" /><path d="M2.5 9.5h19" /></svg>
+                            Payment Reminder
+                          </span>
+                        </div>
+                      </div>
+
+                      <div
+                        className="relative flex min-h-[420px] flex-col items-center justify-center gap-6 border-b border-[#ececf1] p-8 lg:border-b-0 lg:border-r"
+                        style={{
+                          backgroundImage: "radial-gradient(#dcdce6 1px, transparent 1px)",
+                          backgroundSize: "16px 16px",
+                        }}
+                      >
+                        <p className="font-matter text-[17px] font-medium text-[#1f1f1f]">Lead Follow-up</p>
+                        <div
+                          className="demo-orb grid h-[200px] w-[200px] place-items-center rounded-full"
+                          style={{
+                            background:
+                              "radial-gradient(circle at 35% 30%, #e6f7d7 0%, #a6dc7f 55%, #69b046 100%)",
+                            boxShadow:
+                              "inset 0 6px 30px rgba(255,255,255,0.55), 0 24px 60px rgba(105,176,70,0.35)",
+                          }}
+                        >
+                          <button
+                            type="button"
+                            className="rounded-full bg-white px-5 py-2.5 text-[14px] font-medium text-[#1f1f1f] shadow-[0_6px_18px_rgba(0,0,0,0.12)] transition-transform duration-200 active:scale-95"
+                          >
+                            Start Speaking
+                          </button>
+                        </div>
+                        <p className="text-center text-[13px] text-[#666]">
+                          Press Start Speaking to call Ragini.
+                        </p>
+                      </div>
+
+                      <div className="flex min-h-[420px] flex-col p-6">
+                        <div className="flex items-center justify-between">
+                          <p className="font-matter text-[15px] font-medium text-[#1f1f1f]">
+                            Illustrative transcript
+                          </p>
+                          <span className="flex items-center gap-1.5 text-[12px] text-[#666]">
+                            <span className="grid h-5 w-5 place-items-center rounded-full bg-[#e8eefc] text-[10px] font-semibold text-[#3f5fb0]">
+                              R
+                            </span>
+                            Ragini
+                          </span>
+                        </div>
+                        <div className="mt-5 flex flex-col gap-3">
+                          <div className="max-w-[88%] self-start rounded-2xl rounded-tl-md bg-[#e8eefc] px-3.5 py-2.5 text-[13px] leading-[1.5] text-[#26314a]">
+                            Hi, is this about the 3BHK in Whitefield you enquired about?
+                          </div>
+                          <div className="max-w-[80%] self-end rounded-2xl rounded-br-md bg-[#fbe0d0] px-3.5 py-2.5 text-[13px] leading-[1.5] text-[#4a2a1a]">
+                            Yes, but my budget is around 80 lakhs.
+                          </div>
+                          <div className="max-w-[88%] self-start rounded-2xl rounded-tl-md bg-[#e8eefc] px-3.5 py-2.5 text-[13px] leading-[1.5] text-[#26314a]">
+                            That works. Would you like to visit this Saturday at 11 AM?
+                          </div>
+                        </div>
+                        <div className="mt-auto pt-6">
+                          <button
+                            type="button"
+                            className="w-full rounded-full bg-[#2a2c33] px-5 py-3 text-[14px] font-medium text-white transition-colors duration-200 hover:bg-[#1f2028]"
+                          >
+                            Create your agent
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div data-demo-panel="autocall">
+                    <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr_440px]">
+                      <div className="border-b border-[#ececf1] p-6 lg:border-b-0 lg:border-r">
+                        <p className="font-matter text-[15px] font-medium text-[#1f1f1f]">Choose a list</p>
+                        <div className="my-4 h-px bg-[#ececf1]" />
+                        <div className="flex flex-col gap-1.5">
+                          <span className="flex items-center gap-3 rounded-xl bg-[#f3f8ef] px-3 py-2.5 text-[14px] font-medium text-[#3f8f4a]">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 3.5h8M9 2v3M15 2v3M5 7.5h14a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 19 21.5H5A1.5 1.5 0 0 1 3.5 20V9A1.5 1.5 0 0 1 5 7.5z" /><path d="M12 12.5v4M10 14.5h4" /></svg>
+                            Clinic Leads
+                          </span>
+                          <span className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium text-[#555]">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z" /><path d="M7 9h10M7 13h6" /></svg>
+                            Coaching Leads
+                          </span>
+                          <span className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium text-[#555]">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z" /><path d="M7 9h10M7 13h6" /></svg>
+                            Salon Leads
+                          </span>
+                        </div>
+                      </div>
+
+                      <div
+                        className="relative flex min-h-[420px] flex-col items-center justify-center gap-6 border-b border-[#ececf1] p-8 lg:border-b-0 lg:border-r"
+                        style={{
+                          backgroundImage: "radial-gradient(#dcdce6 1px, transparent 1px)",
+                          backgroundSize: "16px 16px",
+                        }}
+                      >
+                        <p className="font-matter text-[17px] font-medium text-[#1f1f1f]">Clinic Leads</p>
+                        <div
+                          className="demo-orb grid h-[200px] w-[200px] place-items-center rounded-full"
+                          style={{
+                            background:
+                              "radial-gradient(circle at 35% 30%, #dbe8ff 0%, #9db6f0 55%, #5b78c9 100%)",
+                            boxShadow:
+                              "inset 0 6px 30px rgba(255,255,255,0.55), 0 24px 60px rgba(91,120,201,0.35)",
+                          }}
+                        >
+                          <div className="text-center text-white">
+                            <p className="font-season text-[34px] leading-none">18/40</p>
+                            <p className="mt-1.5 text-[11px] uppercase tracking-[0.14em] text-white/80">
+                              calls done
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          className="rounded-full bg-white px-5 py-2.5 text-[14px] font-medium text-[#1f1f1f] shadow-[0_6px_18px_rgba(0,0,0,0.12)] transition-transform duration-200 active:scale-95"
+                        >
+                          Start AutoCall
+                        </button>
+                        <p className="text-center text-[13px] text-[#666]">
+                          Auto-calling clinic leads from your list.
+                        </p>
+                      </div>
+
+                      <div className="flex min-h-[420px] flex-col p-6">
+                        <div className="flex items-center justify-between">
+                          <p className="font-matter text-[15px] font-medium text-[#1f1f1f]">Live call log</p>
+                          <span className="text-[11px] text-[#8a8a8a]">Updated just now</span>
+                        </div>
+                        <div className="mt-4 flex flex-col gap-2.5">
+                          <div className="flex items-center justify-between gap-3 rounded-xl border border-[#ececf1] px-3 py-2.5">
+                            <div className="min-w-0">
+                              <p className="truncate text-[13px] font-medium text-[#1f1f1f]">Rahul Mehta</p>
+                              <p className="text-[11px] text-[#8a8a8a]">+91 98765 43210</p>
+                            </div>
+                            <span className="shrink-0 rounded-full bg-[#e7f6e7] px-2.5 py-1 text-[11px] font-medium text-[#2f7d32]">
+                              Interested
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-3 rounded-xl border border-[#ececf1] px-3 py-2.5">
+                            <div className="min-w-0">
+                              <p className="truncate text-[13px] font-medium text-[#1f1f1f]">Priya Nair</p>
+                              <p className="text-[11px] text-[#8a8a8a]">+91 91234 56780</p>
+                            </div>
+                            <span className="shrink-0 rounded-full bg-[#fdf1dc] px-2.5 py-1 text-[11px] font-medium text-[#9a6a12]">
+                              Callback
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-3 rounded-xl border border-[#ececf1] px-3 py-2.5">
+                            <div className="min-w-0">
+                              <p className="truncate text-[13px] font-medium text-[#1f1f1f]">Amit Shah</p>
+                              <p className="text-[11px] text-[#8a8a8a]">+91 99887 76650</p>
+                            </div>
+                            <span className="shrink-0 rounded-full bg-[#f0f0f2] px-2.5 py-1 text-[11px] font-medium text-[#666]">
+                              Not interested
+                            </span>
+                          </div>
+                        </div>
+                        <div className="mt-auto pt-6">
+                          <button
+                            type="button"
+                            className="w-full rounded-full bg-[#2a2c33] px-5 py-3 text-[14px] font-medium text-white transition-colors duration-200 hover:bg-[#1f2028]"
+                          >
+                            Create your list
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div data-demo-panel="voices">
+                    <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr]">
+                      <div className="flex flex-col border-b border-[#ececf1] p-6 lg:border-b-0 lg:border-r">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex items-center gap-2">
+                            <span className="rounded-full bg-[#0a0a0a] px-4 py-2 text-[13px] font-medium text-white">
+                              Ragini - Female
+                            </span>
+                            <span className="rounded-full border border-[#e0e0e6] bg-white px-4 py-2 text-[13px] font-medium text-[#555]">
+                              Arjun - Male
+                            </span>
+                          </div>
+                          <span className="text-[12px] text-[#8a8a8a]">179/2,000</span>
+                        </div>
+                        <div className="mt-7 space-y-2 text-[19px] leading-[1.6] text-[#3d3d3d] md:text-[21px]">
+                          <p>नमस्ते! SwarSathi में आपका स्वागत है। बताइए, मैं आपकी क्या मदद कर सकती हूँ?</p>
+                          <p>નમસ્તે! SwarSathi માં આપનું સ્વાગત છે. કહો, હું આપની શું મદદ કરી શકું?</p>
+                          <p>Hello! Welcome to SwarSathi. How can I help you today?</p>
+                        </div>
+                        <div className="mt-auto flex items-end justify-between gap-4 pt-8">
+                          <div>
+                            <p className="text-[12px] text-[#666]">
+                              Recorded sample. Edit the text to generate it live.
+                            </p>
+                            <p className="mt-1 text-[11px] text-[#9a9a9a]">
+                              Ragini · Hindi · 24 kHz · SwarSathi Voice V1
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            aria-label="Play sample"
+                            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#1f1f1f] text-white transition-transform duration-200 hover:scale-105"
+                          >
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col p-6">
+                        <div className="flex items-center justify-between">
+                          <p className="font-matter text-[16px] font-medium text-[#1f1f1f]">Scenes</p>
+                          <a href="#demo" className="text-[12px] text-[#666] hover:text-[#1f1f1f]">
+                            Explore all voices
+                          </a>
+                        </div>
+                        <div className="mt-4 flex flex-col gap-2">
+                          <div className="flex items-center gap-3 rounded-xl border border-[#ececf1] px-3 py-2.5">
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white" style={{ background: "linear-gradient(145deg,#8fe0a8 0%,#3fb873 100%)" }}>
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-[13px] font-medium text-[#1f1f1f]">Clinic</p>
+                              <p className="text-[11px] text-[#8a8a8a]">Ragini · Hindi · 24 kHz</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3 rounded-xl border border-[#ececf1] px-3 py-2.5">
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white" style={{ background: "linear-gradient(145deg,#8f9bff 0%,#3a46c4 100%)" }}>
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-[13px] font-medium text-[#1f1f1f]">Coaching</p>
+                              <p className="text-[11px] text-[#8a8a8a]">Arjun · English · 24 kHz</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3 rounded-xl border border-[#ececf1] px-3 py-2.5">
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white" style={{ background: "linear-gradient(145deg,#f2a2c4 0%,#b12060 100%)" }}>
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-[13px] font-medium text-[#1f1f1f]">Salon</p>
+                              <p className="text-[11px] text-[#8a8a8a]">Ragini · Hindi · 8 kHz</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3 rounded-xl border border-[#ececf1] px-3 py-2.5">
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white" style={{ background: "linear-gradient(145deg,#b79cff 0%,#6a4bd6 100%)" }}>
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-[13px] font-medium text-[#1f1f1f]">Real Estate</p>
+                              <p className="text-[11px] text-[#8a8a8a]">Arjun · Hindi · 24 kHz</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3 rounded-xl border border-[#ececf1] px-3 py-2.5">
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white" style={{ background: "linear-gradient(145deg,#ffb36b 0%,#e6651b 100%)" }}>
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-[13px] font-medium text-[#1f1f1f]">Local Services</p>
+                              <p className="text-[11px] text-[#8a8a8a]">Meera · Gujarati · 48 kHz</p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="mt-auto flex justify-end pt-5">
+                          <button
+                            type="button"
+                            className="rounded-full bg-[#2a2c33] px-5 py-2.5 text-[13px] font-medium text-white transition-colors duration-200 hover:bg-[#1f2028]"
+                          >
+                            Try Voices
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div data-demo-panel="transcripts">
+                    <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr]">
+                      <div className="flex flex-col border-b border-[#ececf1] p-6 lg:border-b-0 lg:border-r">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="font-matter text-[16px] font-medium text-[#1f1f1f]">Call transcript</p>
+                          <span className="text-[12px] text-[#8a8a8a]">Ragini · +91 98••• 12234</span>
+                        </div>
+                        <div className="mt-5 flex flex-col gap-3.5">
+                          <div>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8a8a8a]">Agent</p>
+                            <p className="mt-1 text-[15px] leading-[1.6] text-[#3d3d3d]">नमस्ते, मैं Ragini बोल रही हूँ SwarSathi से।</p>
+                          </div>
+                          <div>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8a8a8a]">Customer</p>
+                            <p className="mt-1 text-[15px] leading-[1.6] text-[#3d3d3d]">हाँ, property के बारे में बात करनी है।</p>
+                          </div>
+                          <div>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8a8a8a]">Agent</p>
+                            <p className="mt-1 text-[15px] leading-[1.6] text-[#3d3d3d]">Sure, आपका budget कितना है?</p>
+                          </div>
+                          <div>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8a8a8a]">Customer</p>
+                            <p className="mt-1 text-[15px] leading-[1.6] text-[#3d3d3d]">लगभग 80 लाख, Whitefield में।</p>
+                          </div>
+                        </div>
+                        <div className="mt-auto flex flex-wrap items-center gap-2 pt-8 text-[12px]">
+                          <span className="rounded-full bg-[#f0f0f2] px-3 py-1 text-[#666]">Duration 03:42</span>
+                          <span className="rounded-full bg-[#e7f6e7] px-3 py-1 text-[#2f7d32]">
+                            Outcome: Interested
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col p-6">
+                        <p className="font-matter text-[16px] font-medium text-[#1f1f1f]">Call Summary</p>
+                        <p className="mt-3 text-[13px] leading-[1.65] text-[#555]">
+                          Customer is looking for a 3BHK in Whitefield with a budget of around 80
+                          lakhs. Requested a site visit over the weekend and is open to a follow-up
+                          call.
+                        </p>
+                        <p className="mt-6 font-matter text-[13px] font-medium text-[#1f1f1f]">
+                          Lead Status
+                        </p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <span className="rounded-full bg-[#e7f6e7] px-3 py-1.5 text-[12px] font-medium text-[#2f7d32]">
+                            Interested
+                          </span>
+                          <span className="rounded-full bg-[#f0f0f2] px-3 py-1.5 text-[12px] font-medium text-[#666]">
+                            Callback
+                          </span>
+                          <span className="rounded-full bg-[#f0f0f2] px-3 py-1.5 text-[12px] font-medium text-[#666]">
+                            Not Interested
+                          </span>
+                        </div>
+                        <div className="mt-auto flex justify-end pt-6">
+                          <button
+                            type="button"
+                            className="rounded-full bg-[#2a2c33] px-5 py-2.5 text-[13px] font-medium text-white transition-colors duration-200 hover:bg-[#1f2028]"
+                          >
+                            View All Calls
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div data-demo-panel="crm">
+                    <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px]">
+                      <div className="border-b border-[#ececf1] p-4 lg:border-b-0 lg:border-r md:p-6">
+                        <div className="flex h-full flex-col overflow-hidden rounded-xl border border-[#ececf1] bg-white">
+                          <div className="flex items-center justify-between px-4 py-3">
+                            <span className="rounded-full border border-[#e0e0e6] bg-white px-3 py-1 text-[11px] font-medium text-[#555]">
+                              Lead Sheet
+                            </span>
+                            <span className="rounded-full border border-[#e0e0e6] bg-white px-3 py-1 text-[11px] font-medium text-[#555]">
+                              OCR Result
+                            </span>
+                          </div>
+                          <div className="relative grid flex-1 grid-cols-2 border-t border-[#ececf1]">
+                            <div className="space-y-2.5 border-r border-[#ececf1] bg-[#fafafc] p-4">
+                              <div className="grid grid-cols-2 gap-2 text-[10px] font-semibold uppercase tracking-wide text-[#9a9a9a]">
+                                <span>Name</span>
+                                <span>Phone</span>
+                              </div>
+                              <div className="grid grid-cols-2 gap-2 text-[11px] text-[#555]">
+                                <span className="truncate">Aarav S.</span>
+                                <span className="truncate">98•••12234</span>
+                              </div>
+                              <div className="grid grid-cols-2 gap-2 text-[11px] text-[#555]">
+                                <span className="truncate">Isha R.</span>
+                                <span className="truncate">91•••55671</span>
+                              </div>
+                              <div className="grid grid-cols-2 gap-2 text-[11px] text-[#555]">
+                                <span className="truncate">Kabir M.</span>
+                                <span className="truncate">99•••33012</span>
+                              </div>
+                              <div className="grid grid-cols-2 gap-2 text-[11px] text-[#555]">
+                                <span className="truncate">Meera P.</span>
+                                <span className="truncate">97•••88901</span>
+                              </div>
+                            </div>
+                            <div className="space-y-1.5 p-4 text-[12px] leading-[1.6] text-[#555]">
+                              <p>
+                                <span className="font-medium text-[#1f1f1f]">Name:</span> Aarav
+                                Sharma
+                              </p>
+                              <p>
+                                <span className="font-medium text-[#1f1f1f]">Phone:</span> +91 98•••
+                                12234
+                              </p>
+                              <p>
+                                <span className="font-medium text-[#1f1f1f]">Interest:</span> 3BHK,
+                                Whitefield
+                              </p>
+                              <p>
+                                <span className="font-medium text-[#1f1f1f]">Budget:</span> ₹80 lakh
+                              </p>
+                              <p>
+                                <span className="font-medium text-[#1f1f1f]">Source:</span> Website
+                                enquiry
+                              </p>
+                            </div>
+                            <span className="absolute left-1/2 top-1/2 grid h-10 w-5 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[#e0e0e6] bg-white shadow-md">
+                              <span className="h-4 w-1 rounded-full bg-[#c9c9d2]" />
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col p-4 md:p-6">
+                        <div className="flex items-center gap-3 rounded-xl border border-[#ececf1] px-3 py-3">
+                          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#f3f3f7] text-[#666]">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5" /><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" /></svg>
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-[13px] font-medium text-[#1f1f1f]">Upload your own</p>
+                            <p className="text-[11px] text-[#8a8a8a]">CSV, Google Sheet</p>
+                          </div>
+                        </div>
+                        <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9a9a9a]">
+                          Examples
+                        </p>
+                        <div className="mt-3 flex flex-col gap-2">
+                          <div className="flex items-center gap-3 rounded-xl border border-[#ececf1] px-3 py-2.5">
+                            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-[#eef6ef] text-[#3f8f4a]">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-[13px] font-medium text-[#1f1f1f]">Clinic Leads</p>
+                              <p className="text-[11px] text-[#8a8a8a]">CSV · 240 rows</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3 rounded-xl border border-[#ececf1] px-3 py-2.5">
+                            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-[#eef0fb] text-[#3a46c4]">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-[13px] font-medium text-[#1f1f1f]">Coaching Leads</p>
+                              <p className="text-[11px] text-[#8a8a8a]">Google Sheet · 180 rows</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3 rounded-xl border border-[#ececf1] px-3 py-2.5">
+                            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-[#fdeef4] text-[#b12060]">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-[13px] font-medium text-[#1f1f1f]">Salon Leads</p>
+                              <p className="text-[11px] text-[#8a8a8a]">CSV · 320 rows</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3 rounded-xl border border-[#ececf1] px-3 py-2.5">
+                            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-[#f3eefb] text-[#6a4bd6]">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-[13px] font-medium text-[#1f1f1f]">Real Estate Leads</p>
+                              <p className="text-[11px] text-[#8a8a8a]">Google Sheet · 410 rows</p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="mt-auto flex justify-end pt-6">
+                          <button
+                            type="button"
+                            className="rounded-full bg-[#2a2c33] px-5 py-2.5 text-[13px] font-medium text-white transition-colors duration-200 hover:bg-[#1f2028]"
+                          >
+                            Try Lead CRM
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -1039,6 +1664,52 @@ function init(){
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   for(var t=0;t<tracks.length;t++){
     if(!reduce)tracks[t].style.animation='logo-scroll 25s linear infinite';
+  }
+
+  var demoTabs=document.querySelectorAll('[data-demo-tab]');
+  var demoPanels=document.querySelectorAll('[data-demo-panel]');
+  var demoMobileLabel=document.querySelector('[data-demo-mobile-label]');
+  function selectDemoTab(key){
+    var label='';
+    for(var a=0;a<demoTabs.length;a++){
+      var match=demoTabs[a].getAttribute('data-demo-tab')===key;
+      demoTabs[a].setAttribute('aria-selected',match?'true':'false');
+      if(match)label=demoTabs[a].textContent.replace(/\s+/g,' ').trim();
+    }
+    for(var b=0;b<demoPanels.length;b++){demoPanels[b].classList.toggle('is-active',demoPanels[b].getAttribute('data-demo-panel')===key);}
+    if(demoMobileLabel&&label)demoMobileLabel.textContent=label;
+  }
+  for(var d=0;d<demoTabs.length;d++){
+    (function(btn){
+      btn.addEventListener('click',function(){selectDemoTab(btn.getAttribute('data-demo-tab'));});
+      btn.addEventListener('keydown',function(e){
+        if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+          e.preventDefault();
+          var idx=Array.prototype.indexOf.call(demoTabs,btn);
+          var next=e.key==='ArrowRight'?(idx+1)%demoTabs.length:(idx-1+demoTabs.length)%demoTabs.length;
+          demoTabs[next].focus();
+          selectDemoTab(demoTabs[next].getAttribute('data-demo-tab'));
+        }
+      });
+    })(demoTabs[d]);
+  }
+
+  var demoMobileToggle=document.querySelector('[data-demo-mobile-toggle]');
+  var demoMobileMenu=document.querySelector('[data-demo-mobile-menu]');
+  var demoMobileOpts=document.querySelectorAll('[data-demo-mobile-option]');
+  function closeDemoMenu(){if(demoMobileMenu)demoMobileMenu.classList.remove('is-open');if(demoMobileToggle)demoMobileToggle.setAttribute('aria-expanded','false');}
+  if(demoMobileToggle&&demoMobileMenu){
+    demoMobileToggle.addEventListener('click',function(e){
+      e.stopPropagation();
+      var open=demoMobileMenu.classList.contains('is-open');
+      if(open){closeDemoMenu();}else{demoMobileMenu.classList.add('is-open');demoMobileToggle.setAttribute('aria-expanded','true');}
+    });
+    for(var mo=0;mo<demoMobileOpts.length;mo++){
+      (function(o){
+        o.addEventListener('click',function(e){e.stopPropagation();selectDemoTab(o.getAttribute('data-demo-mobile-option'));closeDemoMenu();});
+      })(demoMobileOpts[mo]);
+    }
+    document.addEventListener('click',closeDemoMenu);
   }
 }
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init);}else{init();}
