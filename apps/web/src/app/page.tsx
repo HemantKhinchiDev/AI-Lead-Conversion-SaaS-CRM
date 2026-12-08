@@ -22,55 +22,6 @@ export const metadata: Metadata = {
     "SwarSathi is an AI calling agent for real estate, clinics, coaching, salons, shops, and services. Call leads in Hindi, English, and regional languages, qualify every conversation, and hand your team the ones ready to buy.",
 };
 
-type IconName = "phone" | "mic" | "language" | "check" | "arrow";
-
-function Icon({
-  name,
-  size = 22,
-  strokeWidth = 1.6,
-}: {
-  name: IconName;
-  size?: number;
-  strokeWidth?: number;
-}) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {name === "phone" && (
-        <path d="M20 16.9v2.4a2 2 0 0 1-2.2 2 19.7 19.7 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.7 19.7 0 0 1 .1 3.6 2 2 0 0 1 2.1 1.4h2.4a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L5.6 9.2a16 16 0 0 0 6 6l1.2-1.1a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" />
-      )}
-      {name === "mic" && (
-        <>
-          <rect x="9" y="2.5" width="6" height="11" rx="3" />
-          <path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M8.5 21h7" />
-        </>
-      )}
-      {name === "language" && (
-        <>
-          <circle cx="12" cy="12" r="9" />
-          <path d="M3 12h18M12 3c2.6 2.6 2.6 15 0 18M12 3c-2.6 2.6-2.6 15 0 18" />
-        </>
-      )}
-      {name === "check" && <path d="m5 12.5 4.2 4.2L19 6.5" />}
-      {name === "arrow" && (
-        <>
-          <path d="M5 12h14" />
-          <path d="m13 6 6 6-6 6" />
-        </>
-      )}
-    </svg>
-  );
-}
-
 function Motif({ className }: { className?: string }) {
   return (
     <svg
@@ -341,38 +292,6 @@ function CoworkCard({
     </article>
   );
 }
-
-const gradientCards: {
-  tone: "purple" | "orange" | "green";
-  icon: IconName;
-  title: string;
-  body: string;
-}[] = [
-  {
-    tone: "purple",
-    icon: "phone",
-    title: "Sales teams",
-    body: "Call every new enquiry before it goes cold.",
-  },
-  {
-    tone: "orange",
-    icon: "mic",
-    title: "Service businesses",
-    body: "Follow up on bookings, quotes, and reminders.",
-  },
-  {
-    tone: "green",
-    icon: "check",
-    title: "Growing brands",
-    body: "Keep every conversation on record and on track.",
-  },
-];
-
-const gradientTones = {
-  purple: "bg-[linear-gradient(145deg,#b79cff_0%,#ff9fc6_100%)]",
-  orange: "bg-[linear-gradient(145deg,#ffb36b_0%,#ff6b2c_100%)]",
-  green: "bg-[linear-gradient(145deg,#8fe0a8_0%,#3fb873_100%)]",
-} as const;
 
 const footerColumns = [
   {
@@ -1799,39 +1718,258 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="scroll-mt-24 py-[clamp(5rem,9vw,8rem)]" id="industries">
-          <div className="mx-auto w-[90%] max-w-[1200px]">
-            <div className="mx-auto mb-[clamp(2.8rem,5vw,4rem)] max-w-[46rem] text-center">
-              <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#9a9a9a]">
-                Built for every business
-              </span>
-              <h2 className="m-0 mt-3.5 font-display text-[clamp(2.5rem,4.8vw,4rem)] font-normal leading-[1.04] tracking-[-0.03em] text-[#0a0a0a]">
-                One platform.
-                <br />
-                Every kind of team.
-              </h2>
-              <p className="m-0 mx-auto mt-4 max-w-[35rem] text-base leading-[1.65] text-[#6e6e6e]">
-                From real estate to clinics, coaching, salons, shops, and local services. If you
-                talk to leads, SwarSathi can call them.
-              </p>
-            </div>
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              {gradientCards.map((card) => (
-                <article
-                  key={card.title}
-                  className={`relative flex min-h-[330px] flex-col items-center justify-center overflow-hidden rounded-[20px] p-[2.5rem_2rem] text-center text-white shadow-[0_26px_60px_rgba(17,17,17,0.09)] before:absolute before:inset-0 before:bg-[radial-gradient(70%_55%_at_50%_0%,rgba(255,255,255,0.38)_0%,rgba(255,255,255,0)_60%)] before:content-[''] before:pointer-events-none ${gradientTones[card.tone]}`}
+                <section className="scroll-mt-24 py-[clamp(5rem,9vw,8rem)]" id="industries">
+          <div className="relative mx-auto w-[88%] md:w-10/12 2xl:max-w-width-mx">
+            <div className="flex flex-col gap-10 md:gap-14">
+              <div className="flex flex-col items-center text-center">
+                <h2 className="m-0 w-full whitespace-pre-line text-center font-season text-[28px] font-[525] leading-[1.2] tracking-[-0.02em] text-tx md:text-[36px]">
+                  One Platform For Every Business Call
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 gap-x-0 gap-y-10 md:grid-cols-3 md:gap-x-12 md:gap-y-16">
+                <div className="flex flex-col gap-6">
+                  <div
+                    className="relative flex aspect-[368/169] w-full items-center justify-center overflow-hidden rounded-xl"
+                    style={{
+                      background:
+                        "linear-gradient(120deg,#e9d6f6 0%,#cdc6f2 48%,#b7c8f2 100%)",
+                    }}
+                  >
+                    <svg
+                      width="84"
+                      height="84"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#ffffff"
+                      strokeOpacity="0.92"
+                      strokeWidth="1.1"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      style={{ filter: "drop-shadow(0 2px 8px rgba(255,255,255,0.35))" }}
+                    >
+                      <circle cx="12" cy="12" r="9.2" />
+                      <ellipse cx="12" cy="12" rx="4.1" ry="9.2" />
+                      <path d="M2.8 12h18.4" />
+                      <path d="M12 9.4v5.2M9.4 12h5.2" />
+                    </svg>
+                  </div>
+                  <div className="flex flex-col gap-3.5">
+                    <h3 className="m-0 font-matter text-[20px] font-[525] leading-[1.3] tracking-[-0.3px] text-tx text-balance">
+                      Calls That Convert
+                    </h3>
+                    <p className="m-0 font-matter text-[16px] font-[425] leading-[1.6] text-tx-tertiary text-pretty">
+                      SwarSathi calls every lead in seconds, in Hindi, English, and Regional language.
+                      Talk to leads before they go cold.
+                    </p>
+                  </div>
+                  <div className="flex flex-col md:mt-0">
+                    <div className="flex items-center justify-between gap-3 border-b border-solid border-[#e6e6e6] py-3 text-[16px] font-matter font-[425] leading-[1.55] tracking-[-0.14px] text-tx-secondary last:border-b-0">
+                      <span className="flex items-center gap-3">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-tx-tertiary" aria-hidden="true">
+                          <path d="M20 16.9v2.4a2 2 0 0 1-2.2 2 19.7 19.7 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.7 19.7 0 0 1 .1 3.6 2 2 0 0 1 2.1 1.4h2.4a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L5.6 9.2a16 16 0 0 0 6 6l1.2-1.1a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" />
+                        </svg>
+                        <span>AutoCall</span>
+                      </span>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[#e6e6e6]" aria-hidden="true">
+                        <path d="M18.5 12H5M13 18c0 0 6-4.4 6-6s-6-6-6-6" />
+                      </svg>
+                    </div>
+                    <div className="flex items-center justify-between gap-3 border-b border-solid border-[#e6e6e6] py-3 text-[16px] font-matter font-[425] leading-[1.55] tracking-[-0.14px] text-tx-secondary last:border-b-0">
+                      <span className="flex items-center gap-3">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-tx-tertiary" aria-hidden="true">
+                          <path d="M20 16.9v2.4a2 2 0 0 1-2.2 2 19.7 19.7 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.7 19.7 0 0 1 .1 3.6 2 2 0 0 1 2.1 1.4h2.4a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L5.6 9.2a16 16 0 0 0 6 6l1.2-1.1a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" />
+                        </svg>
+                        <span>Voice Agents</span>
+                      </span>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[#e6e6e6]" aria-hidden="true">
+                        <path d="M18.5 12H5M13 18c0 0 6-4.4 6-6s-6-6-6-6" />
+                      </svg>
+                    </div>
+                    <div className="flex items-center justify-between gap-3 border-b border-solid border-[#e6e6e6] py-3 text-[16px] font-matter font-[425] leading-[1.55] tracking-[-0.14px] text-tx-secondary last:border-b-0">
+                      <span className="flex items-center gap-3">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-tx-tertiary" aria-hidden="true">
+                          <path d="M20 16.9v2.4a2 2 0 0 1-2.2 2 19.7 19.7 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.7 19.7 0 0 1 .1 3.6 2 2 0 0 1 2.1 1.4h2.4a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L5.6 9.2a16 16 0 0 0 6 6l1.2-1.1a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" />
+                        </svg>
+                        <span>Follow-up Calls</span>
+                      </span>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[#e6e6e6]" aria-hidden="true">
+                        <path d="M18.5 12H5M13 18c0 0 6-4.4 6-6s-6-6-6-6" />
+                      </svg>
+                    </div>
+                    <div className="flex items-center justify-between gap-3 border-b border-solid border-[#e6e6e6] py-3 text-[16px] font-matter font-[425] leading-[1.55] tracking-[-0.14px] text-tx-secondary last:border-b-0">
+                      <span className="flex items-center gap-3">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-tx-tertiary" aria-hidden="true">
+                          <path d="M20 16.9v2.4a2 2 0 0 1-2.2 2 19.7 19.7 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.7 19.7 0 0 1 .1 3.6 2 2 0 0 1 2.1 1.4h2.4a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L5.6 9.2a16 16 0 0 0 6 6l1.2-1.1a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" />
+                        </svg>
+                        <span>Reminder Calls</span>
+                      </span>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[#e6e6e6]" aria-hidden="true">
+                        <path d="M18.5 12H5M13 18c0 0 6-4.4 6-6s-6-6-6-6" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-6">
+                  <div
+                    className="relative flex aspect-[368/169] w-full items-center justify-center overflow-hidden rounded-xl"
+                    style={{
+                      background:
+                        "linear-gradient(120deg,#fbe0c2 0%,#f0a566 52%,#e07a3c 100%)",
+                    }}
+                  >
+                    <svg
+                      width="84"
+                      height="84"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#ffffff"
+                      strokeOpacity="0.92"
+                      strokeWidth="1.1"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      style={{ filter: "drop-shadow(0 2px 8px rgba(255,255,255,0.35))" }}
+                    >
+                      <rect x="9" y="2.5" width="6" height="11" rx="3" />
+                      <path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M8.5 21h7" />
+                    </svg>
+                  </div>
+                  <div className="flex flex-col gap-3.5">
+                    <h3 className="m-0 font-matter text-[20px] font-[525] leading-[1.3] tracking-[-0.3px] text-tx text-balance">
+                      Voices That Sound Human
+                    </h3>
+                    <p className="m-0 font-matter text-[16px] font-[425] leading-[1.6] text-tx-tertiary text-pretty">
+                      Natural voices trained for Indian businesses, delivering clear conversations in
+                      every language your customers speak.
+                    </p>
+                  </div>
+                  <div className="flex flex-col md:mt-0">
+                    <div className="flex items-center justify-between gap-3 border-b border-solid border-[#e6e6e6] py-3 text-[16px] font-matter font-[425] leading-[1.55] tracking-[-0.14px] text-tx-secondary last:border-b-0">
+                      <span className="flex items-center gap-3">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-tx-tertiary" aria-hidden="true">
+                          <path d="M2 10v4M6 7v10M10 4v16M14 7v10M18 9v6M22 10v4" />
+                        </svg>
+                        <span>Natural Voices</span>
+                      </span>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[#e6e6e6]" aria-hidden="true">
+                        <path d="M18.5 12H5M13 18c0 0 6-4.4 6-6s-6-6-6-6" />
+                      </svg>
+                    </div>
+                    <div className="flex items-center justify-between gap-3 border-b border-solid border-[#e6e6e6] py-3 text-[16px] font-matter font-[425] leading-[1.55] tracking-[-0.14px] text-tx-secondary last:border-b-0">
+                      <span className="flex items-center gap-3">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-tx-tertiary" aria-hidden="true">
+                          <path d="M2 10v4M6 7v10M10 4v16M14 7v10M18 9v6M22 10v4" />
+                        </svg>
+                        <span>Accurate Transcripts</span>
+                      </span>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[#e6e6e6]" aria-hidden="true">
+                        <path d="M18.5 12H5M13 18c0 0 6-4.4 6-6s-6-6-6-6" />
+                      </svg>
+                    </div>
+                    <div className="flex items-center justify-between gap-3 border-b border-solid border-[#e6e6e6] py-3 text-[16px] font-matter font-[425] leading-[1.55] tracking-[-0.14px] text-tx-secondary last:border-b-0">
+                      <span className="flex items-center gap-3">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-tx-tertiary" aria-hidden="true">
+                          <path d="M2 10v4M6 7v10M10 4v16M14 7v10M18 9v6M22 10v4" />
+                        </svg>
+                        <span>Regional Language Support</span>
+                      </span>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[#e6e6e6]" aria-hidden="true">
+                        <path d="M18.5 12H5M13 18c0 0 6-4.4 6-6s-6-6-6-6" />
+                      </svg>
+                    </div>
+                    <div className="flex items-center justify-between gap-3 border-b border-solid border-[#e6e6e6] py-3 text-[16px] font-matter font-[425] leading-[1.55] tracking-[-0.14px] text-tx-secondary last:border-b-0">
+                      <span className="flex items-center gap-3">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-tx-tertiary" aria-hidden="true">
+                          <path d="M2 10v4M6 7v10M10 4v16M14 7v10M18 9v6M22 10v4" />
+                        </svg>
+                        <span>Call Summaries</span>
+                      </span>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[#e6e6e6]" aria-hidden="true">
+                        <path d="M18.5 12H5M13 18c0 0 6-4.4 6-6s-6-6-6-6" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-6">
+                  <div
+                    className="relative flex aspect-[368/169] w-full items-center justify-center overflow-hidden rounded-xl"
+                    style={{
+                      background:
+                        "linear-gradient(120deg,#e2f0cf 0%,#bfe0a0 50%,#8fc97a 100%)",
+                    }}
+                  >
+                    <svg
+                      width="84"
+                      height="84"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#ffffff"
+                      strokeOpacity="0.92"
+                      strokeWidth="1.1"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      style={{ filter: "drop-shadow(0 2px 8px rgba(255,255,255,0.35))" }}
+                    >
+                      <path d="M12 3l7 2.5v5c0 4.6-3 8.1-7 10.5-4-2.4-7-5.9-7-10.5v-5z" />
+                      <path d="m8.6 12 2.4 2.4 4.4-4.4" />
+                    </svg>
+                  </div>
+                  <div className="flex flex-col gap-3.5">
+                    <h3 className="m-0 font-matter text-[20px] font-[525] leading-[1.3] tracking-[-0.3px] text-tx text-balance">
+                      Built To Handle Every Call
+                    </h3>
+                    <p className="m-0 font-matter text-[16px] font-[425] leading-[1.6] text-tx-tertiary text-pretty">
+                      A calling platform built to handle every lead, so your team can focus on closing,
+                      not chasing.
+                    </p>
+                  </div>
+                  <div className="flex flex-col md:mt-0">
+                    <div className="flex items-baseline justify-between border-b border-solid border-[#e6e6e6] py-3 last:border-b-0">
+                      <span className="font-matter text-[16px] font-[425] leading-[1.55] text-tx-tertiary">
+                        answer time
+                      </span>
+                      <span className="font-matter text-[20px] font-[525] leading-[1.3] tracking-[-0.5px] text-tx [font-variant-numeric:tabular-nums]">
+                        &lt;2 sec
+                      </span>
+                    </div>
+                    <div className="flex items-baseline justify-between border-b border-solid border-[#e6e6e6] py-3 last:border-b-0">
+                      <span className="font-matter text-[16px] font-[425] leading-[1.55] text-tx-tertiary">
+                        languages
+                      </span>
+                      <span className="font-matter text-[20px] font-[525] leading-[1.3] tracking-[-0.5px] text-tx [font-variant-numeric:tabular-nums]">
+                        3+
+                      </span>
+                    </div>
+                    <div className="flex items-baseline justify-between border-b border-solid border-[#e6e6e6] py-3 last:border-b-0">
+                      <span className="font-matter text-[16px] font-[425] leading-[1.55] text-tx-tertiary">
+                        available
+                      </span>
+                      <span className="font-matter text-[20px] font-[525] leading-[1.3] tracking-[-0.5px] text-tx [font-variant-numeric:tabular-nums]">
+                        24x7
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-center">
+                <a
+                  href="/login"
+                  className="group relative inline-flex min-h-[40px] w-auto max-w-full cursor-pointer touch-manipulation items-center justify-center overflow-hidden whitespace-normal rounded-full bg-sr-slate px-5 py-2.5 font-matter text-base font-[525] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-2px_0_rgba(0,0,0,0.2)] transition-[background-color,box-shadow,color,transform] duration-350 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.96] active:duration-150 sm:whitespace-nowrap"
                 >
-                  <span className="relative z-[1] text-white">
-                    <Icon name={card.icon} size={46} strokeWidth={1.5} />
-                  </span>
-                  <h3 className="relative z-[1] m-0 mt-5 text-[1.35rem] font-semibold tracking-[-0.015em]">
-                    {card.title}
-                  </h3>
-                  <p className="relative z-[1] m-0 mt-2 max-w-[16rem] text-[0.92rem] leading-[1.6] text-white/85">
-                    {card.body}
-                  </p>
-                </article>
-              ))}
+                  <span
+                    aria-hidden="true"
+                    data-btn-glow
+                    className="pointer-events-none absolute inset-0 rounded-full opacity-0 transition-opacity duration-300 ease-[cubic-bezier(0.2,0,0,1)] group-hover:opacity-100 bg-[radial-gradient(circle_80px_at_var(--gx)_var(--gy),rgba(255,255,255,0.16)_0%,transparent_100%)]"
+                  />
+                  <span className="relative z-10 flex items-center gap-2">Start With SwarSathi</span>
+                </a>
+              </div>
             </div>
           </div>
         </section>
