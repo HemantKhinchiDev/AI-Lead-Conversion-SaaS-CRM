@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { rateLimit } from "../../../../lib/rateLimit";
 import { createClient } from "@supabase/supabase-js";
 import { getPlivoConfig, normalizePlivoNumber, placePlivoCall } from "../../../../lib/plivo";
 import { getVobizConfig, normalizeVobizNumber, placeVobizCall } from "../../../../lib/vobiz";
@@ -58,6 +59,12 @@ export async function POST(req: Request) {
     const token = authHeader.replace(/^Bearer\s+/i, "").trim();
     if (!token) {
       return NextResponse.json({ error: "Unauthorized session" }, { status: 401 });
+    }
+
+    // Rate limit: 30 calls per minute per user token
+    const allowed = rateLimit(`voice-trigger:${token}`, 30, 60 * 1000);
+    if (!allowed) {
+      return NextResponse.json({ error: "Too many requests" }, { status: 429 });
     }
 
     const body = await req.json();
