@@ -241,6 +241,32 @@ function LogoCarousel() {
   );
 }
 
+function GreenStar({ id }: { id: string }) {
+  return (
+    <svg
+      className="shrink-0 scale-[0.7] md:mt-1 md:scale-90"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={id} x1="12" y1="24" x2="12" y2="0" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#E3F1D8" />
+          <stop offset="0.33" stopColor="#C8E4B0" />
+          <stop offset="0.66" stopColor="#83C040" />
+          <stop offset="1" stopColor="#496D21" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M12 0C12.5 6.9 17.1 11.5 24 12C17.1 12.5 12.5 17.1 12 24C11.5 17.1 6.9 12.5 0 12C6.9 11.5 11.5 6.9 12 0Z"
+        fill={`url(#${id})`}
+      />
+    </svg>
+  );
+}
+
 const features: { icon: IconName; title: string; body: string }[] = [
   {
     icon: "phone",
@@ -256,29 +282,6 @@ const features: { icon: IconName; title: string; body: string }[] = [
     icon: "mic",
     title: "Understand intent",
     body: "Qualify budget, location, and timeline, then score each lead for your sales team.",
-  },
-];
-
-const steps = [
-  {
-    n: "01",
-    title: "Import your leads",
-    body: "Bring in enquiries from Excel, CSV, or your website in a few clicks.",
-  },
-  {
-    n: "02",
-    title: "Approve the campaign",
-    body: "SwarSathi checks consent and suppression rules before any call starts.",
-  },
-  {
-    n: "03",
-    title: "AI calls and qualifies",
-    body: "The agent speaks naturally, asks the right questions, and records the outcome.",
-  },
-  {
-    n: "04",
-    title: "Your team closes",
-    body: "Hot leads arrive with context, notes, and a clear next step.",
   },
 ];
 
@@ -1420,32 +1423,128 @@ export default function LandingPage() {
         </section>
 
         <section className="scroll-mt-24 py-[clamp(5rem,9vw,8rem)]" id="how">
-          <div className="mx-auto w-[90%] max-w-[1200px]">
-            <div className="mx-auto mb-[clamp(2.8rem,5vw,4rem)] max-w-[46rem] text-center">
-              <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#9a9a9a]">
-                How it works
-              </span>
-              <h2 className="m-0 mt-3.5 font-display text-[clamp(2.5rem,4.8vw,4rem)] font-normal leading-[1.04] tracking-[-0.03em] text-[#0a0a0a]">
-                From first ring
-                <br />
-                to booked follow-up
-              </h2>
-            </div>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {steps.map((step) => (
-                <article
-                  key={step.n}
-                  className="rounded-[18px] border border-solid border-[#ececec] bg-white p-[1.9rem_1.7rem] shadow-[0_16px_40px_rgba(17,17,17,0.04)]"
+          <div className="relative mx-auto w-[88%] md:w-10/12 2xl:max-w-width-mx">
+            <div className="flex flex-col gap-12 md:gap-16 lg:gap-20">
+              <div className="flex flex-col items-center gap-6 text-center">
+                <h2 className="m-0 w-full whitespace-pre-line text-center font-season font-[525] leading-[1.2] tracking-[-0.02em] text-tx text-[28px] md:text-[36px]">
+                  From First Ring To Booked Follow-up
+                </h2>
+              </div>
+              <div className="flex flex-col items-start gap-6 md:flex-row md:items-stretch md:justify-between md:gap-4">
+                <div
+                  className="relative h-auto min-h-[220px] w-full overflow-hidden rounded-xl border border-solid border-st md:min-h-0 md:w-[45%] md:flex-none"
+                  style={{
+                    background:
+                      "radial-gradient(120% 90% at 50% 8%, #f5f7ff 0%, rgba(245,247,255,0) 55%), linear-gradient(180deg, #eef2ff 0%, #d9e1fd 45%, #bcc8f6 100%)",
+                  }}
                 >
-                  <span className="font-display text-[1.7rem] leading-none text-[#c6c6c6]">
-                    {step.n}
-                  </span>
-                  <h3 className="m-0 mt-3 text-base font-semibold tracking-[-0.01em]">
-                    {step.title}
-                  </h3>
-                  <p className="m-0 mt-2 text-[0.89rem] leading-[1.6] text-[#6e6e6e]">{step.body}</p>
-                </article>
-              ))}
+                  <svg
+                    viewBox="0 0 600 420"
+                    preserveAspectRatio="xMidYMid slice"
+                    className="absolute inset-0 h-full w-full"
+                    aria-hidden="true"
+                  >
+                    <g transform="translate(300 145)" fill="none" stroke="#ffffff" strokeOpacity="0.9">
+                      {Array.from({ length: 16 }).map((_, i) => (
+                        <ellipse
+                          key={`po-${i}`}
+                          cx="0"
+                          cy="-33"
+                          rx="10"
+                          ry="30"
+                          strokeWidth="1.2"
+                          transform={`rotate(${i * 22.5})`}
+                        />
+                      ))}
+                      {Array.from({ length: 8 }).map((_, i) => (
+                        <ellipse
+                          key={`pi-${i}`}
+                          cx="0"
+                          cy="-17"
+                          rx="6"
+                          ry="16"
+                          strokeWidth="1.1"
+                          transform={`rotate(${i * 45 + 22.5})`}
+                        />
+                      ))}
+                      <circle r="13" strokeWidth="1.2" />
+                      <circle r="2.2" fill="#ffffff" stroke="none" />
+                    </g>
+                    <g fill="#8ea2ec">
+                      <rect x="0" y="300" width="600" height="120" />
+                      <circle cx="70" cy="322" r="72" />
+                      <circle cx="190" cy="306" r="84" />
+                      <circle cx="300" cy="300" r="80" />
+                      <circle cx="410" cy="306" r="84" />
+                      <circle cx="530" cy="322" r="72" />
+                      <path d="M262 306C262 252 284 234 300 198C316 234 338 252 338 306Z" />
+                      <path d="M300 198L300 182" stroke="#8ea2ec" strokeWidth="5" strokeLinecap="round" />
+                      <circle cx="300" cy="178" r="4" />
+                    </g>
+                    <g fill="#a7b7f2">
+                      <rect x="0" y="360" width="600" height="60" />
+                      <circle cx="150" cy="378" r="56" />
+                      <circle cx="300" cy="368" r="70" />
+                      <circle cx="450" cy="378" r="56" />
+                      <path d="M282 378C282 344 292 334 300 314C308 334 318 344 318 378Z" />
+                    </g>
+                  </svg>
+                </div>
+
+                <div className="flex min-w-0 w-full flex-col justify-between gap-8 pt-4 px-5 md:w-[55%] md:gap-14 md:px-10 lg:px-12">
+                  <div className="flex flex-col gap-7">
+                    <div className="flex min-w-0 items-start gap-2 md:gap-5">
+                      <GreenStar id="how-star-1" />
+                      <div className="flex min-w-0 flex-1 flex-col gap-1 md:gap-1">
+                        <h3 className="m-0 font-matter text-lg font-medium leading-snug text-tx text-balance sm:text-xl md:text-[21px] md:leading-normal">
+                          Answers Every Lead Instantly
+                        </h3>
+                        <p className="font-matter text-[15px] leading-[155%] text-tx-tertiary sm:text-base sm:leading-[165%]">
+                          SwarSathi picks up every call in seconds, in Hindi, English, and Regional
+                          language, so no lead ever goes to voicemail.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex min-w-0 items-start gap-2 md:gap-5">
+                      <GreenStar id="how-star-2" />
+                      <div className="flex min-w-0 flex-1 flex-col gap-1 md:gap-1">
+                        <h3 className="m-0 font-matter text-lg font-medium leading-snug text-tx text-balance sm:text-xl md:text-[21px] md:leading-normal">
+                          Qualifies And Books Automatically
+                        </h3>
+                        <p className="font-matter text-[15px] leading-[155%] text-tx-tertiary sm:text-base sm:leading-[165%]">
+                          It asks the right questions, checks interest, books appointments, and sends
+                          follow-ups, like your best receptionist.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex min-w-0 items-start gap-2 md:gap-5">
+                      <GreenStar id="how-star-3" />
+                      <div className="flex min-w-0 flex-1 flex-col gap-1 md:gap-1">
+                        <h3 className="m-0 font-matter text-lg font-medium leading-snug text-tx text-balance sm:text-xl md:text-[21px] md:leading-normal">
+                          You Stay In Control
+                        </h3>
+                        <p className="font-matter text-[15px] leading-[155%] text-tx-tertiary sm:text-base sm:leading-[165%]">
+                          Every call, transcript, and outcome shows live on your dashboard. You decide
+                          what happens next.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="w-full">
+                    <a
+                      href="/login"
+                      className="group relative inline-flex w-full cursor-pointer touch-manipulation items-center justify-center overflow-hidden whitespace-normal rounded-full bg-sr-slate px-5 py-2.5 font-matter text-base font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-2px_0_rgba(0,0,0,0.2)] transition-[background-color,box-shadow,color,transform] duration-350 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.96] active:duration-150 sm:whitespace-nowrap"
+                    >
+                      <span
+                        aria-hidden="true"
+                        data-btn-glow
+                        className="pointer-events-none absolute inset-0 rounded-full opacity-0 transition-opacity duration-300 ease-[cubic-bezier(0.2,0,0,1)] group-hover:opacity-100 bg-[radial-gradient(circle_80px_at_var(--gx)_var(--gy),rgba(255,255,255,0.16)_0%,transparent_100%)]"
+                      />
+                      <span className="relative z-10 flex items-center gap-2">Get Started</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
