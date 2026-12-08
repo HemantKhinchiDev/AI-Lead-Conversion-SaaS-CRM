@@ -8,10 +8,13 @@ import { getSupabaseClient } from "../../lib/supabase";
 
 const LEFT_BADGES = ["<2 sec answer", "Regional language", "Pay as you go"];
 
-const WAVE_HEIGHTS = [
-  22, 36, 52, 30, 62, 44, 70, 38, 56, 26, 48, 40, 64, 32, 58, 46, 72, 34, 50, 42, 66, 28, 46,
-  38,
-];
+// 26 bars, tallest in the middle (bell shaped).
+const WAVE_HEIGHTS = Array.from({ length: 26 }, (_, i) => {
+  const mid = 12.5;
+  const dist = Math.abs(i - mid) / mid;
+  const factor = Math.cos((dist * Math.PI) / 2);
+  return Math.round(34 + factor * 116);
+});
 
 const GRAIN =
   "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='64' height='64' filter='url(%23n)' opacity='0.6'/></svg>\")";
@@ -72,62 +75,77 @@ export default function LoginPage() {
       <style>{`
         @font-face{font-family:"Season Mix";src:url("/fonts/season-mix.woff2") format("woff2");font-display:swap;font-weight:300 900;font-style:normal}
         .login-display{font-family:"Season Mix",Georgia,serif}
-        @keyframes login-eq{0%{transform:scaleY(.35)}50%{transform:scaleY(1)}100%{transform:scaleY(.35)}}
-        .login-eq-bar{transform-origin:bottom;animation:login-eq 1.8s ease-in-out infinite}
+        @keyframes login-eq{0%{transform:scaleY(.32)}50%{transform:scaleY(1)}100%{transform:scaleY(.32)}}
+        .login-eq-bar{transform-origin:bottom;animation:login-eq 2.4s ease-in-out infinite}
         @media (prefers-reduced-motion:reduce){.login-eq-bar{animation:none}}
       `}</style>
 
       <div className="mx-auto flex min-h-[calc(100vh_-_1.5rem)] w-full max-w-[1440px] flex-col gap-3 p-3 md:flex-row md:gap-4 md:p-4">
         {/* LEFT PANEL */}
         <aside
-          className="relative flex min-h-[340px] w-full flex-col justify-between overflow-hidden rounded-[20px] p-6 sm:p-8 md:w-[32%] md:min-h-0"
+          className="relative flex min-h-[360px] w-full flex-col justify-between overflow-hidden rounded-[20px] p-6 sm:p-8 md:w-[32%] md:min-h-0"
           style={{
-            background: "linear-gradient(165deg,#ffd7b0 0%,#ff9d5c 45%,#e04a1a 100%)",
+            background:
+              "linear-gradient(180deg,#ffe4c8 0%,#ffb072 18%,#f97316 42%,#c2410c 68%,#5c2410 100%)",
           }}
         >
+          {/* top-left glow */}
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(80% 60% at 0% 0%, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 60%)",
+            }}
+            aria-hidden="true"
+          />
+          {/* grain */}
           <div
             className="pointer-events-none absolute inset-0 opacity-40 mix-blend-overlay"
             style={{ backgroundImage: GRAIN, backgroundSize: "64px 64px" }}
             aria-hidden="true"
           />
+          {/* waveform bars */}
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-0 flex h-[190px] items-end justify-between gap-[3px] px-3 opacity-20 sm:gap-1.5 sm:px-4"
+            aria-hidden="true"
+          >
+            {WAVE_HEIGHTS.map((h, i) => (
+              <span
+                key={i}
+                className="login-eq-bar w-1.5 shrink-0 rounded-full bg-white sm:w-2"
+                style={{ height: `${h}px`, animationDelay: `${(i % 8) * 0.14}s` }}
+              />
+            ))}
+          </div>
 
-          <div className="relative z-10 flex items-center gap-2.5 text-white">
-            <span className="grid h-8 w-8 place-items-center rounded-[10px] bg-white/20 ring-1 ring-white/30 backdrop-blur-sm">
+          {/* logo */}
+          <div className="relative z-10 flex items-center gap-2.5">
+            <span className="grid h-8 w-8 place-items-center rounded-[9px] bg-[linear-gradient(180deg,#ff9a4d_0%,#e2521f_100%)] text-white shadow-[0_2px_6px_rgba(120,40,10,0.25)]">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M5 5h9M5 5c0 3 3 4 6 4s6 1 6 4-3 4-6 4H5" />
               </svg>
             </span>
-            <span className="text-[20px] font-semibold tracking-[-0.02em]">SwarSathi</span>
+            <span className="text-[20px] font-bold tracking-[-0.02em] text-[#2c1206]">SwarSathi</span>
           </div>
 
+          {/* bottom content */}
           <div className="relative z-10">
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-0 flex h-28 items-end justify-between gap-1.5 opacity-35" aria-hidden="true">
-              {WAVE_HEIGHTS.map((h, i) => (
+            <h1 className="login-display m-0 max-w-[12ch] text-[38px] font-bold leading-[1.08] text-white sm:text-[42px]">
+              Every lead, answered.
+            </h1>
+            <p className="mt-4 max-w-[34ch] text-[15px] leading-[1.6] text-white/85">
+              The AI calling agent for Indian businesses — calls, qualifies, and books, all in one
+              console.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {LEFT_BADGES.map((badge) => (
                 <span
-                  key={i}
-                  className="login-eq-bar w-1.5 shrink-0 rounded-full bg-white"
-                  style={{ height: `${h}px`, animationDelay: `${(i % 8) * 0.12}s` }}
-                />
+                  key={badge}
+                  className="rounded-full border border-solid border-white/40 bg-[rgba(40,15,5,0.30)] px-3 py-1.5 text-[12px] font-medium text-white backdrop-blur-sm"
+                >
+                  {badge}
+                </span>
               ))}
-            </div>
-            <div className="relative z-10">
-              <h1 className="login-display m-0 max-w-[12ch] text-[34px] leading-[1.12] text-white sm:text-[40px]">
-                Every lead, answered.
-              </h1>
-              <p className="mt-4 max-w-[34ch] text-[15px] leading-[1.6] text-white/85">
-                The AI calling agent for Indian businesses — calls, qualifies, and books, all in
-                one console.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-2">
-                {LEFT_BADGES.map((badge) => (
-                  <span
-                    key={badge}
-                    className="rounded-full border border-solid border-white/25 bg-white/10 px-3 py-1.5 text-[12px] font-medium text-white backdrop-blur-sm"
-                  >
-                    {badge}
-                  </span>
-                ))}
-              </div>
             </div>
           </div>
         </aside>
@@ -135,9 +153,7 @@ export default function LoginPage() {
         {/* RIGHT PANEL */}
         <section className="flex w-full flex-1 items-center justify-center rounded-[20px] bg-white px-4 py-8 sm:px-8 md:py-10">
           <div className="w-full max-w-[420px]">
-            <h2 className="m-0 text-[28px] font-semibold tracking-[-0.02em] text-tx">
-              Welcome back
-            </h2>
+            <h2 className="m-0 text-[30px] font-bold tracking-[-0.02em] text-tx">Welcome back</h2>
             <p className="m-0 mt-2 text-[15px] text-tx-tertiary">
               Log in to your SwarSathi console
             </p>
@@ -213,7 +229,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="h-11 w-full appearance-none rounded-full border-0 bg-[linear-gradient(180deg,#ff8a3d_0%,#e2521f_100%)] text-[15px] font-semibold text-white shadow-[0_8px_20px_rgba(226,82,31,0.25)] transition-[filter,transform] duration-200 hover:brightness-[1.03] active:scale-[0.99] disabled:opacity-60"
+                className="h-11 w-full appearance-none rounded-full border-0 bg-[linear-gradient(180deg,#ffe3c6_0%,#ffb277_55%,#ff9a4d_100%)] text-[15px] font-semibold text-[#4a1e0c] shadow-[0_8px_20px_rgba(226,82,31,0.18)] transition-[filter,transform] duration-200 hover:brightness-[1.02] active:scale-[0.99] disabled:opacity-60"
               >
                 {busy ? "Logging in…" : "Login"}
               </button>
@@ -227,7 +243,7 @@ export default function LoginPage() {
 
             <button
               type="button"
-              className="flex h-11 w-full appearance-none items-center justify-center gap-2.5 rounded-full border border-solid border-[#e6e6e6] bg-white text-[15px] font-medium text-tx transition-colors duration-200 hover:bg-[#f7f7f7]"
+              className="mx-auto flex h-11 w-auto appearance-none items-center justify-center gap-2.5 rounded-full border border-solid border-[#e6e6e6] bg-white px-5 text-[15px] font-medium text-tx transition-colors duration-200 hover:bg-[#f7f7f7]"
             >
               <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
                 <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.57 2.7-3.88 2.7-6.62z" />
