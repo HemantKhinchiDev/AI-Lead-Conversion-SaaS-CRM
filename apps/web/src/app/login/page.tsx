@@ -69,7 +69,7 @@ export default function LoginPage() {
 
   return (
     <div
-      className="min-h-screen w-full bg-white font-sans text-tx"
+      className="min-h-[100dvh] w-full overflow-x-hidden bg-white font-sans text-tx"
       style={{ colorScheme: "light" }}
     >
       <style>{`
@@ -80,10 +80,10 @@ export default function LoginPage() {
         @media (prefers-reduced-motion:reduce){.login-eq-bar{animation:none}}
       `}</style>
 
-      <div className="mx-auto flex min-h-[calc(100vh_-_1.5rem)] w-full max-w-[1440px] flex-col gap-3 p-3 md:flex-row md:gap-4 md:p-4">
+      <div className="flex min-h-[100dvh] w-full flex-col md:h-[100dvh] md:flex-row">
         {/* LEFT PANEL */}
         <aside
-          className="relative flex min-h-[360px] w-full flex-col justify-between overflow-hidden rounded-[20px] p-6 sm:p-8 md:w-[32%] md:min-h-0"
+          className="relative flex min-h-[360px] w-full flex-col justify-between overflow-hidden p-6 sm:p-8 md:w-[32%]"
           style={{
             background:
               "linear-gradient(180deg,#ffe4c8 0%,#ffb072 18%,#f97316 42%,#c2410c 68%,#5c2410 100%)",
@@ -119,12 +119,7 @@ export default function LoginPage() {
           </div>
 
           {/* logo */}
-          <div className="relative z-10 flex items-center gap-2.5">
-            <span className="grid h-8 w-8 place-items-center rounded-[9px] bg-[linear-gradient(180deg,#ff9a4d_0%,#e2521f_100%)] text-white shadow-[0_2px_6px_rgba(120,40,10,0.25)]">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M5 5h9M5 5c0 3 3 4 6 4s6 1 6 4-3 4-6 4H5" />
-              </svg>
-            </span>
+          <div className="relative z-10">
             <span className="text-[20px] font-bold tracking-[-0.02em] text-[#2c1206]">SwarSathi</span>
           </div>
 
@@ -151,7 +146,7 @@ export default function LoginPage() {
         </aside>
 
         {/* RIGHT PANEL */}
-        <section className="flex w-full flex-1 items-center justify-center rounded-[20px] bg-white px-4 py-8 sm:px-8 md:py-10">
+        <section className="flex w-full flex-1 items-center justify-center bg-white px-4 py-8 sm:px-8 md:py-10">
           <div className="w-full max-w-[420px]">
             <h2 className="m-0 text-[30px] font-bold tracking-[-0.02em] text-tx">Welcome back</h2>
             <p className="m-0 mt-2 text-[15px] text-tx-tertiary">
