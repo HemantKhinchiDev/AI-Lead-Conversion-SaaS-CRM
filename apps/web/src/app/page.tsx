@@ -771,10 +771,11 @@ export default function LandingPage() {
           id="demo"
         >
           <div
-            className="pointer-events-none absolute inset-x-0 top-[18%] z-0 mx-auto h-[460px] w-[80%] opacity-70 blur-[90px]"
+            className="pointer-events-none absolute -left-[10vw] -right-[10vw] bottom-[40%] z-0 hidden h-1/5 blur-[80px] md:bottom-[28%] md:block md:h-2/5"
             style={{
               background:
-                "radial-gradient(ellipse at 20% 50%, #c9d4ff 0%, transparent 55%), radial-gradient(ellipse at 80% 50%, #dcc9ff 0%, transparent 55%)",
+                "linear-gradient(#c7d2fe 0%, #a5b4fc 30%, #818cf8 50%, #a5b4fc 70%, #c7d2fe 100%)",
+              transform: "scaleY(1.2)",
             }}
             aria-hidden="true"
           />
@@ -783,16 +784,18 @@ export default function LandingPage() {
               Businesses Grow With SwarSathi
             </h2>
 
-            <div className="w-full rounded-[26px] border border-[#e6e6ee] bg-[#eef0f6] p-1.5 shadow-[0_30px_80px_rgba(30,30,60,0.10)]">
-              <div className="overflow-hidden rounded-[20px] bg-white">
-                <div className="relative md:hidden">
+            <div
+              className="relative w-full rounded-2xl border border-solid border-white/20 bg-gradient-to-b from-black/15 to-black/5 p-1.5 backdrop-blur-xl md:rounded-3xl"
+              style={{ outline: "1px solid rgba(255,255,255,0.1)" }}
+            >
+                <div className="relative z-30 mb-0.5 overflow-hidden rounded-t-xl rounded-b-sm md:hidden">
                   <button
                     type="button"
                     data-demo-mobile-toggle
                     aria-haspopup="listbox"
                     aria-expanded="false"
                     aria-label="Product demos"
-                    className="flex w-full appearance-none items-center gap-2.5 border-0 bg-white px-5 py-3 text-left font-matter text-[15px] font-medium text-[#1f1f1f]"
+                    className="flex w-full appearance-none items-center gap-2.5 border-0 bg-white px-5 py-3 text-left font-matter text-[16px] font-medium text-[#1f1f1f]"
                   >
                     <span data-demo-mobile-label className="flex-1 truncate">
                       Voice Agents
@@ -803,7 +806,7 @@ export default function LandingPage() {
                   </button>
                   <div
                     data-demo-mobile-menu
-                    className="absolute left-0 right-0 top-full z-20 rounded-b-2xl border border-t-0 border-[#ececf1] bg-white p-2 shadow-[0_20px_40px_rgba(17,17,17,0.10)]"
+                    className="absolute left-0 right-0 top-full z-20 rounded-b-2xl border border-solid border-t-0 border-[#ececf1] bg-white p-2 shadow-[0_20px_40px_rgba(17,17,17,0.10)]"
                   >
                     {[
                       { key: "voice", label: "Voice Agents" },
@@ -826,14 +829,14 @@ export default function LandingPage() {
                 <div
                   role="tablist"
                   aria-label="SwarSathi product demos"
-                  className="demo-scrollbar hidden items-stretch overflow-x-auto bg-[#f0f0f2] md:flex"
+                  className="relative z-[2] hidden items-center gap-0 mb-0.5 overflow-hidden rounded-t-xl rounded-b-[4px] md:flex md:rounded-t-2xl"
                 >
                   <button
                     type="button"
                     role="tab"
                     data-demo-tab="voice"
                     aria-selected="true"
-                    className="flex min-w-[128px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap border-r border-[#e6e6ee] px-4 py-3 font-matter text-[13px] font-medium leading-[1.35] text-[#666] transition-colors duration-150 last:border-r-0 hover:text-[#3d3d3d] aria-selected:bg-white aria-selected:text-[#3333cc] md:text-[15px]"
+                    className="flex flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-none border-x border-solid border-transparent bg-[#f0f0f0] px-6 py-3 font-matter text-[16px] font-[525] leading-[1.35] text-[#666] transition-colors duration-150 ease-out hover:text-[#3d3d3d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#81a0e9] aria-selected:border-[#e6e6e6] aria-selected:bg-white aria-selected:text-[#3333cc] aria-selected:shadow-[inset_0_0_6px_rgba(0,0,0,0.08)] aria-selected:ring-1 aria-selected:ring-[#e6e6e6]"
                   >
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <rect x="9" y="2.5" width="6" height="11" rx="3" />
@@ -846,7 +849,7 @@ export default function LandingPage() {
                     role="tab"
                     data-demo-tab="autocall"
                     aria-selected="false"
-                    className="flex min-w-[128px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap border-r border-[#e6e6ee] px-4 py-3 font-matter text-[13px] font-medium leading-[1.35] text-[#666] transition-colors duration-150 last:border-r-0 hover:text-[#3d3d3d] aria-selected:bg-white aria-selected:text-[#3333cc] md:text-[15px]"
+                    className="flex flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-none border-x border-solid border-transparent bg-[#f0f0f0] px-6 py-3 font-matter text-[16px] font-[525] leading-[1.35] text-[#666] transition-colors duration-150 ease-out hover:text-[#3d3d3d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#81a0e9] aria-selected:border-[#e6e6e6] aria-selected:bg-white aria-selected:text-[#3333cc] aria-selected:shadow-[inset_0_0_6px_rgba(0,0,0,0.08)] aria-selected:ring-1 aria-selected:ring-[#e6e6e6]"
                   >
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M20 16.9v2.4a2 2 0 0 1-2.2 2 19.7 19.7 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.7 19.7 0 0 1 .1 3.6 2 2 0 0 1 2.1 1.4h2.4a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L5.6 9.2a16 16 0 0 0 6 6l1.2-1.1a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" />
@@ -858,7 +861,7 @@ export default function LandingPage() {
                     role="tab"
                     data-demo-tab="voices"
                     aria-selected="false"
-                    className="flex min-w-[128px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap border-r border-[#e6e6ee] px-4 py-3 font-matter text-[13px] font-medium leading-[1.35] text-[#666] transition-colors duration-150 last:border-r-0 hover:text-[#3d3d3d] aria-selected:bg-white aria-selected:text-[#3333cc] md:text-[15px]"
+                    className="flex flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-none border-x border-solid border-transparent bg-[#f0f0f0] px-6 py-3 font-matter text-[16px] font-[525] leading-[1.35] text-[#666] transition-colors duration-150 ease-out hover:text-[#3d3d3d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#81a0e9] aria-selected:border-[#e6e6e6] aria-selected:bg-white aria-selected:text-[#3333cc] aria-selected:shadow-[inset_0_0_6px_rgba(0,0,0,0.08)] aria-selected:ring-1 aria-selected:ring-[#e6e6e6]"
                   >
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M2 10v4M6 7v10M10 4v16M14 7v10M18 9v6M22 10v4" />
@@ -870,7 +873,7 @@ export default function LandingPage() {
                     role="tab"
                     data-demo-tab="transcripts"
                     aria-selected="false"
-                    className="flex min-w-[128px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap border-r border-[#e6e6ee] px-4 py-3 font-matter text-[13px] font-medium leading-[1.35] text-[#666] transition-colors duration-150 last:border-r-0 hover:text-[#3d3d3d] aria-selected:bg-white aria-selected:text-[#3333cc] md:text-[15px]"
+                    className="flex flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-none border-x border-solid border-transparent bg-[#f0f0f0] px-6 py-3 font-matter text-[16px] font-[525] leading-[1.35] text-[#666] transition-colors duration-150 ease-out hover:text-[#3d3d3d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#81a0e9] aria-selected:border-[#e6e6e6] aria-selected:bg-white aria-selected:text-[#3333cc] aria-selected:shadow-[inset_0_0_6px_rgba(0,0,0,0.08)] aria-selected:ring-1 aria-selected:ring-[#e6e6e6]"
                   >
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M6 2.5h8l4 4V21a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1z" />
@@ -883,7 +886,7 @@ export default function LandingPage() {
                     role="tab"
                     data-demo-tab="crm"
                     aria-selected="false"
-                    className="flex min-w-[128px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap px-4 py-3 font-matter text-[13px] font-medium leading-[1.35] text-[#666] transition-colors duration-150 hover:text-[#3d3d3d] aria-selected:bg-white aria-selected:text-[#3333cc] md:text-[15px]"
+                    className="flex flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-none border-x border-solid border-transparent bg-[#f0f0f0] px-6 py-3 font-matter text-[16px] font-[525] leading-[1.35] text-[#666] transition-colors duration-150 ease-out hover:text-[#3d3d3d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#81a0e9] aria-selected:border-[#e6e6e6] aria-selected:bg-white aria-selected:text-[#3333cc] aria-selected:shadow-[inset_0_0_6px_rgba(0,0,0,0.08)] aria-selected:ring-1 aria-selected:ring-[#e6e6e6]"
                   >
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <circle cx="9" cy="8" r="3.2" />
@@ -893,8 +896,9 @@ export default function LandingPage() {
                   </button>
                 </div>
 
-                <div className="relative">
-                  <div data-demo-panel="voice" className="is-active">
+                <div className="relative w-full overflow-hidden rounded-t-[4px] rounded-b-xl bg-[#fcfcfc] md:rounded-b-[20px]">
+                  <div className="relative">
+                    <div data-demo-panel="voice" className="is-active">
                     <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr_440px]">
                       <div className="border-b border-[#ececf1] p-6 lg:border-b-0 lg:border-r">
                         <p className="font-matter text-[15px] font-medium text-[#1f1f1f]">Choose an agent</p>
