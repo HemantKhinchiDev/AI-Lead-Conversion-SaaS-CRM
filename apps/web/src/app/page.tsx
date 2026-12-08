@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Instrument_Sans, Instrument_Serif } from "next/font/google";
+import { Fragment } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 const bodyFont = Instrument_Sans({
   subsets: ["latin"],
@@ -69,10 +71,17 @@ function Icon({
   );
 }
 
-function Motif() {
+function Motif({ className }: { className?: string }) {
   return (
-    <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <g stroke="currentColor" strokeWidth="1.1">
+    <svg
+      width="46"
+      height="46"
+      viewBox="0 0 48 48"
+      fill="none"
+      role="presentation"
+      className={className}
+    >
+      <g stroke="#1f1f1f" strokeWidth="1.1">
         <circle cx="24" cy="24" r="13.5" opacity="0.45" />
         <circle cx="24" cy="24" r="7.5" opacity="0.85" />
         {[0, 60, 120, 180, 240, 300].map((angle) => (
@@ -86,7 +95,7 @@ function Motif() {
           />
         ))}
       </g>
-      <circle cx="24" cy="24" r="1.9" fill="currentColor" />
+      <circle cx="24" cy="24" r="1.9" fill="#1f1f1f" />
     </svg>
   );
 }
@@ -99,6 +108,63 @@ const businesses = [
   { label: "Shops", className: "text-[17px] font-bold tracking-[-0.03em]" },
   { label: "Services", className: "text-[13px] font-medium uppercase tracking-[0.06em]" },
 ];
+
+function LogoCarousel() {
+  const items = [...businesses, ...businesses];
+  return (
+    <div
+      className="logo-carousel-container w-full mx-auto"
+      role="region"
+      aria-label="Partner logos carousel"
+    >
+      <div
+        className="logo-carousel-track"
+        style={{
+          overflowX: "clip",
+          overflowY: "visible",
+          width: "100%",
+          position: "relative",
+          height: "45px",
+        }}
+      >
+        <div
+          className="logo-carousel-inner"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            width: "max-content",
+            height: "45px",
+          }}
+        >
+          {items.map((business, index) => (
+            <div
+              key={`${business.label}-${index}`}
+              className="logo-item"
+              style={{
+                height: "45px",
+                marginRight: "60px",
+                flexShrink: 0,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                overflow: "visible",
+                zIndex: 1,
+              }}
+            >
+              <div className="flex items-center justify-center h-full w-full overflow-visible ">
+                <span
+                  className={`leading-none text-[#9b9b9b] opacity-90 transition-colors duration-200 hover:text-[#6f6f6f] ${business.className}`}
+                >
+                  {business.label}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const features: { icon: IconName; title: string; body: string }[] = [
   {
@@ -202,23 +268,23 @@ const footerColumns = [
 ];
 
 const headerNav = [
-  { label: "Products", href: "#features" },
-  { label: "Developers", href: "#how" },
-  { label: "Resources", href: "#industries" },
-  { label: "Company", href: "#contact" },
+  { label: "Products", href: "#features", panelLabel: "What SwarSathi does" },
+  { label: "Developers", href: "#how", panelLabel: "How it works" },
+  { label: "Resources", href: "#industries", panelLabel: "Built for every business" },
+  { label: "Company", href: "#contact", panelLabel: "Contact" },
 ];
 
 const navLinkClass =
-  "flex min-h-10 items-center rounded-full px-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-indigo-600";
+  "flex items-center cursor-pointer px-4 min-h-10 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-indigo-600";
 
 const navLabelClass =
-  "whitespace-nowrap font-matter text-[15px] leading-[normal] text-tx";
+  "font-matter text-[15px] leading-[normal] whitespace-nowrap transition-colors duration-200 ease-out text-tx";
 
 const primaryButtonClass =
-  "inline-flex min-h-[40px] items-center justify-center whitespace-nowrap rounded-full bg-sr-slate px-5 py-2 font-matter text-[15px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-2px_0_rgba(0,0,0,0.2)] transition-[background-color,box-shadow,color,transform] duration-350 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.96] active:duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-indigo-600";
+  "group relative inline-flex items-center justify-center cursor-pointer font-matter rounded-full max-w-full whitespace-normal sm:whitespace-nowrap touch-manipulation disabled:opacity-40 disabled:pointer-events-none active:scale-[0.96] active:duration-150 overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-2px_0_rgba(0,0,0,0.2)] transition-[background-color,box-shadow,color,transform] duration-350 ease-[cubic-bezier(0.2,0,0,1)] font-medium min-h-[40px] text-white bg-sr-slate px-5 py-2 text-[15px] text-nowrap";
 
 const secondaryButtonClass =
-  "inline-flex min-h-[40px] items-center justify-center whitespace-nowrap rounded-full bg-sf-secondary px-5 py-2 font-matter text-[15px] font-medium text-tx shadow-[inset_0_2px_0_rgba(200,200,200,0.1),inset_0_-1px_0_rgba(0,0,0,0.05)] transition-[background-color,box-shadow,color,transform] duration-350 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-white active:scale-[0.96] active:duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-indigo-600";
+  "group relative inline-flex items-center justify-center cursor-pointer font-matter rounded-full max-w-full whitespace-normal sm:whitespace-nowrap touch-manipulation disabled:opacity-40 disabled:pointer-events-none active:scale-[0.96] active:duration-150 overflow-hidden bg-sf-secondary text-tx hover:bg-white shadow-[inset_0_2px_0_rgba(200,200,200,0.1),inset_0_-1px_0_rgba(0,0,0,0.05)] transition-[background-color,box-shadow,color,transform] duration-350 ease-[cubic-bezier(0.2,0,0,1)] font-medium min-h-[40px] px-5 py-2 text-[15px] text-nowrap";
 
 const ctaButtonClass =
   "inline-flex h-[46px] items-center justify-center gap-[0.45rem] whitespace-nowrap rounded-full border border-transparent px-[1.4rem] font-matter text-sm font-medium tracking-[-0.01em] transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.97]";
@@ -255,192 +321,377 @@ function Wordmark() {
   );
 }
 
+const tickerStarPaths = [
+  "M5.44591 9.26754C4.39059 10.3229 2.67959 10.3229 1.62427 9.26754L0.202621 7.8459C-0.0675402 7.57574 -0.0675402 7.13772 0.202621 6.86756L1.62427 5.44591C2.67959 4.39059 4.39059 4.39059 5.44591 5.44591L7.35673 7.35673L5.44591 9.26754Z",
+  "M5.44591 13.0892C4.39059 12.0339 4.39059 10.3229 5.44591 9.26754L7.35673 7.35673L9.26754 9.26754C10.3229 10.3229 10.3229 12.0339 9.26754 13.0892L7.35673 15L5.44591 13.0892Z",
+  "M5.44591 5.44591C4.39059 4.39059 4.39059 2.67959 5.44591 1.62427L6.86756 0.202621C7.13772 -0.0675402 7.57573 -0.0675402 7.84589 0.202621L9.26754 1.62427C10.3229 2.67959 10.3229 4.39059 9.26754 5.44591L7.35673 7.35673L5.44591 5.44591Z",
+  "M13.0892 9.26754C12.0339 10.3229 10.3229 10.3229 9.26754 9.26754L7.35673 7.35673L9.26754 5.44591C10.3229 4.39059 12.0339 4.39059 13.0892 5.44591L15 7.35672L13.0892 9.26754Z",
+];
+
+function TickerStar({
+  opacity,
+  scale,
+  className = "shrink-0",
+}: {
+  opacity?: number;
+  scale?: number;
+  className?: string;
+}) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      width="15"
+      height="15"
+      viewBox="0 0 15 15"
+      fill="none"
+      style={{
+        opacity,
+        transform: scale !== undefined ? `scale(${scale})` : undefined,
+      }}
+    >
+      {tickerStarPaths.map((d) => (
+        <path key={d} d={d} fill="#4250d5" />
+      ))}
+    </svg>
+  );
+}
+
+function TickerText({
+  mobile,
+  children,
+}: {
+  mobile?: boolean;
+  children?: ReactNode;
+}) {
+  return (
+    <a
+      href="#features"
+      className={
+        mobile
+          ? "flex items-center gap-1.5 ml-3"
+          : "flex items-center gap-3 font-matter font-medium text-tx hover:text-tx-secondary text-[14px] tracking-wide transition-colors"
+      }
+    >
+      <span
+        className={
+          mobile
+            ? "font-matter font-medium text-[14px] tracking-wide whitespace-nowrap text-tx"
+            : "whitespace-nowrap"
+        }
+      >
+        SwarSathi now speaks Hindi, English, and regional languages.
+      </span>
+      <span
+        className={
+          mobile
+            ? "font-matter font-medium text-[14px] tracking-wide whitespace-nowrap underline underline-offset-2 text-sr-indigo-900 hover:text-sr-indigo-950"
+            : "whitespace-nowrap underline underline-offset-2 text-sr-indigo-900 hover:text-sr-indigo-950"
+        }
+      >
+        Try it now
+      </span>
+      {children}
+    </a>
+  );
+}
+
 export default function LandingPage() {
   return (
     <div
       className={`${bodyFont.variable} ${displayFont.variable} min-h-screen w-full overflow-x-clip bg-white font-matter text-base leading-normal text-tx antialiased [&_a]:no-underline [&_svg]:block`}
       id="top"
     >
+      <style>{`
+        :root{color-scheme:light;background:transparent}
+        :focus-visible{outline-color:#101010}
+        p{margin:0}
+        @keyframes ticker-marquee{0%{transform:translate(0)}to{transform:translate(-50%)}}
+        .animate-ticker-marquee{animation:20s linear infinite ticker-marquee}
+        [data-header-bg]{transform:translateY(-100%);opacity:0;transition:transform 300ms cubic-bezier(0.2,0,0,1),opacity 300ms cubic-bezier(0.2,0,0,1)}
+        [data-header-bg].is-solid{transform:translateY(0);opacity:1}
+        [data-nav-panel]{display:none}
+        [data-nav-panel].is-open{display:block}
+        [data-mobile-panel]{display:none}
+        [data-mobile-panel].is-open{display:block}
+        [data-btn-glow]{--gx:50%;--gy:50%}
+        @keyframes logo-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+        [data-footer-wordmark] .wm-text{background-size:200% 100%;background-repeat:no-repeat}
+        [data-footer-wordmark].is-playing .wm-text{animation:wm-gradient 8s ease-in-out infinite}
+        @keyframes wm-gradient{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+        @media (prefers-reduced-motion:reduce){
+          .animate-ticker-marquee{animation:none}
+          [data-footer-wordmark] .wm-text{animation:none}
+          [data-header-bg]{transition:none}
+        }
+      `}</style>
+
       <header className="fixed left-0 right-0 top-0 z-10000 w-full bg-white">
-        <div className="relative flex h-9 items-center justify-center overflow-hidden border-b border-solid border-st-secondary bg-gradient-to-b from-white to-sr-indigo-50 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-1px_4px_rgba(129,160,233,0.45)]">
-          <div className="flex items-center gap-2 font-matter text-[14px] font-medium tracking-wide text-tx">
-            <span className="hidden sm:inline">
-              SwarSathi now speaks Hindi, English, and regional languages.
-            </span>
-            <span className="sm:hidden">SwarSathi speaks Hindi, English &amp; regional</span>
-            <a
-              href="#features"
-              className="whitespace-nowrap text-sr-indigo-900 transition-colors duration-200 hover:text-sr-indigo-950"
-            >
-              Try it now
-            </a>
-          </div>
-        </div>
+        <div className="relative z-10">
+          <div
+            data-site-ticker="true"
+            className="relative flex shrink-0 justify-center items-center border-st-secondary border-b h-9 overflow-hidden"
+            style={{
+              background: "linear-gradient(180deg, #ffffff 0%, #fafcff 100%)",
+              boxShadow:
+                "inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 4px rgba(129,160,233,0.45)",
+            }}
+          >
+            <div className="relative z-10 hidden lg:flex justify-center items-center w-full h-full px-6">
+              <div className="flex items-center gap-3.5 shrink-0">
+                <span
+                  aria-hidden="true"
+                  className="flex items-center gap-3 shrink-0 pointer-events-none mr-3"
+                >
+                  <TickerStar opacity={0.15} scale={0.5} />
+                </span>
+                <TickerText />
+                <span
+                  aria-hidden="true"
+                  className="flex items-center gap-3 shrink-0 pointer-events-none ml-3"
+                >
+                  <TickerStar opacity={0.6} scale={0.9} />
+                </span>
+              </div>
+            </div>
 
-        <div className="relative z-20 hidden w-full lg:block">
-          <div className="mx-auto flex w-10/12 items-center justify-between py-3.5 2xl:max-w-width-mx">
-            <a
-              href="#top"
-              aria-label="SwarSathi home"
-              className="flex flex-1 items-center text-black"
-            >
-              <Wordmark />
-            </a>
-
-            <nav aria-label="Primary" className="flex shrink-0 items-center">
-              {headerNav.map((item) => (
-                <a key={item.label} href={item.href} className={navLinkClass}>
-                  <span className={navLabelClass}>{item.label}</span>
-                </a>
-              ))}
-            </nav>
-
-            <div className="flex flex-1 items-center justify-end gap-2">
-              <a href="/login" className={primaryButtonClass}>
-                Log In
-              </a>
-              <a href="#contact" className={secondaryButtonClass}>
-                Contact Us
-              </a>
+            <div className="relative z-10 flex lg:hidden items-center w-full">
+              <div className="animate-ticker-marquee flex items-center min-w-max pr-4">
+                {[0, 1].map((copy) => (
+                  <Fragment key={copy}>
+                    <TickerStar
+                      className={copy > 0 ? "shrink-0 ml-4 scale-75" : "shrink-0 scale-75"}
+                    />
+                    <TickerText mobile>
+                      <TickerStar className="shrink-0 ml-3 scale-75" />
+                    </TickerText>
+                  </Fragment>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
 
-        <div className="relative z-10 mx-auto flex w-[88%] items-center justify-between py-3 lg:hidden">
-          <a href="#top" aria-label="SwarSathi home" className="flex items-center text-black">
-            <Wordmark />
-          </a>
-
-          <div className="flex items-center gap-3">
-            <a href="/login" className={secondaryButtonClass}>
-              Log In
-            </a>
-
-            <details className="relative">
-              <summary
-                aria-label="Toggle navigation menu"
-                className="flex h-10 w-10 cursor-pointer list-none flex-col items-center justify-center gap-[3px] rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-indigo-600 [&::-webkit-details-marker]:hidden"
+          <div className="relative z-20 hidden lg:block w-full">
+            <div className="relative w-full overflow-hidden">
+              <div
+                data-header-bg
+                className="absolute inset-0 bg-white"
+                aria-hidden="true"
+              />
+              <div
+                className="absolute inset-x-0 bottom-0 h-px bg-st-secondary"
+                aria-hidden="true"
+              />
+            </div>
+            <div className="relative flex justify-between items-center mx-auto w-10/12 2xl:max-w-width-mx py-3.5">
+              <a
+                href="#top"
+                aria-label="SwarSathi home"
+                className="flex flex-1 items-center"
               >
-                <span className="h-[1.5px] w-[18px] bg-tx" />
-                <span className="h-[1.5px] w-[18px] bg-tx" />
-                <span className="h-[1.5px] w-[18px] bg-tx" />
-              </summary>
+                <Wordmark />
+              </a>
 
-              <div className="fixed left-0 right-0 top-[100px] w-full border-t border-solid border-st-secondary bg-white shadow-[0_24px_40px_rgba(17,17,17,0.06)]">
-                <div className="mx-auto flex w-[88%] flex-col py-2">
-                  {headerNav.map((item) => (
-                    <a
-                      key={item.label}
-                      href={item.href}
-                      className="border-b border-solid border-st-secondary py-3 font-matter text-[15px] text-tx last:border-b-0"
+              <nav aria-label="Primary" className="flex items-center gap-0 shrink-0">
+                {headerNav.map((item) => (
+                  <div key={item.label} className="relative">
+                    <button
+                      type="button"
+                      aria-haspopup="true"
+                      aria-expanded="false"
+                      aria-label={`${item.label} menu`}
+                      className={navLinkClass}
+                      data-nav-trigger
                     >
-                      {item.label}
-                    </a>
-                  ))}
-                  <a href="#contact" className={`${secondaryButtonClass} mb-4 mt-4 w-full`}>
-                    Contact Us
+                      <span className={navLabelClass}>{item.label}</span>
+                    </button>
+                    <div
+                      data-nav-panel
+                      className="absolute left-0 top-full z-50 min-w-[220px] rounded-2xl border border-st-secondary bg-white p-2 shadow-[0_24px_40px_rgba(17,17,17,0.06)]"
+                    >
+                      <a
+                        href={item.href}
+                        className="block rounded-lg px-3 py-2 font-matter text-[15px] text-tx transition-colors duration-200 hover:bg-sf-secondary"
+                      >
+                        {item.panelLabel}
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </nav>
+
+              <div className="flex flex-1 items-center justify-end gap-2">
+                <a href="/login" className={primaryButtonClass}>
+                  <span
+                    aria-hidden="true"
+                    data-btn-glow
+                    className="pointer-events-none absolute inset-0 rounded-full opacity-0 transition-opacity duration-300 ease-[cubic-bezier(0.2,0,0,1)] group-hover:opacity-100 bg-[radial-gradient(circle_80px_at_var(--gx)_var(--gy),rgba(255,255,255,0.16)_0%,transparent_100%)]"
+                  />
+                  <span className="relative z-10 flex items-center gap-2">
+                    Go to Dashboard
+                  </span>
+                </a>
+                <a href="#contact" className={secondaryButtonClass}>
+                  Contact Us
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:hidden relative z-10">
+            <div className="relative z-20">
+              <div className="relative w-full overflow-hidden">
+                <div
+                  data-header-bg
+                  className="absolute inset-0 bg-white"
+                  aria-hidden="true"
+                />
+                <div
+                  className="absolute inset-x-[6%] bottom-0 h-px bg-st-secondary"
+                  aria-hidden="true"
+                />
+              </div>
+              <div className="relative flex justify-between items-center mx-auto w-[88%] py-3">
+                <a href="#top" aria-label="SwarSathi home" className="flex items-center">
+                  <Wordmark />
+                </a>
+
+                <div className="flex items-center gap-3">
+                  <a href="/login" className={secondaryButtonClass}>
+                    Go to Dashboard
                   </a>
+
+                  <div className="relative">
+                    <button
+                      type="button"
+                      aria-label="Toggle menu"
+                      aria-expanded="false"
+                      data-mobile-trigger
+                      className="flex flex-col justify-center items-center space-y-[3px] focus:outline-none min-w-10 min-h-10 w-7 h-7"
+                    >
+                      <span className="w-[18px] h-[1.5px] transition-[transform,opacity,background-color] duration-300 ease-out origin-center bg-tx " />
+                      <span className="w-[18px] h-[1.5px] transition-[transform,opacity,background-color] duration-300 ease-out bg-tx " />
+                      <span className="w-[18px] h-[1.5px] transition-[transform,opacity,background-color] duration-300 ease-out origin-center bg-tx " />
+                    </button>
+
+                    <div
+                      data-mobile-panel
+                      className="fixed left-0 right-0 top-[100px] w-full border-t border-solid border-st-secondary bg-white shadow-[0_24px_40px_rgba(17,17,17,0.06)]"
+                    >
+                      <div className="mx-auto flex w-[88%] flex-col py-2">
+                        {headerNav.map((item) => (
+                          <a
+                            key={item.label}
+                            href={item.href}
+                            className="border-b border-solid border-st-secondary py-3 font-matter text-[15px] text-tx last:border-b-0"
+                          >
+                            {item.label}
+                          </a>
+                        ))}
+                        <a href="#contact" className={`${secondaryButtonClass} mb-4 mt-4 w-full`}>
+                          Contact Us
+                        </a>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </details>
+            </div>
           </div>
         </div>
       </header>
 
-      <div aria-hidden="true" className="h-[100px] lg:h-[104px]" />
-
       <main className="block w-full min-h-0 p-0 [place-items:normal]">
-        <section className="relative flex flex-col gap-8 overflow-x-clip pt-36 md:h-fit md:gap-0 md:pt-40 2xl:min-h-[75vh] lg:max-h-height-mx min-h-screen">
+        <section className="relative flex flex-col gap-8 md:gap-0 pt-36 md:pt-40 md:h-fit min-h-screen 2xl:min-h-[75vh] lg:max-h-height-mx overflow-x-clip">
           <div
-            className="absolute left-0 top-0 z-10 h-28 w-full bg-gradient-to-b from-white to-transparent"
+            className="top-0 left-0 z-10 absolute bg-gradient-to-b from-white to-transparent w-full h-28"
             aria-hidden="true"
           />
           <img
             src="/assets/pages/home/hero-gradient-1622-v1.webp"
+            {...({
+              srcset:
+                "/assets/pages/home/hero-gradient-811-v1.webp 811w, /assets/pages/home/hero-gradient-1622-v1.webp 1622w",
+              fetchpriority: "high",
+            } as Record<string, string>)}
+            sizes="(max-width: 767px) 811px, 1622px"
             width="3244"
             height="1744"
-            fetchPriority="high"
             decoding="async"
             alt=""
-            className="pointer-events-none absolute left-1/2 top-[-150%] z-0 max-w-none -translate-x-1/2 scale-[0.6] md:-top-[110%] md:scale-x-90 md:scale-y-80"
-            aria-hidden="true"
-          />
-          <div
-            className="pointer-events-none absolute left-1/2 top-1/2 z-0 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse,#A5BBFC_0%,#D5E2FF_40%,transparent_70%)] opacity-30 blur-[80px] md:h-[400px] md:w-[600px] md:opacity-40 md:blur-[100px]"
+            className="top-[-150%] md:-top-[110%] left-1/2 z-0 absolute max-w-none scale-[0.6] md:scale-x-90 md:scale-y-[0.8] -translate-x-1/2 pointer-events-none"
             aria-hidden="true"
           />
 
-          <div className="relative z-10 mx-auto flex w-[85%] max-w-width-mx flex-col items-center justify-center pb-[14vh] md:w-10/12 md:flex-1">
-            <span className="text-tx opacity-80 [&>svg]:h-6 [&>svg]:w-auto md:[&>svg]:h-8">
-              <Motif />
-            </span>
+          <div className="z-10 relative flex flex-col md:flex-1 justify-center items-center mx-auto pb-[14vh] w-[85%] md:w-10/12 max-w-width-mx">
+            <div
+              className="top-1/2 left-1/2 -z-10 absolute opacity-30 md:opacity-40 blur-[80px] md:blur-[100px] w-72 md:w-[600px] h-72 md:h-[400px] -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+              style={{
+                background:
+                  "radial-gradient(ellipse, #A5BBFC 0%, #D5E2FF 40%, transparent 70%)",
+              }}
+              aria-hidden="true"
+            />
+            <Motif className="w-auto h-6 md:h-8 object-cover" />
 
-            <div className="mt-5 flex w-fit flex-col items-center gap-1.5 md:mt-7 md:gap-2.5">
+            <div className="flex flex-col items-center gap-1.5 md:gap-2.5 mt-5 md:mt-7 w-fit">
               <div
-                className="h-px w-full bg-[radial-gradient(circle,#6a88e2_0%,transparent_100%)]"
+                className="w-full h-px"
+                style={{
+                  background: "radial-gradient(circle, #6a88e2 0%, transparent 100%)",
+                }}
                 aria-hidden="true"
               />
-              <p className="px-8 text-center font-matter text-sm leading-normal tracking-wide text-sr-indigo-900 md:text-base">
+              <p className="px-8 font-matter text-sr-indigo-900 text-sm md:text-base text-center leading-normal tracking-wide">
                 AI calling for every business
               </p>
               <div
-                className="h-px w-full bg-[radial-gradient(circle,#6a88e2_0%,transparent_100%)]"
+                className="w-full h-px"
+                style={{
+                  background: "radial-gradient(circle, #6a88e2 0%, transparent 100%)",
+                }}
                 aria-hidden="true"
               />
             </div>
 
-            <h1 className="mt-5 max-w-4xl text-center font-display text-[44px] leading-[1.05] tracking-tight text-tx md:mt-8 md:text-[64px]">
-              AI Calling Agent{" "}
-              <br />
-              for Every Business
+            <h1 className="mt-5 md:mt-8 max-w-4xl font-display font-normal text-[44px] text-tx md:text-[64px] text-center leading-[1.05] tracking-tight">
+              AI Calling Agent for Every Business
             </h1>
 
-            <p className="m-0 mt-2.5 w-full text-center font-matter text-base leading-[1.75] text-tx-secondary md:mt-3.5 md:text-[20px]">
+            <p className="mt-2.5 md:mt-3.5 w-full font-matter text-tx-secondary md:text-[20px] text-base text-center leading-[1.75]">
               Answer every lead, follow up automatically, and grow your business
               <br className="max-md:hidden" /> with AI voice calls in Hindi, English and Regional
               Languages.
             </p>
 
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-4 md:mt-8 md:gap-5">
-              <a
-                href="/login"
-                className="group relative inline-flex min-h-[44px] items-center justify-center overflow-hidden whitespace-nowrap rounded-full bg-[linear-gradient(to_bottom,#3a3f5c_0%,#1e2033_100%)] px-6 py-3.5 font-matter text-base font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-2px_0_rgba(0,0,0,0.2)] transition-[background-color,box-shadow,color,transform] duration-350 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.96] active:duration-150"
-              >
+            <div className="flex flex-wrap justify-center items-center gap-4 md:gap-5 mt-5 md:mt-8">
+              <a href="/login" aria-label="Sign up for SwarSathi" className="group relative inline-flex items-center justify-center cursor-pointer font-display font-medium overflow-hidden rounded-full touch-manipulation disabled:opacity-40 disabled:pointer-events-none min-h-[44px] text-white active:scale-[0.97] active:duration-150 transition-all duration-350 ease-[cubic-bezier(0.2,0,0,1)] px-6 py-3 text-base px-6 py-3.5" style={{ background: "linear-gradient(to bottom, #3a3f5c 0%, #1e2033 100%)" }}>
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_80px_at_50%_50%,rgba(255,255,255,0.16)_0%,transparent_100%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                  data-btn-glow
+                  className="absolute inset-0 rounded-full pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-[cubic-bezier(0.2,0,0,1)]"
+                  style={
+                    {
+                      "--gx": "50%",
+                      "--gy": "50%",
+                      background:
+                        "radial-gradient(circle 80px at var(--gx) var(--gy), rgba(255,255,255,0.16) 0%, transparent 100%)",
+                    } as CSSProperties
+                  }
                 />
                 <span className="relative z-10 flex items-center gap-2">Sign up</span>
               </a>
-              <a
-                href="#contact"
-                className="group relative inline-flex min-h-[44px] items-center justify-center overflow-hidden whitespace-nowrap rounded-full bg-[linear-gradient(to_bottom,#ffffff_0%,#f0f1f5_100%)] px-6 py-3.5 font-matter text-base font-medium text-[#1e2033] shadow-[inset_0_0_0_1px_rgba(30,32,51,0.14)] transition-[background-color,box-shadow,color,transform] duration-350 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.96] active:duration-150"
-              >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_80px_at_50%_50%,rgba(30,32,51,0.08)_0%,transparent_100%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                />
+              <a href="#contact" aria-label="Contact SwarSathi" className="group relative inline-flex items-center justify-center cursor-pointer font-display font-medium rounded-full touch-manipulation disabled:opacity-40 disabled:pointer-events-none overflow-hidden min-h-[44px] text-[#1e2033] active:scale-[0.97] active:duration-150 transition-all duration-350 ease-[cubic-bezier(0.2,0,0,1)] px-6 py-3 text-base px-6 py-3.5" style={{ background: "linear-gradient(to bottom, #ffffff 0%, #f0f1f5 100%)", boxShadow: "inset 0 0 0 1px rgba(30,32,51,0.14)" }}>
                 <span className="relative z-10 flex items-center gap-2">Contact Us</span>
               </a>
             </div>
           </div>
-        </section>
 
-        <section className="pt-4" aria-label="Businesses that use SwarSathi">
-          <div className="mx-auto flex w-[90%] max-w-[1200px] flex-col items-center gap-6">
-            <span className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#a8a8a8]">
+          <div className="z-10 relative flex flex-col items-center gap-5 md:gap-8 md:pb-12 w-full shrink-0">
+            <p className="font-matter font-medium text-tx-tertiary text-xs uppercase tracking-[2px]">
               India builds with SwarSathi
-            </span>
-            <div className="flex flex-wrap items-center justify-center gap-[clamp(1.6rem,4vw,3.6rem)] pb-4">
-              {businesses.map((business) => (
-                <span
-                  key={business.label}
-                  className={`leading-none text-[#9b9b9b] opacity-90 transition-colors duration-200 hover:text-[#6f6f6f] ${business.className}`}
-                >
-                  {business.label}
-                </span>
-              ))}
-            </div>
+            </p>
+            <LogoCarousel />
           </div>
         </section>
 
@@ -605,7 +856,7 @@ export default function LandingPage() {
             </div>
 
             <div className="flex w-full min-w-0 flex-col gap-12 md:flex-1">
-              <div className="grid w-full grid-cols-2 gap-4 sm:grid-cols-3 md:flex md:justify-between">
+              <div className="grid w-full min-w-0 grid-cols-2 gap-4 sm:grid-cols-3 md:flex md:justify-between">
                 {footerColumns.map((column) => (
                   <div
                     key={column.title}
@@ -635,13 +886,103 @@ export default function LandingPage() {
 
         <div
           aria-hidden="true"
-          className="relative -mb-2 mx-auto w-auto overflow-hidden text-center leading-[0.7] md:-mb-5 2xl:max-w-width-mx"
+          data-footer-wordmark
+          className="relative -mt-24 -mb-2 mx-auto w-auto overflow-hidden text-center leading-[0.7] md:-mt-0 md:-mb-5 2xl:max-w-width-mx"
         >
-          <span className="inline-block translate-y-[16%] whitespace-nowrap bg-[linear-gradient(112deg,#A8C5FF_0%,#B79CFF_28%,#FF9FC6_52%,#FF6B2C_76%,#63C98A_100%)] bg-clip-text font-matter text-[clamp(4rem,18vw,16.5rem)] font-semibold leading-[0.78] tracking-[-0.065em] text-transparent [-webkit-text-fill-color:transparent]">
+          <span className="wm-text inline-block translate-y-[16%] whitespace-nowrap bg-[linear-gradient(112deg,#A8C5FF_0%,#B79CFF_28%,#FF9FC6_52%,#FF6B2C_76%,#63C98A_100%)] bg-clip-text font-matter text-[clamp(4rem,18vw,16.5rem)] font-semibold leading-[0.78] tracking-[-0.065em] text-transparent [-webkit-text-fill-color:transparent]">
             swarsathi
           </span>
         </div>
       </footer>
+
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `(function(){
+function init(){
+  var bgs=document.querySelectorAll('[data-header-bg]');
+  var solid=false;
+  function sync(){for(var i=0;i<bgs.length;i++)bgs[i].classList.toggle('is-solid',solid);}
+  function onScroll(){var s=window.scrollY>10;if(s===solid)return;solid=s;sync();}
+  window.addEventListener('scroll',onScroll,{passive:true});
+  onScroll();
+
+  var triggers=document.querySelectorAll('[data-nav-trigger]');
+  function closeAll(){
+    for(var i=0;i<triggers.length;i++){
+      triggers[i].setAttribute('aria-expanded','false');
+      var p=triggers[i].nextElementSibling;
+      if(p)p.classList.remove('is-open');
+    }
+  }
+  for(var i=0;i<triggers.length;i++){
+    (function(btn){
+      btn.addEventListener('click',function(e){
+        e.stopPropagation();
+        var open=btn.getAttribute('aria-expanded')==='true';
+        closeAll();
+        if(!open){
+          btn.setAttribute('aria-expanded','true');
+          var p=btn.nextElementSibling;
+          if(p)p.classList.add('is-open');
+        }
+      });
+    })(triggers[i]);
+  }
+  document.addEventListener('click',closeAll);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll();});
+
+  var mBtn=document.querySelector('[data-mobile-trigger]');
+  var mPanel=document.querySelector('[data-mobile-panel]');
+  if(mBtn&&mPanel){
+    mBtn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var open=mBtn.getAttribute('aria-expanded')==='true';
+      mBtn.setAttribute('aria-expanded',open?'false':'true');
+      mPanel.classList.toggle('is-open',!open);
+    });
+    mPanel.addEventListener('click',function(e){e.stopPropagation();});
+    document.addEventListener('click',function(){
+      mBtn.setAttribute('aria-expanded','false');
+      mPanel.classList.remove('is-open');
+    });
+  }
+
+  var wm=document.querySelector('[data-footer-wordmark]');
+  if(wm){
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(function(es){
+        for(var i=0;i<es.length;i++)wm.classList.toggle('is-playing',es[i].isIntersecting);
+      },{threshold:0.2}).observe(wm);
+    }else{wm.classList.add('is-playing');}
+  }
+
+  var glows=document.querySelectorAll('[data-btn-glow]');
+  for(var g=0;g<glows.length;g++){
+    (function(el){
+      var host=el.parentElement;
+      if(!host)return;
+      host.addEventListener('mousemove',function(ev){
+        var r=host.getBoundingClientRect();
+        el.style.setProperty('--gx',((ev.clientX-r.left)/r.width*100).toFixed(1)+'%');
+        el.style.setProperty('--gy',((ev.clientY-r.top)/r.height*100).toFixed(1)+'%');
+      });
+      host.addEventListener('mouseleave',function(){
+        el.style.setProperty('--gx','50%');
+        el.style.setProperty('--gy','50%');
+      });
+    })(glows[g]);
+  }
+
+  var tracks=document.querySelectorAll('.logo-carousel-inner');
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for(var t=0;t<tracks.length;t++){
+    if(!reduce)tracks[t].style.animation='logo-scroll 25s linear infinite';
+  }
+}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init);}else{init();}
+})();`,
+        }}
+      />
     </div>
   );
 }
