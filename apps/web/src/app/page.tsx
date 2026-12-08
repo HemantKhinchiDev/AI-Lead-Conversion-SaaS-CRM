@@ -276,23 +276,71 @@ function GreenStar({ id }: { id: string }) {
   );
 }
 
-const features: { icon: IconName; title: string; body: string }[] = [
-  {
-    icon: "phone",
-    title: "Call every lead",
-    body: "New enquiries get a call in minutes, not hours. No lead waits for a callback that never comes.",
-  },
-  {
-    icon: "language",
-    title: "Speak their language",
-    body: "Talk naturally in Hindi, English, and regional languages, with a tone customers actually trust.",
-  },
-  {
-    icon: "mic",
-    title: "Understand intent",
-    body: "Qualify budget, location, and timeline, then score each lead for your sales team.",
-  },
-];
+const coworkGlow =
+  "radial-gradient(70% 90% at 0% 100%, #e6651b 0%, rgba(239,171,197,0.85) 40%, rgba(0,0,0,0) 78%), radial-gradient(100% 65% at 60% 100%, #efabc5 0%, rgba(252,234,240,0.8) 50%, rgba(0,0,0,0) 85%), linear-gradient(to top, #fceaf0 0%, rgba(0,0,0,0) 75%)";
+
+function CoworkCard({
+  n,
+  title,
+  text,
+  active = false,
+  children,
+}: {
+  n: string;
+  title: string;
+  text: string;
+  active?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <article
+      data-cw-col
+      data-active={active ? "true" : undefined}
+      tabIndex={0}
+      aria-expanded={active}
+      aria-label={`${n} ${title}`}
+    >
+      <div className="cw-rail absolute inset-x-0 inset-y-6 flex-col items-center justify-between">
+        <span className="m-0 font-matter text-xs font-[425] text-tx-tertiary">{n}</span>
+        <div className="flex flex-col items-center gap-3">
+          <span className="cw-rail-label font-matter text-base font-[425] text-tx">
+            {title}
+          </span>
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            className="text-tx-tertiary"
+            aria-hidden="true"
+          >
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </div>
+      </div>
+      <div className="cw-body relative flex-col gap-2 p-6 md:min-h-[492px] md:p-7">
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{ background: coworkGlow }}
+          aria-hidden="true"
+        />
+        <div className="relative z-10 flex h-full flex-col">
+          <p className="m-0 font-matter text-xs font-[425] text-tx-tertiary">{n}</p>
+          <h3 className="m-0 mt-1 font-matter text-[24px] font-[425] leading-tight text-tx md:text-[26px]">
+            {title}
+          </h3>
+          <p className="m-0 mt-2 max-w-[26rem] font-matter text-base font-[425] leading-relaxed text-tx-tertiary md:text-[18px]">
+            {text}
+          </p>
+          <div className="mt-auto pt-6">{children}</div>
+        </div>
+      </div>
+    </article>
+  );
+}
 
 const gradientCards: {
   tone: "purple" | "orange" | "green";
@@ -510,6 +558,26 @@ export default function LandingPage() {
         .demo-orb{animation:demo-orb 4s ease-in-out infinite}
         .demo-scrollbar::-webkit-scrollbar{display:none}
         .demo-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+        [data-cw-row]{display:flex;width:100%;align-items:stretch;overflow:hidden}
+        [data-cw-col]{position:relative;flex:1 1 0%;min-width:0;border:1px solid #e6e6e6;border-radius:16px;background:#fff;overflow:hidden;cursor:pointer;transition:flex-grow 500ms cubic-bezier(0.2,0,0,1)}
+        [data-cw-col][data-active]{flex-grow:10;cursor:default}
+        [data-cw-col]:has(~[data-cw-col][data-active]){border-radius:16px 0 0 16px;border-right:0}
+        [data-cw-col][data-active]~[data-cw-col]{border-radius:0 16px 16px 0;border-left:0}
+        [data-cw-col] .cw-rail{display:flex}
+        [data-cw-col] .cw-body{display:none}
+        [data-cw-col][data-active] .cw-rail{display:none}
+        [data-cw-col][data-active] .cw-body{display:flex}
+        .cw-rail-label{writing-mode:vertical-rl}
+        @media (max-width:767px){
+          [data-cw-row]{overflow-x:auto;overflow-y:hidden;gap:12px;scroll-snap-type:x mandatory}
+          [data-cw-col],[data-cw-col][data-active]{flex:0 0 82vw}
+          [data-cw-col],[data-cw-col]:has(~[data-cw-col][data-active]),[data-cw-col][data-active]~[data-cw-col]{border-radius:16px;border:1px solid #e6e6e6;scroll-snap-align:start}
+          [data-cw-col] .cw-rail{display:none}
+          [data-cw-col] .cw-body{display:flex}
+        }
+        @media (prefers-reduced-motion:reduce){
+          [data-cw-col]{transition:none}
+        }
         [data-footer-wordmark] .wm-text{background-size:200% 100%;background-repeat:no-repeat}
         [data-footer-wordmark].is-playing .wm-text{animation:wm-gradient 8s ease-in-out infinite}
         @keyframes wm-gradient{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
@@ -1398,40 +1466,211 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="scroll-mt-24 py-[clamp(5rem,9vw,8rem)]" id="features">
-          <div className="mx-auto w-[90%] max-w-[1200px]">
-            <div className="mx-auto mb-[clamp(2.8rem,5vw,4rem)] max-w-[46rem] text-center">
-              <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#9a9a9a]">
-                What SwarSathi does
-              </span>
-              <h2 className="m-0 mt-3.5 font-display text-[clamp(2.5rem,4.8vw,4rem)] font-normal leading-[1.04] tracking-[-0.03em] text-[#0a0a0a]">
-                One agent.
-                <br />
-                Every conversation.
-              </h2>
-            </div>
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              {features.map((feature) => (
-                <article
-                  key={feature.title}
-                  className="rounded-[20px] border border-solid border-[#ececec] bg-white p-[2.3rem] shadow-[0_20px_50px_rgba(17,17,17,0.05)]"
-                >
-                  <span className="mb-5 grid h-[52px] w-[52px] place-items-center rounded-[14px] bg-[#f5f5f5] text-[#0a0a0a]">
-                    <Icon name={feature.icon} size={24} />
-                  </span>
-                  <h3 className="m-0 text-[1.15rem] font-semibold tracking-[-0.015em]">
-                    {feature.title}
-                  </h3>
-                  <p className="m-0 mt-2.5 text-[0.95rem] leading-[1.65] text-[#6e6e6e]">
-                    {feature.body}
+                <section className="scroll-mt-24 py-[clamp(5rem,9vw,8rem)]" id="features">
+          <div className="mx-auto w-[85%] md:w-10/12 max-w-width-mx">
+            <header className="mb-10 flex flex-col gap-6 md:mb-14 md:flex-row md:items-end md:justify-between md:gap-12">
+              <div className="flex max-w-2xl flex-col gap-4">
+                <p className="m-0 font-matter text-xs font-[525] uppercase tracking-[2px] text-tx-tertiary">
+                  WHAT SWARSATHI DOES
+                </p>
+                <h2 className="m-0 font-season text-3xl font-[425] leading-tight tracking-tight text-balance text-tx md:text-[36px]">
+                  One agent. Every conversation.
+                </h2>
+                <p className="m-0 font-matter text-base font-[425] leading-relaxed text-pretty text-tx-secondary md:text-lg">
+                  SwarSathi calls every lead, understands what they want, and books the follow-up,
+                  so no enquiry ever goes cold.
+                </p>
+              </div>
+              <a
+                href="#demo"
+                className="group relative inline-flex min-h-[40px] max-w-full shrink-0 cursor-pointer touch-manipulation items-center justify-center overflow-hidden whitespace-normal rounded-full bg-sf-secondary px-5 py-2.5 font-matter text-base font-[525] text-tx shadow-[inset_0_2px_0_rgba(200,200,200,0.1),inset_0_-1px_0_rgba(0,0,0,0.05)] transition-[background-color,box-shadow,color,transform] duration-350 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-white active:scale-[0.96] active:duration-150 sm:whitespace-nowrap"
+              >
+                Explore SwarSathi
+              </a>
+            </header>
+
+            <div data-cw-row className="font-matter">
+              <CoworkCard
+                n="01"
+                title="Call Every Lead"
+                text="New enquiries get a call in minutes, not hours. No lead waits for a callback that never comes."
+                active
+              >
+                <div className="w-full max-w-[34rem] rounded-xl border border-solid border-[#e6e6e6] bg-white/95 p-3.5 shadow-[0_20px_45px_rgba(17,17,17,0.12)]">
+                  <p className="m-0 font-matter text-[11px] font-[525] uppercase tracking-[0.08em] text-tx-tertiary">
+                    Call Log
                   </p>
-                </article>
-              ))}
+                  <div className="mt-2.5 flex flex-col gap-2">
+                    <div className="flex items-center justify-between gap-2 rounded-lg bg-[#f8f8fb] px-3 py-2">
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#3fb873]" />
+                        <span className="truncate font-matter text-[12px] text-tx">Rahul Mehta</span>
+                      </span>
+                      <span className="shrink-0 rounded-full bg-[#e7f6e7] px-2 py-0.5 text-[10px] font-[525] text-[#2f7d32]">
+                        Connected
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 rounded-lg bg-[#f8f8fb] px-3 py-2">
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#3fb873]" />
+                        <span className="truncate font-matter text-[12px] text-tx">Priya Nair</span>
+                      </span>
+                      <span className="shrink-0 rounded-full bg-[#e7f6e7] px-2 py-0.5 text-[10px] font-[525] text-[#2f7d32]">
+                        Interested
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 rounded-lg bg-[#f8f8fb] px-3 py-2">
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#e6a23c]" />
+                        <span className="truncate font-matter text-[12px] text-tx">Amit Shah</span>
+                      </span>
+                      <span className="shrink-0 rounded-full bg-[#fdf1dc] px-2 py-0.5 text-[10px] font-[525] text-[#9a6a12]">
+                        Callback
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </CoworkCard>
+
+              <CoworkCard
+                n="02"
+                title="Speak Their Language"
+                text="Talk naturally in Hindi, English, and Regional language, with a tone customers actually trust."
+              >
+                <div className="w-full max-w-[34rem] rounded-xl border border-solid border-[#e6e6e6] bg-white/95 p-3.5 shadow-[0_20px_45px_rgba(17,17,17,0.12)]">
+                  <p className="m-0 font-matter text-[11px] font-[525] uppercase tracking-[0.08em] text-tx-tertiary">
+                    Language
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    <span className="rounded-full bg-[#0a0a0a] px-2.5 py-1 text-[11px] font-[525] text-white">
+                      Hindi
+                    </span>
+                    <span className="rounded-full border border-solid border-[#e0e0e6] px-2.5 py-1 text-[11px] text-[#555]">
+                      English
+                    </span>
+                    <span className="rounded-full border border-solid border-[#e0e0e6] px-2.5 py-1 text-[11px] text-[#555]">
+                      Regional
+                    </span>
+                  </div>
+                  <p className="m-0 mt-3 font-matter text-[13px] leading-relaxed text-[#555]">
+                    नमस्ते! SwarSathi में आपका स्वागत है। How can I help you today?
+                  </p>
+                </div>
+              </CoworkCard>
+
+              <CoworkCard
+                n="03"
+                title="Understand Intent"
+                text="Qualify budget, location, and timeline, then score each lead for your sales team."
+              >
+                <div className="w-full max-w-[34rem] rounded-xl border border-solid border-[#e6e6e6] bg-white/95 p-3.5 shadow-[0_20px_45px_rgba(17,17,17,0.12)]">
+                  <div className="flex items-center justify-between">
+                    <p className="m-0 font-matter text-[11px] font-[525] uppercase tracking-[0.08em] text-tx-tertiary">
+                      Lead Score
+                    </p>
+                    <span className="rounded-full bg-[#fdf1dc] px-2 py-0.5 text-[10px] font-[525] text-[#9a6a12]">
+                      Hot
+                    </span>
+                  </div>
+                  <div className="mt-1.5 flex items-end gap-1">
+                    <span className="font-season text-[32px] leading-none text-tx">87</span>
+                    <span className="mb-1 text-[11px] text-tx-tertiary">/100</span>
+                  </div>
+                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#ececf1]">
+                    <div
+                      className="h-full rounded-full"
+                      style={{ width: "87%", background: "linear-gradient(90deg,#8fe0a8,#3fb873)" }}
+                    />
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    <span className="rounded-full bg-[#f2f8eb] px-2 py-0.5 text-[10px] font-[525] text-[#3f8f4a]">
+                      Budget ✓
+                    </span>
+                    <span className="rounded-full bg-[#f2f8eb] px-2 py-0.5 text-[10px] font-[525] text-[#3f8f4a]">
+                      Location ✓
+                    </span>
+                    <span className="rounded-full bg-[#f2f8eb] px-2 py-0.5 text-[10px] font-[525] text-[#3f8f4a]">
+                      Timeline ✓
+                    </span>
+                  </div>
+                </div>
+              </CoworkCard>
+
+              <CoworkCard
+                n="04"
+                title="Book & Follow Up"
+                text="Books appointments, sends reminders, and follows up automatically, like your best receptionist."
+              >
+                <div className="w-full max-w-[34rem] rounded-xl border border-solid border-[#e6e6e6] bg-white/95 p-3.5 shadow-[0_20px_45px_rgba(17,17,17,0.12)]">
+                  <p className="m-0 font-matter text-[11px] font-[525] uppercase tracking-[0.08em] text-tx-tertiary">
+                    Calendar
+                  </p>
+                  <div className="mt-2.5 grid grid-cols-7 gap-1 text-center">
+                    {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
+                      <span
+                        key={`${d}-${i}`}
+                        className={`rounded-md py-1 text-[10px] ${
+                          i === 5 ? "bg-[#0a0a0a] text-white" : "bg-[#f5f5f7] text-tx-tertiary"
+                        }`}
+                      >
+                        {d}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="mt-2 flex items-center justify-between rounded-lg bg-[#f8f8fb] px-3 py-2">
+                    <span className="font-matter text-[12px] text-tx">Sat · 11:00 AM</span>
+                    <span className="rounded-full bg-[#e7f6e7] px-2 py-0.5 text-[10px] font-[525] text-[#2f7d32]">
+                      Site visit
+                    </span>
+                  </div>
+                </div>
+              </CoworkCard>
+
+              <CoworkCard
+                n="05"
+                title="Track Everything"
+                text="Every call, transcript, and outcome shows live on your dashboard. You decide what happens next."
+              >
+                <div className="w-full max-w-[34rem] rounded-xl border border-solid border-[#e6e6e6] bg-white/95 p-3.5 shadow-[0_20px_45px_rgba(17,17,17,0.12)]">
+                  <p className="m-0 font-matter text-[11px] font-[525] uppercase tracking-[0.08em] text-tx-tertiary">
+                    Dashboard
+                  </p>
+                  <div className="mt-2.5 grid grid-cols-3 gap-2">
+                    <div className="rounded-lg bg-[#f8f8fb] px-2 py-1.5">
+                      <p className="m-0 font-season text-[16px] leading-none text-tx">42</p>
+                      <p className="m-0 mt-0.5 text-[9px] uppercase tracking-wide text-tx-tertiary">
+                        Calls
+                      </p>
+                    </div>
+                    <div className="rounded-lg bg-[#f8f8fb] px-2 py-1.5">
+                      <p className="m-0 font-season text-[16px] leading-none text-tx">11</p>
+                      <p className="m-0 mt-0.5 text-[9px] uppercase tracking-wide text-tx-tertiary">
+                        Interested
+                      </p>
+                    </div>
+                    <div className="rounded-lg bg-[#f8f8fb] px-2 py-1.5">
+                      <p className="m-0 font-season text-[16px] leading-none text-tx">6</p>
+                      <p className="m-0 mt-0.5 text-[9px] uppercase tracking-wide text-tx-tertiary">
+                        Bookings
+                      </p>
+                    </div>
+                  </div>
+                  <div className="mt-3 flex h-12 items-end gap-1.5">
+                    {[40, 65, 50, 80, 58, 72, 90].map((h, i) => (
+                      <div
+                        key={i}
+                        className="flex-1 rounded-t bg-[#c9d4ff]"
+                        style={{ height: `${h}%` }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </CoworkCard>
             </div>
           </div>
         </section>
 
-        <section className="scroll-mt-24 py-[clamp(5rem,9vw,8rem)]" id="how">
+                        <section className="scroll-mt-24 py-[clamp(5rem,9vw,8rem)]" id="how">
           <div className="relative mx-auto w-[88%] md:w-10/12 2xl:max-w-width-mx">
             <div className="flex flex-col gap-12 md:gap-16 lg:gap-20">
               <div className="flex flex-col items-center gap-6 text-center">
@@ -1824,6 +2063,28 @@ function init(){
       })(demoMobileOpts[mo]);
     }
     document.addEventListener('click',closeDemoMenu);
+  }
+
+  var cwRow=document.querySelector('[data-cw-row]');
+  if(cwRow){
+    var cwCols=Array.prototype.slice.call(cwRow.querySelectorAll('[data-cw-col]'));
+    function cwActivate(target){
+      for(var ca=0;ca<cwCols.length;ca++){
+        var on=cwCols[ca]===target;
+        if(on){cwCols[ca].setAttribute('data-active','true');}else{cwCols[ca].removeAttribute('data-active');}
+        cwCols[ca].setAttribute('aria-expanded',on?'true':'false');
+      }
+    }
+    for(var cc=0;cc<cwCols.length;cc++){
+      (function(col,idx){
+        col.addEventListener('click',function(){ if(!col.hasAttribute('data-active'))cwActivate(col); });
+        col.addEventListener('keydown',function(e){
+          if(e.key==='Enter'||e.key===' '){e.preventDefault();cwActivate(col);}
+          else if(e.key==='ArrowRight'){e.preventDefault();var nx=cwCols[Math.min(idx+1,cwCols.length-1)];nx.focus();cwActivate(nx);}
+          else if(e.key==='ArrowLeft'){e.preventDefault();var pv=cwCols[Math.max(idx-1,0)];pv.focus();cwActivate(pv);}
+        });
+      })(cwCols[cc],cc);
+    }
   }
 }
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init);}else{init();}
