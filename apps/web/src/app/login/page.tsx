@@ -4,100 +4,57 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
-import { getSupabaseClient, isSupabaseConfigured } from "../../lib/supabase";
+import { getSupabaseClient } from "../../lib/supabase";
 
-type AuthMode = "sign_in" | "sign_up";
+const LEFT_BADGES = ["<2 sec answer", "Regional language", "Pay as you go"];
+
+const WAVE_HEIGHTS = [
+  22, 36, 52, 30, 62, 44, 70, 38, 56, 26, 48, 40, 64, 32, 58, 46, 72, 34, 50, 42, 66, 28, 46,
+  38,
+];
+
+const GRAIN =
+  "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='64' height='64' filter='url(%23n)' opacity='0.6'/></svg>\")";
 
 export default function LoginPage() {
   const router = useRouter();
-  const configured = isSupabaseConfigured();
-  const [mode, setMode] = useState<AuthMode>("sign_in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [businessName, setBusinessName] = useState("");
-  const [fullName, setFullName] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-  const [signedInEmail, setSignedInEmail] = useState("");
 
   useEffect(() => {
     const supabase = getSupabaseClient();
-    if (!supabase) {
-      return;
-    }
-
+    if (!supabase) return;
     let active = true;
     supabase.auth
       .getSession()
       .then(({ data }) => {
         if (active && data.session) {
-          setSignedInEmail(data.session.user.email ?? "");
           router.replace("/dashboard");
         }
       })
       .catch(() => undefined);
-
     return () => {
       active = false;
     };
-  }, []);
-
-  function switchMode(nextMode: AuthMode) {
-    setMode(nextMode);
-    setError("");
-    setNotice("");
-  }
+  }, [router]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setError("");
-    setNotice("");
-
     try {
       const supabase = getSupabaseClient();
       if (!supabase) {
-        throw new Error(
-          "Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.",
-        );
+        throw new Error("Authentication is not configured. Please contact support.");
       }
-
-      if (mode === "sign_up") {
-        const redirectUrl = typeof window !== "undefined" ? `${window.location.origin}/auth/callback` : undefined;
-        const { data, error: signUpError } = await supabase.auth.signUp({
-          email: email.trim(),
-          password,
-          options: {
-            emailRedirectTo: redirectUrl,
-            data: {
-              business_name: businessName.trim(),
-              Lead_name: fullName.trim(),
-            },
-          },
-        });
-        if (signUpError) {
-          throw signUpError;
-        }
-
-        if (data.session) {
-          router.push("/dashboard");
-          router.refresh();
-        } else {
-          setNotice("Workspace created. Confirm your email, then sign in.");
-          setMode("sign_in");
-        }
-        return;
-      }
-
       const { error: signInError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
       });
-      if (signInError) {
-        throw signInError;
-      }
-
+      if (signInError) throw signInError;
       router.push("/dashboard");
       router.refresh();
     } catch (caught) {
@@ -107,138 +64,201 @@ export default function LoginPage() {
     }
   }
 
-  async function handleSignOut() {
-    setBusy(true);
-    setError("");
-    try {
-      const supabase = getSupabaseClient();
-      if (!supabase) {
-        setSignedInEmail("");
-        setNotice("Signed out.");
-        return;
-      }
-      const { error: signOutError } = await supabase.auth.signOut();
-      if (signOutError) {
-        throw signOutError;
-      }
-      setSignedInEmail("");
-      setNotice("Signed out.");
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not sign out");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
-    <main>
-      <section className="panel">
-        <h1>AI Lead Conversion</h1>
-        <p className="subtitle">Sign in to your business workspace</p>
+    <div
+      className="min-h-screen w-full bg-white font-sans text-tx"
+      style={{ colorScheme: "light" }}
+    >
+      <style>{`
+        @font-face{font-family:"Season Mix";src:url("/fonts/season-mix.woff2") format("woff2");font-display:swap;font-weight:300 900;font-style:normal}
+        .login-display{font-family:"Season Mix",Georgia,serif}
+        @keyframes login-eq{0%{transform:scaleY(.35)}50%{transform:scaleY(1)}100%{transform:scaleY(.35)}}
+        .login-eq-bar{transform-origin:bottom;animation:login-eq 1.8s ease-in-out infinite}
+        @media (prefers-reduced-motion:reduce){.login-eq-bar{animation:none}}
+      `}</style>
 
-        <div className="auth-tabs" role="group" aria-label="Authentication mode">
-          <button
-            className="auth-tab"
-            type="button"
-            aria-pressed={mode === "sign_in"}
-            onClick={() => switchMode("sign_in")}
-          >
-            Sign in
-          </button>
-          <button
-            className="auth-tab"
-            type="button"
-            aria-pressed={mode === "sign_up"}
-            onClick={() => switchMode("sign_up")}
-          >
-            Register business
-          </button>
-        </div>
+      <div className="mx-auto flex min-h-[calc(100vh_-_1.5rem)] w-full max-w-[1440px] flex-col gap-3 p-3 md:flex-row md:gap-4 md:p-4">
+        {/* LEFT PANEL */}
+        <aside
+          className="relative flex min-h-[340px] w-full flex-col justify-between overflow-hidden rounded-[20px] p-6 sm:p-8 md:w-[32%] md:min-h-0"
+          style={{
+            background: "linear-gradient(165deg,#ffd7b0 0%,#ff9d5c 45%,#e04a1a 100%)",
+          }}
+        >
+          <div
+            className="pointer-events-none absolute inset-0 opacity-40 mix-blend-overlay"
+            style={{ backgroundImage: GRAIN, backgroundSize: "64px 64px" }}
+            aria-hidden="true"
+          />
 
-        {!configured && (
-          <p className="form-message" data-state="success" role="status">
-            Authentication is not configured in this environment. You can still open the demo dashboard.
-          </p>
-        )}
-
-        {signedInEmail && (
-          <div className="auth-session">
-            <p className="value">Signed in as {signedInEmail}</p>
-            <button className="button auth-secondary" type="button" onClick={handleSignOut} disabled={busy}>
-              Sign out
-            </button>
+          <div className="relative z-10 flex items-center gap-2.5 text-white">
+            <span className="grid h-8 w-8 place-items-center rounded-[10px] bg-white/20 ring-1 ring-white/30 backdrop-blur-sm">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 5h9M5 5c0 3 3 4 6 4s6 1 6 4-3 4-6 4H5" />
+              </svg>
+            </span>
+            <span className="text-[20px] font-semibold tracking-[-0.02em]">SwarSathi</span>
           </div>
-        )}
 
-        <form className="auth-form" onSubmit={handleSubmit}>
-          {mode === "sign_up" && (
-            <>
-              <label className="field">
-                <span>Business name</span>
-                <input
-                  value={businessName}
-                  onChange={(event) => setBusinessName(event.target.value)}
-                  required
-                  minLength={2}
-                  maxLength={120}
-                  autoComplete="organization"
+          <div className="relative z-10">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-0 flex h-28 items-end justify-between gap-1.5 opacity-35" aria-hidden="true">
+              {WAVE_HEIGHTS.map((h, i) => (
+                <span
+                  key={i}
+                  className="login-eq-bar w-1.5 shrink-0 rounded-full bg-white"
+                  style={{ height: `${h}px`, animationDelay: `${(i % 8) * 0.12}s` }}
                 />
-              </label>
-              <label className="field">
-                <span>Your name</span>
-                <input
-                  value={fullName}
-                  onChange={(event) => setFullName(event.target.value)}
-                  required
-                  minLength={2}
-                  maxLength={80}
-                  autoComplete="name"
-                />
-              </label>
-            </>
-          )}
-          <label className="field">
-            <span>Email</span>
-            <input
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              type="email"
-              required
-              autoComplete="email"
-            />
-          </label>
-          <label className="field">
-            <span>Password</span>
-            <input
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              type="password"
-              required
-              minLength={8}
-              autoComplete={mode === "sign_up" ? "new-password" : "current-password"}
-            />
-          </label>
-          <button className="button" type="submit" disabled={busy || !configured}>
-            {busy ? "Please wait…" : mode === "sign_up" ? "Create workspace" : "Sign in"}
-          </button>
-        </form>
+              ))}
+            </div>
+            <div className="relative z-10">
+              <h1 className="login-display m-0 max-w-[12ch] text-[34px] leading-[1.12] text-white sm:text-[40px]">
+                Every lead, answered.
+              </h1>
+              <p className="mt-4 max-w-[34ch] text-[15px] leading-[1.6] text-white/85">
+                The AI calling agent for Indian businesses — calls, qualifies, and books, all in
+                one console.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-2">
+                {LEFT_BADGES.map((badge) => (
+                  <span
+                    key={badge}
+                    className="rounded-full border border-solid border-white/25 bg-white/10 px-3 py-1.5 text-[12px] font-medium text-white backdrop-blur-sm"
+                  >
+                    {badge}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </aside>
 
-        {error && (
-          <p className="form-message" data-state="error" role="alert">
-            {error}
-          </p>
-        )}
-        {notice && (
-          <p className="form-message" data-state="success" role="status">
-            {notice}
-          </p>
-        )}
+        {/* RIGHT PANEL */}
+        <section className="flex w-full flex-1 items-center justify-center rounded-[20px] bg-white px-4 py-8 sm:px-8 md:py-10">
+          <div className="w-full max-w-[420px]">
+            <h2 className="m-0 text-[28px] font-semibold tracking-[-0.02em] text-tx">
+              Welcome back
+            </h2>
+            <p className="m-0 mt-2 text-[15px] text-tx-tertiary">
+              Log in to your SwarSathi console
+            </p>
 
-        <p className="hint">Registration creates one isolated workspace owned by the registering user.</p>
-        <p className="hint">
-          <a href="/dashboard">Open the demo dashboard</a>
-        </p>
-      </section>
-    </main>
+            <form className="mt-8 flex flex-col gap-5" onSubmit={handleSubmit}>
+              <label className="block">
+                <span className="mb-2 block text-[13px] font-medium text-tx-secondary">Email</span>
+                <div className="relative">
+                  <input
+                    type="email"
+                    required
+                    autoComplete="email"
+                    placeholder="you@company.com"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    className="h-12 w-full rounded-[10px] border border-solid border-[#e6e6e6] bg-white px-3.5 pr-11 text-[15px] text-tx outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-[#9a9a9a] focus:border-[#e2521f] focus:shadow-[0_0_0_3px_rgba(226,82,31,0.12)]"
+                  />
+                  <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#9a9a9a]">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                      <path d="m4 7 8 6 8-6" />
+                    </svg>
+                  </span>
+                </div>
+              </label>
+
+              <label className="block">
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="text-[13px] font-medium text-tx-secondary">Password</span>
+                  <a href="#" className="no-underline text-[13px] font-medium text-[#e2521f] hover:underline">
+                    Forgot Password?
+                  </a>
+                </div>
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    required
+                    autoComplete="current-password"
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    className="h-12 w-full rounded-[10px] border border-solid border-[#e6e6e6] bg-white px-3.5 pr-11 text-[15px] text-tx outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-[#9a9a9a] focus:border-[#e2521f] focus:shadow-[0_0_0_3px_rgba(226,82,31,0.12)]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((value) => !value)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 appearance-none place-items-center rounded-md border-0 bg-transparent text-[#9a9a9a] transition-colors hover:text-tx focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e2521f]"
+                  >
+                    {showPassword ? (
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M3 3l18 18" />
+                        <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
+                        <path d="M9.9 5.2A9.6 9.6 0 0 1 12 5c6 0 9.5 7 9.5 7a16 16 0 0 1-3.2 4" />
+                        <path d="M6.2 6.2C3.8 7.9 2.5 12 2.5 12S6 19 12 19a9.6 9.6 0 0 0 3.2-.5" />
+                      </svg>
+                    ) : (
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    )}
+                  </button>
+                </div>
+              </label>
+
+              {error && (
+                <p className="m-0 rounded-[10px] bg-[#fdecea] px-3 py-2 text-[13px] text-[#b3261e]" role="alert">
+                  {error}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={busy}
+                className="h-11 w-full appearance-none rounded-full border-0 bg-[linear-gradient(180deg,#ff8a3d_0%,#e2521f_100%)] text-[15px] font-semibold text-white shadow-[0_8px_20px_rgba(226,82,31,0.25)] transition-[filter,transform] duration-200 hover:brightness-[1.03] active:scale-[0.99] disabled:opacity-60"
+              >
+                {busy ? "Logging in…" : "Login"}
+              </button>
+            </form>
+
+            <div className="my-6 flex items-center gap-3 text-[12px] font-medium text-[#9a9a9a]">
+              <span className="h-px flex-1 bg-[#ececec]" />
+              OR
+              <span className="h-px flex-1 bg-[#ececec]" />
+            </div>
+
+            <button
+              type="button"
+              className="flex h-11 w-full appearance-none items-center justify-center gap-2.5 rounded-full border border-solid border-[#e6e6e6] bg-white text-[15px] font-medium text-tx transition-colors duration-200 hover:bg-[#f7f7f7]"
+            >
+              <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+                <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.57 2.7-3.88 2.7-6.62z" />
+                <path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.9v2.33A9 9 0 0 0 9 18z" />
+                <path fill="#FBBC05" d="M3.95 10.7A5.4 5.4 0 0 1 3.67 9c0-.59.1-1.16.28-1.7V4.97H.9A9 9 0 0 0 0 9c0 1.45.35 2.82.9 4.03l3.05-2.33z" />
+                <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .9 4.97l3.05 2.33C4.66 5.17 6.65 3.58 9 3.58z" />
+              </svg>
+              Continue with Google
+            </button>
+
+            <p className="m-0 mt-4 text-center text-[12px] leading-[1.6] text-[#9a9a9a]">
+              By continuing with Google, you agree to the SwarSathi{" "}
+              <a href="#" className="text-[#9a9a9a] underline hover:text-[#666]">
+                Terms of Service
+              </a>{" "}
+              &amp;{" "}
+              <a href="#" className="text-[#9a9a9a] underline hover:text-[#666]">
+                Privacy Policy
+              </a>
+              .
+            </p>
+
+            <p className="m-0 mt-8 text-center text-[14px] text-tx-tertiary">
+              New to SwarSathi?{" "}
+              <a href="#" className="no-underline font-semibold text-[#e2521f] hover:underline">
+                Create account
+              </a>
+            </p>
+          </div>
+        </section>
+      </div>
+    </div>
   );
 }
