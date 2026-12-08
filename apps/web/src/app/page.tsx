@@ -217,8 +217,15 @@ function LogoCarousel() {
               {techStack.map((tech) => (
                 <span
                   key={tech.label}
-                  className="logo-item flex items-center gap-2.5 leading-none text-[#9b9b9b] opacity-90"
-                  style={{ margin: "0 24px", flexShrink: 0 }}
+                  className="logo-item flex items-center justify-center gap-2.5 leading-none text-[#9b9b9b] opacity-90"
+                  style={{
+                    margin: "0 24px",
+                    flexShrink: 0,
+                    width: "150px",
+                    height: "40px",
+                    padding: "0 12px",
+                    boxSizing: "border-box",
+                  }}
                 >
                   <TechIcon name={tech.icon} />
                   <span className="font-matter text-[15px] font-medium tracking-[-0.01em] whitespace-nowrap">
@@ -744,7 +751,7 @@ export default function LandingPage() {
 
           <div className="z-10 relative flex flex-col items-center gap-5 md:gap-8 md:pb-12 w-full shrink-0">
             <p className="font-matter font-medium text-tx-tertiary text-xs uppercase tracking-[2px]">
-              INDIA BUILDS WITH SWARSATHI
+              SWARSATHI BUILDS WITH TECH
             </p>
             <LogoCarousel />
           </div>
