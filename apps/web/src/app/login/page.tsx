@@ -120,7 +120,7 @@ export default function LoginPage() {
 
           {/* logo */}
           <div className="relative z-10">
-            <span className="text-[34px] font-extrabold tracking-[-0.02em] text-white" style={{ textShadow: "0 1px 3px rgba(90,30,10,0.35)" }}>
+            <span className="text-[34px] font-extrabold tracking-[-0.02em] text-[#2c1206]">
               SwarSathi
             </span>
           </div>
