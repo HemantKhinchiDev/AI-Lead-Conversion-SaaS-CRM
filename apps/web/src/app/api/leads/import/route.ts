@@ -52,6 +52,13 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const body = (await request.json().catch(() => ({}))) as { csv?: string; rows?: RawImportRow[] };
+  // Validation: size limit bina zod ke
+  if (typeof body.csv === "string" && body.csv.length > 500000) {
+    return NextResponse.json({ error: "CSV too large, max 500KB" }, { status: 400 });
+  }
+  if (Array.isArray(body.rows) && body.rows.length > 500) {
+    return NextResponse.json({ error: "Too many rows, max 500 per import" }, { status: 400 });
+  }
   const rawRows = Array.isArray(body.rows) ? body.rows : parseCsvText(String(body.csv ?? ""));
   const batch = prepareBatchImport(rawRows, tenantId);
 
