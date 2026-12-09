@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { rateLimit } from "../../../../lib/rateLimit";
 import { createClient } from "@supabase/supabase-js";
 import { normalizePhoneE164, parseCsvText, prepareBatchImport, type RawImportRow } from "../../../../lib/leadImport";
 import { fetchSheetTable, sheetLeadRowsFromTable } from "../../../../lib/sheetSync";
@@ -37,6 +38,12 @@ export async function POST(request: Request): Promise<Response> {
   const token = readBearerToken(request);
   if (!token) {
     return NextResponse.json({ error: "Unauthorized session" }, { status: 401 });
+  }
+
+  // Rate limit: 10 sheet imports per minute per user token
+  const allowed = rateLimit(`sheets-import:${token}`, 10, 60 * 1000);
+  if (!allowed) {
+    return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   }
 
   const supabase = createClient(supabaseUrl, supabaseAnonKey, {
