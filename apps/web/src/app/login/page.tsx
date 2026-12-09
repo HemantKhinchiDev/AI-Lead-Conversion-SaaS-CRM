@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { getSupabaseClient } from "../../lib/supabase";
@@ -26,6 +27,9 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [mode, setMode] = useState<"password" | "otp">("password");
+  const [otp, setOtp] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
 
   useEffect(() => {
     const supabase = getSupabaseClient();
@@ -65,6 +69,30 @@ export default function LoginPage() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function handleSendOtp() {
+    setBusy(true); setError("");
+    try {
+      const supabase = getSupabaseClient();
+      if (!supabase) throw new Error("Auth not configured");
+      const { error } = await supabase.auth.signInWithOtp({ email: email.trim() });
+      if (error) throw error;
+      setOtpSent(true);
+    } catch (e) { setError(e instanceof Error ? e.message : "Failed to send OTP"); }
+    finally { setBusy(false); }
+  }
+
+  async function handleVerifyOtp(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setBusy(true); setError("");
+    try {
+      const supabase = getSupabaseClient();
+      if (!supabase) throw new Error("Auth not configured");
+      const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: otp.trim(), type: "email" });
+      if (error) throw error;
+      router.push("/dashboard"); router.refresh();
+    } catch (e) { setError(e instanceof Error ? e.message : "Invalid OTP"); }
+    finally { setBusy(false); }
   }
 
   return (
@@ -155,82 +183,170 @@ export default function LoginPage() {
               Log in to your SwarSathi console
             </p>
 
-            <form className="mt-8 flex flex-col gap-5" onSubmit={handleSubmit}>
-              <label className="block">
-                <span className="mb-2 block text-[13px] font-medium text-tx-secondary">Email</span>
-                <div className="relative">
-                  <input
-                    type="email"
-                    required
-                    autoComplete="email"
-                    placeholder="you@company.com"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    className="h-12 w-full rounded-[10px] border border-solid border-[#e6e6e6] bg-white px-3.5 pr-11 text-[15px] text-tx outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-[#9a9a9a] focus:border-[#e2521f] focus:shadow-[0_0_0_3px_rgba(226,82,31,0.12)]"
-                  />
-                  <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#9a9a9a]">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <rect x="3" y="5" width="18" height="14" rx="2.5" />
-                      <path d="m4 7 8 6 8-6" />
-                    </svg>
-                  </span>
-                </div>
-              </label>
-
-              <label className="block">
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="text-[13px] font-medium text-tx-secondary">Password</span>
-                  <a href="#" className="no-underline text-[13px] font-medium text-[#e2521f] hover:underline">
-                    Forgot Password?
-                  </a>
-                </div>
-                <div className="relative">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    required
-                    autoComplete="current-password"
-                    placeholder="Enter your password"
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    className="h-12 w-full rounded-[10px] border border-solid border-[#e6e6e6] bg-white px-3.5 pr-11 text-[15px] text-tx outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-[#9a9a9a] focus:border-[#e2521f] focus:shadow-[0_0_0_3px_rgba(226,82,31,0.12)]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((value) => !value)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 appearance-none place-items-center rounded-md border-0 bg-transparent text-[#9a9a9a] transition-colors hover:text-tx focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e2521f]"
-                  >
-                    {showPassword ? (
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M3 3l18 18" />
-                        <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
-                        <path d="M9.9 5.2A9.6 9.6 0 0 1 12 5c6 0 9.5 7 9.5 7a16 16 0 0 1-3.2 4" />
-                        <path d="M6.2 6.2C3.8 7.9 2.5 12 2.5 12S6 19 12 19a9.6 9.6 0 0 0 3.2-.5" />
-                      </svg>
-                    ) : (
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
-                        <circle cx="12" cy="12" r="3" />
-                      </svg>
-                    )}
-                  </button>
-                </div>
-              </label>
-
-              {error && (
-                <p className="m-0 rounded-[10px] bg-[#fdecea] px-3 py-2 text-[13px] text-[#b3261e]" role="alert">
-                  {error}
-                </p>
-              )}
-
+            <div className="mt-8 flex gap-2 rounded-[10px] bg-[#f6f6f6] p-1">
               <button
-                type="submit"
-                disabled={busy}
-                className="h-11 w-full appearance-none rounded-full border-0 bg-[linear-gradient(180deg,#ffe3c6_0%,#ffb277_55%,#ff9a4d_100%)] text-[15px] font-semibold text-[#4a1e0c] shadow-[0_8px_20px_rgba(226,82,31,0.18)] transition-[filter,transform] duration-200 hover:brightness-[1.02] active:scale-[0.99] disabled:opacity-60"
+                type="button"
+                onClick={() => { setMode("password"); setError(""); }}
+                className={`h-9 flex-1 cursor-pointer rounded-[8px] border-0 text-[13px] font-medium transition-colors ${mode === "password" ? "bg-white text-tx shadow-sm" : "bg-transparent text-tx-tertiary hover:text-tx"}`}
               >
-                {busy ? "Logging in…" : "Login"}
+                Password
               </button>
-            </form>
+              <button
+                type="button"
+                onClick={() => { setMode("otp"); setError(""); }}
+                className={`h-9 flex-1 cursor-pointer rounded-[8px] border-0 text-[13px] font-medium transition-colors ${mode === "otp" ? "bg-white text-tx shadow-sm" : "bg-transparent text-tx-tertiary hover:text-tx"}`}
+              >
+                Email OTP
+              </button>
+            </div>
+
+            {mode === "password" ? (
+              <form className="mt-6 flex flex-col gap-5" onSubmit={handleSubmit}>
+                <label className="block">
+                  <span className="mb-2 block text-[13px] font-medium text-tx-secondary">Email</span>
+                  <div className="relative">
+                    <input
+                      type="email"
+                      required
+                      autoComplete="email"
+                      placeholder="you@company.com"
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                      className="h-12 w-full rounded-[10px] border border-solid border-[#e6e6e6] bg-white px-3.5 pr-11 text-[15px] text-tx outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-[#9a9a9a] focus:border-[#e2521f] focus:shadow-[0_0_0_3px_rgba(226,82,31,0.12)]"
+                    />
+                    <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#9a9a9a]">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                        <path d="m4 7 8 6 8-6" />
+                      </svg>
+                    </span>
+                  </div>
+                </label>
+
+                <label className="block">
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="text-[13px] font-medium text-tx-secondary">Password</span>
+                    <a href="#" className="no-underline text-[13px] font-medium text-[#e2521f] hover:underline">
+                      Forgot Password?
+                    </a>
+                  </div>
+                  <div className="relative">
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      required
+                      autoComplete="current-password"
+                      placeholder="Enter your password"
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                      className="h-12 w-full rounded-[10px] border border-solid border-[#e6e6e6] bg-white px-3.5 pr-11 text-[15px] text-tx outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-[#9a9a9a] focus:border-[#e2521f] focus:shadow-[0_0_0_3px_rgba(226,82,31,0.12)]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((value) => !value)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 appearance-none place-items-center rounded-md border-0 bg-transparent text-[#9a9a9a] transition-colors hover:text-tx focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e2521f]"
+                    >
+                      {showPassword ? (
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M3 3l18 18" />
+                          <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
+                          <path d="M9.9 5.2A9.6 9.6 0 0 1 12 5c6 0 9.5 7 9.5 7a16 16 0 0 1-3.2 4" />
+                          <path d="M6.2 6.2C3.8 7.9 2.5 12 2.5 12S6 19 12 19a9.6 9.6 0 0 0 3.2-.5" />
+                        </svg>
+                      ) : (
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                      )}
+                    </button>
+                  </div>
+                </label>
+
+                {error ? (
+                  <div
+                    className="rounded-[10px] border border-solid border-[#ffd6d6] bg-[#fff5f5] px-3.5 py-3 text-[13px] leading-[1.5] text-[#c02020]"
+                    role="alert"
+                  >
+                    {error}
+                  </div>
+                ) : null}
+
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="mt-1 h-12 w-full cursor-pointer rounded-[10px] border-0 bg-[#e2521f] text-[15px] font-semibold text-white transition-colors hover:bg-[#c94618] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e2521f]"
+                >
+                  {busy ? "Please wait..." : "Log in"}
+                </button>
+              </form>
+            ) : (
+              <div className="mt-6 flex flex-col gap-5">
+                <label className="block">
+                  <span className="mb-2 block text-[13px] font-medium text-tx-secondary">Email</span>
+                  <div className="relative">
+                    <input
+                      type="email"
+                      required
+                      autoComplete="email"
+                      placeholder="you@company.com"
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                      className="h-12 w-full rounded-[10px] border border-solid border-[#e6e6e6] bg-white px-3.5 pr-11 text-[15px] text-tx outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-[#9a9a9a] focus:border-[#e2521f] focus:shadow-[0_0_0_3px_rgba(226,82,31,0.12)]"
+                    />
+                    <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#9a9a9a]">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                        <path d="m4 7 8 6 8-6" />
+                      </svg>
+                    </span>
+                  </div>
+                </label>
+
+                <button
+                  type="button"
+                  onClick={handleSendOtp}
+                  disabled={busy || !email.trim()}
+                  className="h-12 w-full cursor-pointer rounded-[10px] border-0 bg-[#e2521f] text-[15px] font-semibold text-white transition-colors hover:bg-[#c94618] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e2521f]"
+                >
+                  {busy ? "Please wait..." : "Send OTP"}
+                </button>
+
+                {otpSent ? (
+                  <form className="flex flex-col gap-5" onSubmit={handleVerifyOtp}>
+                    <label className="block">
+                      <span className="mb-2 block text-[13px] font-medium text-tx-secondary">OTP</span>
+                      <input
+                        type="text"
+                        required
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        placeholder="Enter the OTP"
+                        value={otp}
+                        onChange={(event) => setOtp(event.target.value)}
+                        className="h-12 w-full rounded-[10px] border border-solid border-[#e6e6e6] bg-white px-3.5 text-[15px] text-tx outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-[#9a9a9a] focus:border-[#e2521f] focus:shadow-[0_0_0_3px_rgba(226,82,31,0.12)]"
+                      />
+                    </label>
+                    <button
+                      type="submit"
+                      disabled={busy || !otp.trim()}
+                      className="h-12 w-full cursor-pointer rounded-[10px] border-0 bg-[#e2521f] text-[15px] font-semibold text-white transition-colors hover:bg-[#c94618] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e2521f]"
+                    >
+                      {busy ? "Please wait..." : "Verify OTP"}
+                    </button>
+                  </form>
+                ) : null}
+
+                {error ? (
+                  <div
+                    className="rounded-[10px] border border-solid border-[#ffd6d6] bg-[#fff5f5] px-3.5 py-3 text-[13px] leading-[1.5] text-[#c02020]"
+                    role="alert"
+                  >
+                    {error}
+                  </div>
+                ) : null}
+              </div>
+            )}
 
             <div className="my-6 flex items-center gap-3 text-[12px] font-medium text-[#9a9a9a]">
               <span className="h-px flex-1 bg-[#ececec]" />
@@ -265,9 +381,9 @@ export default function LoginPage() {
 
             <p className="m-0 mt-8 text-center text-[14px] text-tx-tertiary">
               New to SwarSathi?{" "}
-              <a href="#" className="no-underline font-semibold text-[#e2521f] hover:underline">
+              <Link href="/register" className="no-underline font-semibold text-[#e2521f] hover:underline">
                 Create account
-              </a>
+              </Link>
             </p>
           </div>
         </section>
