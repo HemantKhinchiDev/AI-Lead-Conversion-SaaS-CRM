@@ -68,6 +68,16 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const body = (await request.json().catch(() => ({}))) as ImportBody;
+  // Validation: size limit bina zod ke
+  if (typeof body.csv === "string" && body.csv.length > 500000) {
+    return NextResponse.json({ error: "CSV too large, max 500KB" }, { status: 400 });
+  }
+  if (Array.isArray(body.rows) && body.rows.length > 500) {
+    return NextResponse.json({ error: "Too many rows, max 500 per import" }, { status: 400 });
+  }
+  if (typeof body.sheet_url === "string" && body.sheet_url.length > 2000) {
+    return NextResponse.json({ error: "Sheet URL too long" }, { status: 400 });
+  }
   let rawRows: RawImportRow[];
   let sheetId = "";
   let sheetSource: "google_api" | "public_csv" | "upload" = "upload";
