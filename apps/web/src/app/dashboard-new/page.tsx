@@ -65,7 +65,7 @@ const COSTS = [
 export default function DashboardNewPage() {
   return (
     <div
-      className="min-h-[100dvh] w-full bg-[#f7f7f7] font-sans text-tx"
+      className="min-h-screen w-screen overflow-x-hidden bg-[#F8F7F5] font-sans text-tx"
       style={{ colorScheme: "light" }}
     >
       <style>{`
@@ -73,9 +73,9 @@ export default function DashboardNewPage() {
         .dashboard-display{font-family:"Season Mix",Georgia,serif}
       `}</style>
 
-      <div className="mx-auto flex min-h-[100dvh] w-full max-w-[1600px]">
+      <div className="flex min-h-screen w-full">
         {/* SIDEBAR */}
-        <aside className="sticky top-0 hidden h-[100dvh] w-[256px] shrink-0 flex-col overflow-y-auto border-r border-solid border-[#ececec] bg-white px-4 py-5 md:flex">
+        <aside className="sticky top-0 hidden h-screen w-[256px] shrink-0 flex-col overflow-y-auto border-r border-solid border-[#ECECEC] bg-white px-4 py-5 md:flex">
           <div className="px-2">
             <span className="text-[24px] font-extrabold tracking-[-0.02em] text-tx">SwarSathi</span>
           </div>
@@ -106,10 +106,10 @@ export default function DashboardNewPage() {
         </aside>
 
         {/* MAIN COLUMN */}
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col bg-[#F8F7F5]">
           {/* TOP BAR */}
-          <header className="sticky top-0 z-10 flex flex-wrap items-center gap-2.5 border-b border-solid border-[#ececec] bg-white px-4 py-3 md:px-6">
-            <div className="relative min-w-[180px] flex-1 sm:max-w-[280px]">
+          <header className="sticky top-0 z-10 flex h-16 w-full items-center gap-3 border-b border-solid border-[#ECECEC] bg-white px-6">
+            <div className="relative w-[200px] shrink-0 sm:w-[260px]">
               <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#9a9a9a]">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <circle cx="11" cy="11" r="7" />
@@ -124,15 +124,15 @@ export default function DashboardNewPage() {
               />
             </div>
 
-            <span className="rounded-[8px] border border-solid border-[#ececec] bg-[#fafafa] px-3 py-1.5 text-[12.5px] text-tx-secondary">
-              Current Balance <span className="font-semibold text-tx">₹0</span>
+            <span className="hidden shrink-0 rounded-[8px] border border-solid border-[#ececec] bg-[#fafafa] px-3 py-1.5 text-[12.5px] text-tx-secondary md:inline-flex">
+              Current Balance <span className="ml-1 font-semibold text-tx">₹0</span>
             </span>
 
-            <span className="rounded-[8px] border border-solid border-[#ececec] bg-white px-3 py-1.5 text-[12.5px] text-tx-secondary">
+            <span className="hidden shrink-0 rounded-[8px] border border-solid border-[#ececec] bg-white px-3 py-1.5 text-[12.5px] text-tx-secondary lg:inline-flex">
               Dec 4 - Dec 10, 2026
             </span>
 
-            <div className="ml-auto flex items-center gap-2">
+            <div className="ml-auto flex shrink-0 items-center gap-2">
               <button type="button" className={GHOST_BTN}>
                 Support
               </button>
@@ -143,8 +143,8 @@ export default function DashboardNewPage() {
           </header>
 
           {/* CONTENT */}
-          <main className="flex-1 px-4 py-6 md:px-6">
-            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4">
+          <main className="flex-1 px-6 py-6">
+            <div className="flex w-full flex-col gap-4">
               {/* GREETING + WALLET */}
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_320px]">
                 <div className="flex flex-col justify-center">
@@ -162,11 +162,7 @@ export default function DashboardNewPage() {
                     <span className="text-[30px] font-bold tracking-[-0.02em] text-tx">₹327</span>
                     <span className="text-[13px] text-tx-tertiary">remaining</span>
                   </div>
-                  <button
-                    type="button"
-                    disabled
-                    className={`mt-3 w-full ${PRIMARY_BTN}`}
-                  >
+                  <button type="button" className={`mt-3 w-full ${PRIMARY_BTN}`}>
                     Add Fund
                   </button>
                 </div>
