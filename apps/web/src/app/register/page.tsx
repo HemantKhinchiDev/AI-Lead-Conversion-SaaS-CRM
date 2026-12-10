@@ -19,8 +19,6 @@ const WAVE_HEIGHTS = Array.from({ length: 26 }, (_, i) => {
 const GRAIN =
   "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='64' height='64' filter='url(%23n)' opacity='0.6'/></svg>\")";
 
-const STEPS = ["Account", "Verify", "Details", "KYC", "Onboarding"];
-
 const inputClass =
   "h-12 w-full rounded-[10px] border border-solid border-[#e6e6e6] bg-white px-3.5 text-[15px] text-tx outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-[#9a9a9a] focus:border-[#e2521f] focus:shadow-[0_0_0_3px_rgba(226,82,31,0.12)]";
 
@@ -178,25 +176,6 @@ export default function RegisterPage() {
                   Log in
                 </Link>
               </p>
-            </div>
-
-            {/* stepper */}
-            <div className="mb-6 flex items-center gap-1 overflow-x-auto text-[11px] font-medium">
-              {STEPS.map((step, i) => (
-                <div key={step} className="flex shrink-0 items-center gap-1.5">
-                  <span
-                    className={`grid h-6 w-6 place-items-center rounded-full text-[11px] ${
-                      i === 0 ? "bg-[#e2521f] text-white" : "bg-[#f2f2f2] text-[#9a9a9a]"
-                    }`}
-                  >
-                    {i + 1}
-                  </span>
-                  <span className={i === 0 ? "text-tx" : "text-[#9a9a9a]"}>{step}</span>
-                  {i < STEPS.length - 1 ? (
-                    <span className="mx-1 h-px w-4 bg-[#e6e6e6]" aria-hidden="true" />
-                  ) : null}
-                </div>
-              ))}
             </div>
 
             <h2 className="m-0 text-[30px] font-bold tracking-[-0.02em] text-tx">
