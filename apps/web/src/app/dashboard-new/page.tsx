@@ -1,51 +1,79 @@
-const CARD = "rounded-[16px] border border-solid border-[#ececec] bg-white";
-const PRIMARY_BTN =
-  "inline-flex h-9 items-center justify-center rounded-[8px] border-0 bg-[#e2521f] px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#c94618] disabled:cursor-not-allowed disabled:opacity-60";
-const GHOST_BTN =
-  "inline-flex h-9 items-center justify-center rounded-[8px] border border-solid border-[#e6e6e6] bg-white px-3.5 text-[13px] font-medium text-tx transition-colors hover:bg-[#f7f7f7]";
+import {
+  Activity,
+  ArrowUpRight,
+  Bell,
+  Calendar,
+  ChevronDown,
+  ChevronRight,
+  CodeXml,
+  Copy,
+  CreditCard,
+  FileText,
+  Hash,
+  Layers,
+  LayoutDashboard,
+  MessageSquare,
+  Phone,
+  PhoneCall,
+  Plus,
+  Search,
+  Settings,
+  ShieldCheck,
+  Users,
+  Wallet,
+  Zap,
+} from "lucide-react";
+
+import { Button } from "../../components/ui/button";
+import { Card, CardContent, CardTitle } from "../../components/ui/card";
 
 const NAV = [
   {
     heading: "Workspace",
     items: [
-      { label: "Dashboard", active: true },
-      { label: "Documentation", active: false },
+      { label: "Dashboard", icon: LayoutDashboard, active: true },
+      { label: "Documentation", icon: FileText, active: false },
     ],
   },
   {
     heading: "Communication",
     items: [
-      { label: "Voice", active: false },
-      { label: "SIP Trunk", active: false },
-      { label: "Messaging", active: false },
+      { label: "Voice", icon: Phone, active: false },
+      { label: "SIP Trunk", icon: Hash, active: false },
+      { label: "Messaging", icon: MessageSquare, active: false },
     ],
   },
   {
     heading: "Setup",
     items: [
-      { label: "Numbers", active: false },
-      { label: "KYC", active: false },
-      { label: "Subaccounts", active: false },
+      { label: "Numbers", icon: PhoneCall, active: false },
+      { label: "KYC", icon: ShieldCheck, active: false },
+      { label: "Subaccounts", icon: Users, active: false },
     ],
   },
   {
     heading: "Capacity",
     items: [
-      { label: "CPS", active: false },
-      { label: "Concurrency", active: false },
-      { label: "My Subscriptions", active: false },
+      { label: "CPS", icon: Activity, active: false },
+      { label: "Concurrency", icon: Layers, active: false },
+      { label: "My Subscriptions", icon: CreditCard, active: false },
     ],
   },
   {
     heading: "Account",
     items: [
-      { label: "Billing", active: false },
-      { label: "Settings", active: false },
+      { label: "Billing", icon: Wallet, active: false },
+      { label: "Settings", icon: Settings, active: false },
     ],
   },
 ];
 
-const QUICK_ACTIONS = ["Buy number", "Create application", "Create endpoint", "Add funds"];
+const QUICK_ACTIONS = [
+  { label: "Buy number", sub: "Get a phone number", icon: Hash },
+  { label: "Create application", sub: "Setup voice flow", icon: CodeXml },
+  { label: "Create endpoint", sub: "Add SIP device", icon: Phone },
+  { label: "Add funds", sub: "Top up balance", icon: CreditCard },
+];
 
 const METRICS = [
   { label: "Calls made", value: "28" },
@@ -65,306 +93,340 @@ const COSTS = [
 export default function DashboardNewPage() {
   return (
     <div
-      className="min-h-screen w-screen overflow-x-hidden bg-[#F8F7F5] font-sans text-tx"
+      className="flex h-screen w-screen flex-col overflow-hidden bg-[#F8F7F5] font-sans text-tx"
       style={{ colorScheme: "light" }}
     >
-      <style>{`
-        @font-face{font-family:"Season Mix";src:url("/fonts/season-mix.woff2") format("woff2");font-display:swap;font-weight:300 900;font-style:normal}
-        .dashboard-display{font-family:"Season Mix",Georgia,serif}
-      `}</style>
+      {/* HEADER */}
+      <header className="flex h-12 w-full shrink-0 items-center border-b border-solid border-gray-200 bg-white">
+        <div className="hidden h-full w-[240px] shrink-0 items-center gap-2 border-r border-solid border-gray-200 px-5 lg:flex">
+          <span className="grid h-7 w-7 place-items-center rounded-[8px] bg-[#e2521f] text-[13px] font-bold text-white">
+            S
+          </span>
+          <span className="text-[17px] font-extrabold tracking-[-0.02em] text-tx">SwarSathi</span>
+        </div>
 
-      <div className="flex min-h-screen w-full">
-        {/* SIDEBAR */}
-        <aside className="sticky top-0 hidden h-screen w-[256px] shrink-0 flex-col overflow-y-auto border-r border-solid border-[#ECECEC] bg-white px-4 py-5 md:flex">
-          <div className="px-2">
-            <span className="text-[24px] font-extrabold tracking-[-0.02em] text-tx">SwarSathi</span>
+        <div className="flex min-w-0 flex-1 items-center gap-3 px-4">
+          <div className="relative w-[220px] shrink-0 sm:w-[280px]">
+            <Search
+              size={16}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#9a9a9a]"
+            />
+            <input
+              type="text"
+              readOnly
+              placeholder="Search"
+              className="h-9 w-full rounded-[8px] border border-solid border-[#e7e9ee] bg-[#fafafa] pl-9 pr-3 text-[13px] text-tx outline-none placeholder:text-[#9a9a9a]"
+            />
           </div>
 
-          <nav className="mt-6 flex flex-col gap-5">
+          <div className="ml-auto flex shrink-0 items-center gap-2.5">
+            <span className="grid h-8 w-8 place-items-center rounded-[8px] text-[#717274]">
+              <Bell size={18} />
+            </span>
+
+            <span className="hidden items-center gap-1.5 rounded-[8px] border border-solid border-[#e7e9ee] bg-[#fafafa] px-3 py-1.5 text-[12.5px] text-[#565961] md:inline-flex">
+              Current Balance <span className="font-semibold text-tx">₹0</span>
+            </span>
+
+            <span className="hidden items-center gap-1.5 rounded-[8px] border border-solid border-[#e7e9ee] bg-white px-3 py-1.5 text-[12.5px] text-[#565961] lg:inline-flex">
+              <Calendar size={14} />
+              Dec 4 - Dec 10, 2026
+              <ChevronDown size={14} />
+            </span>
+
+            <Button variant="outline" size="sm">
+              Support
+            </Button>
+
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-[#e2521f] text-[12px] font-semibold text-white">
+              HK
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <div className="flex flex-1 overflow-hidden">
+        {/* SIDEBAR */}
+        <aside className="hidden h-full w-[240px] shrink-0 flex-col overflow-y-auto border-r border-solid border-gray-200 bg-white px-3 py-4 lg:flex">
+          <nav className="flex flex-col gap-4">
             {NAV.map((group) => (
               <div key={group.heading}>
-                <p className="m-0 mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#9a9a9a]">
+                <p className="m-0 mb-1 px-2 text-[11px] font-medium uppercase tracking-[0.06em] text-[#968e8b]">
                   {group.heading}
                 </p>
                 <div className="flex flex-col gap-0.5">
-                  {group.items.map((item) => (
-                    <span
-                      key={item.label}
-                      className={`block rounded-[8px] px-3 py-2 text-[13.5px] ${
-                        item.active
-                          ? "bg-[#fff1ea] font-semibold text-[#e2521f]"
-                          : "text-tx-secondary"
-                      }`}
-                    >
-                      {item.label}
-                    </span>
-                  ))}
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <span
+                        key={item.label}
+                        className={`flex items-center gap-2.5 rounded-[8px] px-2 py-2 text-[13px] ${
+                          item.active
+                            ? "bg-[#FDEDE8] font-medium text-[#e2521f]"
+                            : "text-[#424345]"
+                        }`}
+                      >
+                        <Icon size={16} className="shrink-0" />
+                        {item.label}
+                      </span>
+                    );
+                  })}
                 </div>
               </div>
             ))}
           </nav>
         </aside>
 
-        {/* MAIN COLUMN */}
-        <div className="flex min-w-0 flex-1 flex-col bg-[#F8F7F5]">
-          {/* TOP BAR */}
-          <header className="sticky top-0 z-10 flex h-16 w-full items-center gap-3 border-b border-solid border-[#ECECEC] bg-white px-6">
-            <div className="relative w-[200px] shrink-0 sm:w-[260px]">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#9a9a9a]">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="m20 20-3.2-3.2" />
-                </svg>
-              </span>
-              <input
-                type="text"
-                readOnly
-                placeholder="Search"
-                className="h-9 w-full rounded-[10px] border border-solid border-[#e6e6e6] bg-[#fafafa] pl-9 pr-3 text-[13.5px] text-tx outline-none placeholder:text-[#9a9a9a]"
-              />
-            </div>
+        {/* MAIN */}
+        <main className="h-full flex-1 overflow-y-auto bg-[#F8F7F5] p-6 pb-10">
+          <div className="flex w-full flex-col gap-5">
+            {/* GREETING + WALLET */}
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_320px]">
+              <div className="flex flex-col justify-center">
+                <h1 className="m-0 text-[24px] font-medium leading-[32px] text-[#100703]">
+                  Good evening, Hemant
+                </h1>
+                <p className="m-0 mt-1 text-[13px] text-[#565961]">
+                  Dec 10, 2026, 7:07 PM • Updated 9 min ago
+                </p>
+              </div>
 
-            <span className="hidden shrink-0 rounded-[8px] border border-solid border-[#ececec] bg-[#fafafa] px-3 py-1.5 text-[12.5px] text-tx-secondary md:inline-flex">
-              Current Balance <span className="ml-1 font-semibold text-tx">₹0</span>
-            </span>
-
-            <span className="hidden shrink-0 rounded-[8px] border border-solid border-[#ececec] bg-white px-3 py-1.5 text-[12.5px] text-tx-secondary lg:inline-flex">
-              Dec 4 - Dec 10, 2026
-            </span>
-
-            <div className="ml-auto flex shrink-0 items-center gap-2">
-              <button type="button" className={GHOST_BTN}>
-                Support
-              </button>
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-[#e2521f] text-[12px] font-semibold text-white">
-                HK
-              </span>
-            </div>
-          </header>
-
-          {/* CONTENT */}
-          <main className="flex-1 px-6 py-6">
-            <div className="flex w-full flex-col gap-4">
-              {/* GREETING + WALLET */}
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_320px]">
-                <div className="flex flex-col justify-center">
-                  <h1 className="dashboard-display m-0 text-[28px] font-bold tracking-[-0.02em] text-tx sm:text-[32px]">
-                    Good evening, Hemant
-                  </h1>
-                  <p className="m-0 mt-2 text-[13px] text-tx-tertiary">
-                    Dec 10, 2026, 7:07 PM • Updated 9 min ago
-                  </p>
-                </div>
-
-                <div className={`${CARD} p-5`}>
-                  <p className="m-0 text-[13px] font-medium text-tx-tertiary">Wallet balance</p>
+              <Card>
+                <CardContent>
+                  <p className="m-0 text-[13px] font-medium text-[#565961]">Wallet balance</p>
                   <div className="mt-1 flex items-baseline gap-2">
-                    <span className="text-[30px] font-bold tracking-[-0.02em] text-tx">₹327</span>
-                    <span className="text-[13px] text-tx-tertiary">remaining</span>
+                    <span className="text-[28px] font-semibold text-[#100703]">₹327</span>
+                    <span className="text-[13px] text-[#717274]">remaining</span>
                   </div>
-                  <button type="button" className={`mt-3 w-full ${PRIMARY_BTN}`}>
+                  <Button className="mt-3 w-full">
+                    <Plus size={16} />
                     Add Fund
-                  </button>
-                </div>
-              </div>
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
 
-              {/* QUICK ACTIONS */}
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                {QUICK_ACTIONS.map((action) => (
-                  <button
-                    key={action}
-                    type="button"
-                    className="flex items-center gap-3 rounded-[12px] border border-solid border-[#ececec] bg-white p-4 text-left transition-colors hover:bg-[#fafafa]"
-                  >
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[8px] bg-[#fff1ea] text-[#e2521f]">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M12 5v14M5 12h14" />
-                      </svg>
-                    </span>
-                    <span className="text-[13.5px] font-medium text-tx">{action}</span>
-                  </button>
-                ))}
+            {/* QUICK ACTIONS */}
+            <div>
+              <p className="m-0 mb-2 text-[11px] font-medium uppercase tracking-[0.06em] text-[#968e8b]">
+                Quick Actions
+              </p>
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                {QUICK_ACTIONS.map((action) => {
+                  const Icon = action.icon;
+                  return (
+                    <Card key={action.label} className="flex items-center gap-3 p-4">
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[8px] bg-[#fff0e8] text-[#e2521f]">
+                        <Icon size={17} />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="m-0 truncate text-[13.5px] font-medium text-[#100703]">
+                          {action.label}
+                        </p>
+                        <p className="m-0 truncate text-[12px] text-[#717274]">{action.sub}</p>
+                      </div>
+                    </Card>
+                  );
+                })}
               </div>
+            </div>
 
-              {/* BUSINESS METRICS */}
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {/* BUSINESS METRICS */}
+            <div>
+              <p className="m-0 mb-2 text-[11px] font-medium uppercase tracking-[0.06em] text-[#968e8b]">
+                Business Metrics
+              </p>
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {METRICS.map((metric) => (
-                  <div key={metric.label} className={`${CARD} p-4`}>
-                    <p className="m-0 text-[12.5px] text-tx-tertiary">{metric.label}</p>
-                    <p className="m-0 mt-1.5 text-[24px] font-bold tracking-[-0.02em] text-tx">
+                  <Card key={metric.label} className="p-3">
+                    <p className="m-0 text-[12px] font-medium text-[#5a5b5d]">{metric.label}</p>
+                    <p className="m-0 mt-1 text-[22px] font-semibold text-[#100703]">
                       {metric.value}
                     </p>
-                  </div>
+                  </Card>
                 ))}
               </div>
+            </div>
 
-              {/* MESSAGING + PERFORMANCE */}
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                <div className={`${CARD} flex flex-col p-5`}>
-                  <div className="flex items-start justify-between">
-                    <h2 className="m-0 text-[15px] font-semibold text-tx">Messaging</h2>
-                    <span className="text-[12.5px] font-medium text-[#e2521f]">View details</span>
-                  </div>
-                  <div className="mt-5 flex flex-1 flex-col justify-center gap-4">
-                    <div>
-                      <p className="m-0 text-[26px] font-bold tracking-[-0.02em] text-tx">0</p>
-                      <p className="m-0 text-[12.5px] text-tx-tertiary">messages</p>
-                    </div>
-                    <div>
-                      <p className="m-0 text-[26px] font-bold tracking-[-0.02em] text-tx">0</p>
-                      <p className="m-0 text-[12.5px] text-tx-tertiary">conversations</p>
-                    </div>
-                  </div>
+            {/* MESSAGING + PERFORMANCE */}
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+              <Card className="flex flex-col">
+                <div className="flex items-center justify-between">
+                  <CardTitle>Messaging</CardTitle>
+                  <span className="flex items-center gap-1 text-[12.5px] font-medium text-[#e2521f]">
+                    View details
+                    <ChevronRight size={14} />
+                  </span>
                 </div>
-
-                <div className={`${CARD} p-5 lg:col-span-2`}>
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="m-0 text-[15px] font-semibold text-tx">Performance</h2>
-                    <div className="flex gap-1 rounded-[10px] bg-[#f6f6f6] p-1">
-                      {TABS.map((tab) => (
-                        <span
-                          key={tab}
-                          className={`rounded-[8px] px-3 py-1 text-[12.5px] font-medium ${
-                            tab === "Calls"
-                              ? "bg-white text-tx shadow-sm"
-                              : "text-tx-tertiary"
-                          }`}
-                        >
-                          {tab}
-                        </span>
-                      ))}
-                    </div>
+                <CardContent className="mt-4 flex flex-1 flex-col justify-center gap-4">
+                  <div>
+                    <p className="m-0 text-[26px] font-semibold text-[#100703]">0</p>
+                    <p className="m-0 text-[12.5px] text-[#717274]">messages</p>
                   </div>
-
-                  <div className="relative mt-4 h-[190px] w-full overflow-hidden rounded-[10px] border border-solid border-[#f0f0f0] bg-[#fafafa]">
-                    <div
-                      className="absolute inset-0 opacity-60"
-                      style={{
-                        backgroundImage:
-                          "linear-gradient(#f0f0f0 1px, transparent 1px), linear-gradient(90deg, #f0f0f0 1px, transparent 1px)",
-                        backgroundSize: "44px 44px",
-                      }}
-                      aria-hidden="true"
-                    />
-                    <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[12px] text-[#b5b5b5]">
-                      Chart placeholder
-                    </span>
+                  <div>
+                    <p className="m-0 text-[26px] font-semibold text-[#100703]">0</p>
+                    <p className="m-0 text-[12.5px] text-[#717274]">conversations</p>
                   </div>
+                </CardContent>
+              </Card>
 
-                  <div className="mt-3 flex items-center gap-4 text-[12.5px] text-tx-tertiary">
-                    <span className="flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-[#22a06b]" aria-hidden="true" />
-                      Inbound
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-[#e2521f]" aria-hidden="true" />
-                      Outbound
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* BOTTOM THREE */}
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                {/* COST BREAKDOWN */}
-                <div className={`${CARD} p-5`}>
-                  <h2 className="m-0 text-[15px] font-semibold text-tx">Cost breakdown</h2>
-                  <div className="mt-4 flex flex-col gap-3">
-                    {COSTS.map((row) => (
-                      <div key={row.label}>
-                        <div className="flex items-center justify-between text-[12.5px]">
-                          <span className="text-tx-secondary">{row.label}</span>
-                          <span className="text-tx-tertiary">
-                            {row.amount} · {row.pct}%
-                          </span>
-                        </div>
-                        <div className="mt-1.5 h-1.5 w-full rounded-full bg-[#f0f0f0]">
-                          <div
-                            className="h-1.5 rounded-full"
-                            style={{ width: `${row.pct}%`, backgroundColor: row.color }}
-                          />
-                        </div>
-                      </div>
+              <Card className="lg:col-span-2">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <CardTitle>Performance</CardTitle>
+                  <div className="flex gap-1 rounded-[8px] bg-[#f6f6f6] p-1">
+                    {TABS.map((tab) => (
+                      <span
+                        key={tab}
+                        className={`rounded-[6px] px-3 py-1 text-[12.5px] font-medium ${
+                          tab === "Calls" ? "bg-white text-[#100703] shadow-sm" : "text-[#717274]"
+                        }`}
+                      >
+                        {tab}
+                      </span>
                     ))}
                   </div>
                 </div>
 
-                {/* CAPACITY LIMITS */}
-                <div className={`${CARD} flex flex-col p-5`}>
-                  <h2 className="m-0 text-[15px] font-semibold text-tx">Capacity limits</h2>
-                  <div className="mt-4 grid grid-cols-2 gap-3">
-                    <div className="rounded-[10px] bg-[#fafafa] p-3">
-                      <p className="m-0 text-[12px] text-tx-tertiary">CPS</p>
-                      <p className="m-0 mt-1 text-[22px] font-bold text-tx">1</p>
-                    </div>
-                    <div className="rounded-[10px] bg-[#fafafa] p-3">
-                      <p className="m-0 text-[12px] text-tx-tertiary">Concurrent calls</p>
-                      <p className="m-0 mt-1 text-[22px] font-bold text-tx">3</p>
-                    </div>
-                  </div>
-                  <button type="button" className={`mt-auto w-full ${GHOST_BTN} pt-0`}>
-                    Increase limits
-                  </button>
+                <div className="relative mt-4 h-[180px] w-full overflow-hidden rounded-[8px] border border-solid border-[#e7e9ee] bg-[#fafafa]">
+                  <div
+                    className="absolute inset-0 opacity-60"
+                    style={{
+                      backgroundImage:
+                        "linear-gradient(#f0f0f0 1px, transparent 1px), linear-gradient(90deg, #f0f0f0 1px, transparent 1px)",
+                      backgroundSize: "44px 44px",
+                    }}
+                    aria-hidden="true"
+                  />
+                  <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[12px] text-[#b5b5b5]">
+                    Chart placeholder
+                  </span>
                 </div>
 
-                {/* API CREDENTIALS */}
-                <div className={`${CARD} p-5`}>
-                  <h2 className="m-0 text-[15px] font-semibold text-tx">API credentials</h2>
-                  <div className="mt-4 flex flex-col gap-3 text-[12.5px]">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-tx-tertiary">Auth ID</span>
-                      <span className="font-medium text-tx">MA_XXXX</span>
+                <div className="mt-3 flex items-center gap-4 text-[12.5px] text-[#717274]">
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-[#22a06b]" aria-hidden="true" />
+                    Inbound
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-[#e2521f]" aria-hidden="true" />
+                    Outbound
+                  </span>
+                </div>
+              </Card>
+            </div>
+
+            {/* BOTTOM THREE */}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              <Card>
+                <CardTitle>Cost breakdown</CardTitle>
+                <CardContent className="mt-4 flex flex-col gap-3">
+                  {COSTS.map((row) => (
+                    <div key={row.label}>
+                      <div className="flex items-center justify-between text-[12.5px]">
+                        <span className="text-[#5a5b5d]">{row.label}</span>
+                        <span className="text-[#717274]">
+                          {row.amount} · {row.pct}%
+                        </span>
+                      </div>
+                      <div className="mt-1.5 h-1.5 w-full rounded-full bg-[#f0f0f0]">
+                        <div
+                          className="h-1.5 rounded-full"
+                          style={{ width: `${row.pct}%`, backgroundColor: row.color }}
+                        />
+                      </div>
                     </div>
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-tx-tertiary">Auth Token</span>
-                      <span className="font-medium text-tx">••••••••</span>
+                  ))}
+                </CardContent>
+              </Card>
+
+              <Card className="flex flex-col">
+                <CardTitle>Capacity limits</CardTitle>
+                <CardContent className="mt-4 flex flex-1 flex-col">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="rounded-[8px] bg-[#fafafa] p-3">
+                      <p className="m-0 flex items-center gap-1.5 text-[12px] text-[#717274]">
+                        <Zap size={13} /> CPS
+                      </p>
+                      <p className="m-0 mt-1 text-[22px] font-semibold text-[#100703]">1</p>
                     </div>
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-tx-tertiary">Docs</span>
-                      <span className="font-medium text-[#e2521f]">API reference →</span>
+                    <div className="rounded-[8px] bg-[#fafafa] p-3">
+                      <p className="m-0 flex items-center gap-1.5 text-[12px] text-[#717274]">
+                        <PhoneCall size={13} /> Concurrent calls
+                      </p>
+                      <p className="m-0 mt-1 text-[22px] font-semibold text-[#100703]">3</p>
                     </div>
                   </div>
+                  <Button variant="outline" className="mt-auto w-full">
+                    Increase limits
+                    <ArrowUpRight size={16} />
+                  </Button>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardTitle>API credentials</CardTitle>
+                <CardContent className="mt-4 flex flex-col gap-3 text-[12.5px]">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[#717274]">Auth ID</span>
+                    <span className="flex items-center gap-1.5 font-medium text-[#100703]">
+                      MA_XXXX
+                      <Copy size={13} className="text-[#9a9a9a]" />
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[#717274]">Auth Token</span>
+                    <span className="font-medium text-[#100703]">••••••••</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[#717274]">Docs</span>
+                    <span className="flex items-center gap-1 font-medium text-[#e2521f]">
+                      API reference
+                      <ArrowUpRight size={13} />
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* ACTIVE NUMBERS */}
+            <Card>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <CardTitle>Active numbers</CardTitle>
+                  <span className="rounded-full bg-[#f2f2f2] px-2 py-0.5 text-[11.5px] font-medium text-[#717274]">
+                    1 number
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button variant="outline" size="sm">
+                    Manage
+                    <ArrowUpRight size={14} />
+                  </Button>
+                  <Button size="sm">
+                    <Plus size={14} />
+                    Buy number
+                  </Button>
                 </div>
               </div>
 
-              {/* ACTIVE NUMBERS */}
-              <div className={`${CARD} p-5`}>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <h2 className="m-0 text-[15px] font-semibold text-tx">Active numbers</h2>
-                    <span className="rounded-full bg-[#f2f2f2] px-2 py-0.5 text-[11.5px] font-medium text-tx-tertiary">
-                      1 number
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button type="button" className={GHOST_BTN}>
-                      Manage
-                    </button>
-                    <button type="button" className={PRIMARY_BTN}>
-                      Buy number
-                    </button>
-                  </div>
-                </div>
-
-                <div className="mt-4 flex flex-wrap items-center gap-3 rounded-[10px] border border-solid border-[#f0f0f0] bg-[#fafafa] px-4 py-3">
+              <CardContent className="mt-4">
+                <div className="flex flex-wrap items-center gap-3 rounded-[8px] border border-solid border-[#e7e9ee] bg-[#fafafa] px-4 py-3">
                   <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-[#e2521f]">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2z" />
-                    </svg>
+                    <Phone size={16} />
                   </span>
                   <div className="min-w-0">
-                    <p className="m-0 text-[13.5px] font-semibold text-tx">+91806xxxxxx</p>
-                    <p className="m-0 text-[12px] text-tx-tertiary">Karnataka, IN</p>
+                    <p className="m-0 text-[13.5px] font-semibold text-[#100703]">+91806xxxxxx</p>
+                    <p className="m-0 text-[12px] text-[#717274]">Karnataka, IN</p>
                   </div>
                   <span className="ml-auto flex items-center gap-1.5 text-[12px] font-medium text-[#2f7d32]">
                     <span className="h-2 w-2 rounded-full bg-[#22a06b]" aria-hidden="true" />
                     Active
                   </span>
                 </div>
-              </div>
-            </div>
-          </main>
-        </div>
+              </CardContent>
+            </Card>
+          </div>
+        </main>
       </div>
     </div>
   );
