@@ -755,7 +755,7 @@ export default function LandingPage() {
             </p>
 
             <div className="flex flex-wrap justify-center items-center gap-4 md:gap-5 mt-5 md:mt-8">
-              <a href="/login" aria-label="Sign up for SwarSathi" className="group relative inline-flex items-center justify-center cursor-pointer font-season font-medium overflow-hidden rounded-full touch-manipulation disabled:opacity-40 disabled:pointer-events-none min-h-[44px] text-white active:scale-[0.97] active:duration-150 transition-all duration-350 ease-[cubic-bezier(0.2,0,0,1)] px-6 py-3 text-base px-6 py-3.5" style={{ background: "linear-gradient(to bottom, #3a3f5c 0%, #1e2033 100%)" }}>
+              <a href="/register" aria-label="Sign up for SwarSathi" className="group relative inline-flex items-center justify-center cursor-pointer font-season font-medium overflow-hidden rounded-full touch-manipulation disabled:opacity-40 disabled:pointer-events-none min-h-[44px] text-white active:scale-[0.97] active:duration-150 transition-all duration-350 ease-[cubic-bezier(0.2,0,0,1)] px-6 py-3 text-base px-6 py-3.5" style={{ background: "linear-gradient(to bottom, #3a3f5c 0%, #1e2033 100%)" }}>
                 <span
                   aria-hidden="true"
                   data-btn-glow
