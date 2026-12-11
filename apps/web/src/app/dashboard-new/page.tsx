@@ -109,7 +109,7 @@ function RailButton({ item, active, onClick }: { item: NavEntry; active: boolean
   const Icon = item.icon;
   return (
     <button type="button" onClick={onClick} aria-label={item.label}
-      className={`grid h-9 w-9 place-items-center rounded-[8px] transition-colors ${active ? "bg-[#F0F0F0] text-[#141414]" : "text-[#525252] hover:bg-[#F5F5F5]"}`}>
+      className={`grid h-10 w-10 place-items-center rounded-[12px] transition-colors ${active ? "bg-[#F0F0F0] text-[#212121]" : "bg-white text-[#575757] hover:bg-[#F0F0F0]"}`}>
       <Icon size={20} />
     </button>
   );
@@ -117,8 +117,8 @@ function RailButton({ item, active, onClick }: { item: NavEntry; active: boolean
 
 function trailingFor(item: NavEntry): ReactNode {
   if (item.badge === "New") return <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-[#F2F8EB] px-2 text-[12px] font-medium text-[#6EA335]">New</span>;
-  if (item.badge === "Beta") return <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-[#F5F5F5] px-2 text-[12px] text-[#525252]">Beta</span>;
-  if (item.dropdown) return <ChevronDown size={14} className="shrink-0 text-[#525252]" />;
+  if (item.badge === "Beta") return <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-[#F7F7F7] px-2 text-[12px] text-[#575757]">Beta</span>;
+  if (item.dropdown) return <ChevronDown size={14} className="shrink-0 text-[#575757]" />;
   return null;
 }
 
@@ -126,7 +126,7 @@ function NavButton({ item, active, onClick }: { item: NavEntry; active: boolean;
   const Icon = item.icon;
   return (
     <button type="button" onClick={onClick}
-      className={`flex h-9 w-full items-center gap-2 rounded-full px-3 text-left text-[14px] transition-colors ${active ? "bg-[#F0F0F0] font-medium text-[#141414]" : "text-[#525252] hover:bg-[#F5F5F5]"}`}>
+      className={`flex h-9 w-full items-center gap-2 rounded-full px-3 text-left text-[14px] transition-colors ${active ? "bg-[#F0F0F0] font-medium text-[#212121]" : "bg-white text-[#575757] hover:bg-[#F0F0F0]"}`}>
       <Icon size={16} className="shrink-0" />
       <span className="flex-1 truncate">{item.label}</span>
       {trailingFor(item)}
@@ -137,7 +137,7 @@ function NavButton({ item, active, onClick }: { item: NavEntry; active: boolean;
 function NavGroup({ label, items, activeNav, onSelect }: { label: string; items: NavEntry[]; activeNav: string; onSelect: (label: string) => void }) {
   return (
     <div>
-      <p className="px-3 pb-1 text-[12px] font-medium uppercase tracking-wider text-[#999999]">{label}</p>
+      <p className="px-3 pb-1 text-[12px] font-medium uppercase tracking-wider text-[#6B6B6B]">{label}</p>
       <div className="flex flex-col gap-0.5">
         {items.map((item) => <NavButton key={item.label} item={item} active={activeNav === item.label} onClick={() => onSelect(item.label)} />)}
       </div>
@@ -157,30 +157,30 @@ export default function DashboardNewPage() {
   const handleUpgrade = () => { setUpgradeToast(true); setTimeout(() => setUpgradeToast(false), 2000); };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-white font-[family-name:Matter,system-ui,sans-serif] text-[#141414]">
-      <aside className="flex h-full w-14 shrink-0 flex-col items-center gap-5 border-r border-[#E6E6E6] bg-white py-3">
+    <div className="flex h-screen w-screen overflow-hidden bg-[#F7F7F7] font-[family-name:Matter,system-ui,sans-serif] text-[#212121]">
+      <aside className="flex h-full w-14 shrink-0 flex-col items-center gap-1 border-r border-[#DBDBDB] bg-white p-2 pt-3">
         {RAIL_ITEMS.map((item) => <RailButton key={item.label} item={item} active={activeRail === item.label} onClick={() => setActiveRail(item.label)} />)}
-        <div className="mt-auto flex flex-col items-center gap-5">
+        <div className="mt-auto flex flex-col items-center gap-1">
           <RailButton item={{ label: "Folder", icon: Folder }} active={activeRail === "Folder"} onClick={() => setActiveRail("Folder")} />
-          <span className="grid h-7 w-7 place-items-center rounded-full bg-[#F0F0F0] text-[12px] font-medium text-[#141414]">H</span>
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-[#F0F0F0] text-[12px] font-medium text-[#212121]">H</span>
         </div>
       </aside>
 
-      <aside className="flex h-full w-64 shrink-0 flex-col border-r border-[#E6E6E6] bg-white p-3">
+      <aside className="flex h-full w-64 shrink-0 flex-col border-r border-[#DBDBDB] bg-white px-3 py-3">
         <div className="flex items-center justify-between gap-2 pb-3 pt-1">
           <div className="flex min-w-0 items-center gap-2">
-            <h2 className="truncate text-[18px] font-semibold leading-[120%] text-[#141414]">Voice Agents</h2>
-            <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-[#F5F5F5] px-2 text-[12px] text-[#141414]">Free plan</span>
+            <h2 className="truncate font-[family-name:'Season_Mix',Matter,system-ui,sans-serif] text-[20px] font-medium leading-[120%] text-[#212121]">Voice Agents</h2>
+            <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-[#F7F7F7] px-2 text-[12px] text-[#212121]">Free plan</span>
           </div>
-          <button type="button" aria-label="Collapse navigation" className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#525252] hover:bg-[#F5F5F5]">
+          <button type="button" aria-label="Collapse navigation" className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#575757] hover:bg-[#F0F0F0]">
             <PanelLeftClose size={16} />
           </button>
         </div>
 
-        <button type="button" className="flex h-9 w-full items-center gap-2 rounded-[12px] border border-[#E6E6E6] bg-white px-3 text-left transition-colors hover:bg-[#F5F5F5]">
-          <Search size={16} className="shrink-0 text-[#525252]" />
-          <span className="flex-1 text-[14px] text-[#525252]">Search</span>
-          <span className="shrink-0 text-[12px] tracking-widest text-[#999999]">Ctrl+K</span>
+        <button type="button" className="flex h-9 w-full items-center gap-2 rounded-[12px] border border-[#DBDBDB] bg-white px-3 text-left transition-colors hover:bg-[#F0F0F0]">
+          <Search size={16} className="shrink-0 text-[#575757]" />
+          <span className="flex-1 text-[14px] text-[#575757]">Search</span>
+          <span className="shrink-0 text-[12px] tracking-widest text-[#6B6B6B]">Ctrl+K</span>
         </button>
 
         <nav className="mt-3 flex min-h-0 flex-1 flex-col">
@@ -192,23 +192,23 @@ export default function DashboardNewPage() {
             <NavGroup label="Deploy" items={DEPLOY_ITEMS} activeNav={activeNav} onSelect={setActiveNav} />
             <NavGroup label="Monitor" items={MONITOR_ITEMS} activeNav={activeNav} onSelect={setActiveNav} />
           </div>
-          <div className="border-t border-[#E6E6E6] pt-3">
+          <div className="border-t border-[#DBDBDB] pt-3">
             <NavButton item={{ label: "What's new", icon: Gift, badge: "New" }} active={activeNav === "What's new"} onClick={() => setActiveNav("What's new")} />
           </div>
         </nav>
       </aside>
 
-      <main className="h-full min-w-0 flex-1 overflow-y-auto bg-white p-8">
+      <main className="h-full min-w-0 flex-1 overflow-y-auto bg-[#F7F7F7] p-8">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-[15px] font-medium text-[#141414]">Home</h1>
+          <h1 className="text-[15px] font-medium text-[#212121]">Home</h1>
           <div className="flex items-center gap-2">
             <div className="relative">
               <Button type="button" variant="ghost" onClick={() => setGenieOpen((open) => !open)}
-                className="h-9 rounded-full bg-[#F5F5F5] px-3 text-[14px] font-normal text-[#141414] hover:bg-[#F0F0F0] focus-visible:ring-[#141414]">
+                className="h-9 rounded-full bg-[#F7F7F7] px-3 text-[14px] font-normal text-[#212121] hover:bg-[#F0F0F0] focus-visible:ring-[#212121]">
                 <Sparkles size={16} className="text-[#E1A53C]" />
                 Ask Genie
               </Button>
-              {genieOpen && <div className="absolute right-0 top-full z-20 mt-2 rounded-[8px] bg-[#141414] px-2.5 py-1.5 text-[12px] font-medium text-white shadow-[0_0_16px_0_rgba(20,20,20,0.16)]">Hi</div>}
+              {genieOpen && <div className="absolute right-0 top-full z-20 mt-2 rounded-[8px] bg-[#212121] px-2.5 py-1.5 text-[12px] font-medium text-white shadow-[0_10px_15px_-3px_rgb(0_0_0/0.1)]">Hi</div>}
             </div>
             <Button type="button" variant="ghost" onClick={handleUpgrade}
               className="h-9 rounded-full bg-[#FCEAF0] px-3 text-[14px] font-medium text-[#C84673] hover:bg-[#FCEAF0] focus-visible:ring-[#C84673]">
@@ -218,30 +218,30 @@ export default function DashboardNewPage() {
           </div>
         </div>
 
-        <Card className="mt-6 rounded-[12px] border-[#E6E6E6] bg-white p-5 shadow-[0_0_16px_0_rgba(20,20,20,0.08)]">
-          <p className="text-[13px] text-[#525252]">Total Live calls</p>
-          <p className="mt-1 text-[28px] font-bold leading-none text-[#141414]">1</p>
+        <Card className="mt-6 rounded-[12px] border-[#DBDBDB] bg-white p-5 shadow-[0_4px_6px_-1px_rgb(0_0_0/0.1)]">
+          <p className="text-[13px] text-[#575757]">Total Live calls</p>
+          <p className="mt-1 text-[28px] font-bold leading-none text-[#212121]">1</p>
           <div className="mt-6 flex gap-2">
             <div className="flex w-4 items-center justify-center">
-              <span className="rotate-180 whitespace-nowrap text-[12px] text-[#525252] [writing-mode:vertical-rl]">Connectivity Rate (%)</span>
+              <span className="rotate-180 whitespace-nowrap text-[12px] text-[#575757] [writing-mode:vertical-rl]">Connectivity Rate (%)</span>
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex gap-2">
-                <div className="flex h-56 w-8 flex-col justify-between text-right text-[12px] leading-none text-[#525252]">
+                <div className="flex h-56 w-8 flex-col justify-between text-right text-[12px] leading-none text-[#575757]">
                   <span>100</span><span>75</span><span>50</span><span>25</span><span>0</span>
                 </div>
                 <div className="relative h-56 flex-1">
                   <div className="absolute inset-0 flex flex-col justify-between">
-                    <div className="border-t border-dashed border-[#E6E6E6]" />
-                    <div className="border-t border-dashed border-[#E6E6E6]" />
-                    <div className="border-t border-dashed border-[#E6E6E6]" />
-                    <div className="border-t border-dashed border-[#E6E6E6]" />
-                    <div className="border-t border-dashed border-[#E6E6E6]" />
+                    <div className="border-t border-dashed border-[#DBDBDB]" />
+                    <div className="border-t border-dashed border-[#DBDBDB]" />
+                    <div className="border-t border-dashed border-[#DBDBDB]" />
+                    <div className="border-t border-dashed border-[#DBDBDB]" />
+                    <div className="border-t border-dashed border-[#DBDBDB]" />
                   </div>
                   <div className="absolute inset-0 flex items-end gap-1">
                     {HOURS.map((hour) => (
                       <div key={hour} className="flex h-full flex-1 items-end justify-center">
-                        {hour === "9AM" ? <div className="h-full w-3 rounded-t-[2px] bg-[#4F46E5]" /> : null}
+                        {hour === "9AM" ? <div className="h-full w-3 rounded-t-[2px] bg-[#516CDC]" /> : null}
                       </div>
                     ))}
                   </div>
@@ -250,23 +250,23 @@ export default function DashboardNewPage() {
               <div className="mt-2 flex gap-2">
                 <div className="w-8 shrink-0" />
                 <div className="flex flex-1 gap-1">
-                  {HOURS.map((hour) => <span key={hour} className="flex-1 text-center text-[10px] text-[#525252]">{hour}</span>)}
+                  {HOURS.map((hour) => <span key={hour} className="flex-1 text-center text-[10px] text-[#575757]">{hour}</span>)}
                 </div>
               </div>
-              <p className="mt-2 text-center text-[12px] text-[#525252]">Hour of Day</p>
+              <p className="mt-2 text-center text-[12px] text-[#575757]">Hour of Day</p>
             </div>
           </div>
         </Card>
 
         <section className="mt-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-[16px] font-semibold text-[#141414]">Recents</h2>
-            <div className="flex h-9 w-64 items-center gap-2 rounded-full border border-[#E6E6E6] bg-white px-3">
-              <Search size={16} className="shrink-0 text-[#525252]" />
-              <input value={recentQuery} onChange={(event) => setRecentQuery(event.target.value)} placeholder="Search" className="w-full bg-transparent text-[14px] text-[#141414] outline-none placeholder:text-[#525252]" />
+            <h2 className="text-[16px] font-semibold text-[#212121]">Recents</h2>
+            <div className="flex h-9 w-64 items-center gap-2 rounded-full border border-[#DBDBDB] bg-white px-3">
+              <Search size={16} className="shrink-0 text-[#575757]" />
+              <input value={recentQuery} onChange={(event) => setRecentQuery(event.target.value)} placeholder="Search" className="w-full bg-transparent text-[14px] text-[#212121] outline-none placeholder:text-[#575757]" />
             </div>
           </div>
-          <div className="mt-4 flex items-center justify-between border-b border-[#F0F0F0] pb-2 text-[12px] text-[#525252]">
+          <div className="mt-4 flex items-center justify-between border-b border-[#F0F0F0] pb-2 text-[12px] text-[#575757]">
             <span>Agent</span><span>Last edited</span>
           </div>
           {filteredAgents.map((agent) => (
@@ -275,22 +275,22 @@ export default function DashboardNewPage() {
                 <Bot size={18} />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[14px] font-medium text-[#141414]">{agent.name}</p>
-                <p className="truncate text-[12px] text-[#525252]">{agent.email}</p>
+                <p className="truncate text-[14px] font-medium text-[#212121]">{agent.name}</p>
+                <p className="truncate text-[12px] text-[#575757]">{agent.email}</p>
               </div>
-              <span className="shrink-0 text-[12px] text-[#525252]">{agent.edited}</span>
+              <span className="shrink-0 text-[12px] text-[#575757]">{agent.edited}</span>
             </div>
           ))}
-          {filteredAgents.length === 0 && <p className="py-6 text-center text-[14px] text-[#525252]">No agents found</p>}
+          {filteredAgents.length === 0 && <p className="py-6 text-center text-[14px] text-[#575757]">No agents found</p>}
         </section>
 
         <section className="mt-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-[16px] font-semibold text-[#141414]">Agent templates</h2>
+            <h2 className="text-[16px] font-semibold text-[#212121]">Agent templates</h2>
             <div className="flex flex-wrap items-center gap-1">
               {TEMPLATE_TABS.map((tab) => (
                 <button key={tab} type="button" onClick={() => setTemplateTab(tab)}
-                  className={`rounded-full px-3 py-1 text-[14px] transition-colors ${templateTab === tab ? "bg-[#F0F0F0] font-medium text-[#141414]" : "text-[#525252] hover:bg-[#F5F5F5]"}`}>
+                  className={`rounded-full px-3 py-1 text-[14px] transition-colors ${templateTab === tab ? "bg-[#F0F0F0] font-medium text-[#212121]" : "bg-white text-[#575757] hover:bg-[#F0F0F0]"}`}>
                   {tab}
                 </button>
               ))}
@@ -298,17 +298,17 @@ export default function DashboardNewPage() {
           </div>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {TEMPLATES.map((template) => (
-              <Card key={template.name} className="rounded-[12px] border-[#E6E6E6] bg-white p-5 shadow-[0_0_16px_0_rgba(20,20,20,0.08)]">
-                <span className="grid h-9 w-9 place-items-center rounded-[8px] bg-[#F0F0F0] text-[#141414]"><Bot size={18} /></span>
-                <p className="mt-3 text-[15px] font-medium text-[#141414]">{template.name}</p>
-                <p className="mt-1 text-[13px] text-[#525252]">{template.description}</p>
+              <Card key={template.name} className="rounded-[12px] border-[#DBDBDB] bg-white p-5 shadow-[0_4px_6px_-1px_rgb(0_0_0/0.1)]">
+                <span className="grid h-9 w-9 place-items-center rounded-[8px] bg-[#F0F0F0] text-[#212121]"><Bot size={18} /></span>
+                <p className="mt-3 text-[15px] font-medium text-[#212121]">{template.name}</p>
+                <p className="mt-1 text-[13px] text-[#575757]">{template.description}</p>
               </Card>
             ))}
           </div>
         </section>
       </main>
 
-      {upgradeToast && <div className="fixed bottom-6 right-6 z-50 rounded-[12px] bg-[#141414] px-4 py-2.5 text-sm font-medium text-white shadow-[0_0_16px_0_rgba(20,20,20,0.16)]">Upgrade clicked</div>}
+      {upgradeToast && <div className="fixed bottom-6 right-6 z-50 rounded-[12px] bg-[#212121] px-4 py-2.5 text-sm font-medium text-white shadow-[0_10px_15px_-3px_rgb(0_0_0/0.1)]">Upgrade clicked</div>}
     </div>
   );
 }
