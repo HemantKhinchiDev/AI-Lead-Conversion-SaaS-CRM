@@ -157,7 +157,7 @@ export default function DashboardNewPage() {
   const [templateTab, setTemplateTab] = useState("All");
   const [genieOpen, setGenieOpen] = useState(false);
   const [upgradeToast, setUpgradeToast] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const [submenuOpen, setSubmenuOpen] = useState(false);
 
   const filteredAgents = AGENTS.filter((agent) => agent.name.toLowerCase().includes(recentQuery.trim().toLowerCase()));
   const handleUpgrade = () => { setUpgradeToast(true); setTimeout(() => setUpgradeToast(false), 2000); };
@@ -165,31 +165,28 @@ export default function DashboardNewPage() {
   return (
     <div className="dash-new flex h-screen w-screen gap-3 overflow-hidden bg-[#F7F7F7] p-3 font-[family-name:Matter,system-ui,sans-serif] text-[#141414]">
       <div className="flex h-full shrink-0 rounded-[12px] bg-white shadow-[0px_0px_16px_rgba(20,20,20,0.08)]">
-        <aside className={`flex h-full w-[60px] shrink-0 flex-col items-center gap-0.5 border-r border-[#E6E6E6] bg-[#FFFFFF] px-[12px] pt-3 text-[16px] text-[#333333] transition-all duration-200 ${collapsed ? "rounded-[12px]" : "rounded-l-[12px]"}`}>
-          {collapsed && (
-            <div className="group relative mb-1 flex">
-              <button type="button" aria-label="Expand navigation" onClick={() => setCollapsed(false)} className="grid h-10 w-10 place-items-center rounded-[12px] text-[#525252] transition-colors duration-200 hover:bg-[#F5F5F5]">
-                <PanelLeftClose size={16} className="rotate-180" />
-              </button>
-              <span className="pointer-events-none absolute left-full top-1/2 z-30 ml-2 -translate-y-1/2 whitespace-nowrap rounded-[8px] bg-[#212121] px-[10px] py-[6px] font-[family-name:Matter,system-ui,sans-serif] text-[14px] text-[#FFFFFF] opacity-0 transition-opacity duration-150 group-hover:opacity-100">
-                Expand
-              </span>
-            </div>
-          )}
-          {RAIL_ITEMS.map((item) => <RailButton key={item.label} item={item} active={activeRail === item.label} onClick={() => setActiveRail(item.label)} />)}
+        <aside className={`flex h-full w-[60px] shrink-0 flex-col items-center gap-0.5 border-r border-[#E6E6E6] bg-[#FFFFFF] px-[12px] pt-3 text-[16px] text-[#333333] transition-all duration-200 ${submenuOpen ? "rounded-l-[12px]" : "rounded-[12px]"}`}>
+          <RailButton item={{ label: "Home", icon: Home }} active={activeRail === "Home" && !submenuOpen} onClick={() => { setActiveRail("Home"); setActiveNav("Home"); setSubmenuOpen(false); }} />
+          {RAIL_ITEMS.map((item) => (
+            <RailButton key={item.label} item={item} active={activeRail === item.label}
+              onClick={() => {
+                setActiveRail(item.label);
+                if (item.label === "Bot") setSubmenuOpen((v) => !v);
+              }} />
+          ))}
           <div className="mt-auto flex flex-col items-center gap-0.5 pb-2">
             <RailButton item={{ label: "Folder", icon: Folder }} active={activeRail === "Folder"} onClick={() => setActiveRail("Folder")} />
             <span className="grid h-7 w-7 place-items-center rounded-[8px] bg-[#F0F0F0] text-[12px] font-medium text-[#141414]">H</span>
           </div>
         </aside>
 
-        <aside className={`flex h-full shrink-0 flex-col overflow-hidden bg-white transition-all duration-200 ${collapsed ? "w-0 border-r-0 px-0 py-0 opacity-0" : "w-[248px] rounded-r-[12px] px-3 py-3 opacity-100"}`}>
+        <aside className={`flex h-full shrink-0 flex-col overflow-hidden bg-white transition-all duration-200 ${submenuOpen ? "w-[248px] rounded-r-[12px] px-3 py-3 opacity-100" : "w-0 border-r-0 px-0 py-0 opacity-0"}`}>
           <div className="flex items-center justify-between gap-2 pb-3">
             <div className="flex min-w-0 items-center gap-2">
               <h2 className="truncate font-[family-name:'Season_Mix',Matter,system-ui,sans-serif] text-[20px] font-medium leading-[120%] text-[#141414]">Voice Agents</h2>
               <span className="inline-flex h-5 shrink-0 items-center rounded-[12px] bg-[#F5F5F5] px-2 text-[12px] text-[#141414]">Free plan</span>
             </div>
-            <button type="button" aria-label="Collapse navigation" onClick={() => setCollapsed(true)} className="grid h-8 w-8 shrink-0 place-items-center rounded-[8px] text-[#525252] transition-colors duration-200 hover:bg-[#F5F5F5]">
+            <button type="button" aria-label="Collapse navigation" onClick={() => setSubmenuOpen(false)} className="grid h-8 w-8 shrink-0 place-items-center rounded-[8px] text-[#525252] transition-colors duration-200 hover:bg-[#F5F5F5]">
               <PanelLeftClose size={16} />
             </button>
           </div>
@@ -202,9 +199,6 @@ export default function DashboardNewPage() {
 
           <nav className="mt-3 flex min-h-0 flex-1 flex-col">
             <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pb-2">
-              <div className="flex w-full flex-col gap-0.5">
-                <NavButton item={{ label: "Home", icon: Home }} active={activeNav === "Home"} onClick={() => setActiveNav("Home")} />
-              </div>
               <NavGroup label="Build" items={BUILD_ITEMS} activeNav={activeNav} onSelect={setActiveNav} />
               <NavGroup label="Deploy" items={DEPLOY_ITEMS} activeNav={activeNav} onSelect={setActiveNav} />
               <NavGroup label="Monitor" items={MONITOR_ITEMS} activeNav={activeNav} onSelect={setActiveNav} />
