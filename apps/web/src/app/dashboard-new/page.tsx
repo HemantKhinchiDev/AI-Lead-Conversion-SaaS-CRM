@@ -126,7 +126,7 @@ function NavButton({ item, active, onClick }: { item: NavEntry; active: boolean;
   const Icon = item.icon;
   return (
     <button type="button" onClick={onClick}
-      className={`flex h-9 w-full items-center gap-2 rounded-full px-3 text-left text-[14px] transition-colors ${active ? "bg-[#F0F0F0] font-medium text-[#212121]" : "bg-white text-[#575757] hover:bg-[#F0F0F0]"}`}>
+      className={`flex h-9 w-full items-center gap-2 rounded-[12px] px-3 text-left text-[14px] transition-colors ${active ? "bg-[#F0F0F0] font-medium text-[#212121]" : "bg-white text-[#575757] hover:bg-[#F0F0F0]"}`}>
       <Icon size={16} className="shrink-0" />
       <span className="flex-1 truncate">{item.label}</span>
       {trailingFor(item)}
@@ -290,7 +290,7 @@ export default function DashboardNewPage() {
             <div className="flex flex-wrap items-center gap-1">
               {TEMPLATE_TABS.map((tab) => (
                 <button key={tab} type="button" onClick={() => setTemplateTab(tab)}
-                  className={`rounded-full px-3 py-1 text-[14px] transition-colors ${templateTab === tab ? "bg-[#F0F0F0] font-medium text-[#212121]" : "bg-white text-[#575757] hover:bg-[#F0F0F0]"}`}>
+                  className={`rounded-[8px] px-3 py-1 text-[14px] transition-colors ${templateTab === tab ? "bg-[#F0F0F0] font-medium text-[#212121]" : "bg-white text-[#575757] hover:bg-[#F0F0F0]"}`}>
                   {tab}
                 </button>
               ))}

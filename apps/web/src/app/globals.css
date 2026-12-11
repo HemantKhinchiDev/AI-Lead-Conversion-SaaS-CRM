@@ -1,5 +1,5 @@
 :root {
-  /* Frozen Indus by Sarvam tokens (source of truth) */
+  /* Frozen Indus by Sarvam tokens (source of truth) - colors only */
   --color-bg: #F7F7F7;
   --color-card: #FFFFFF;
   --color-border: #DBDBDB;
@@ -14,23 +14,6 @@
   --color-success: #22C55E;
   --color-warning: #F59E0B;
   --color-error: #EF4444;
-  --gradient-brand-2: linear-gradient(to right bottom, rgb(81,108,220), rgb(240,120,60), rgb(200,70,115));
-  --pill-orange: #F0783C;
-  --pill-pink: #C84673;
-  --pill-pink-bg: #FCEAF0;
-  --pill-green: #6EA335;
-  --pill-green-bg: #F2F8EB;
-  --font-family: Matter, system-ui, sans-serif;
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-2xl: 1rem;
-  --radius-lg: 1.25rem;
-  --radius-xl: 0.75rem;
-  --radius-full: 9999px;
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
-  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
 
   color-scheme: light;
   font-family: Matter, system-ui, sans-serif;
@@ -47,11 +30,9 @@ body {
   min-height: 100vh;
 }
 
+
 main {
-  display: grid;
   min-height: 100vh;
-  place-items: center;
-  padding: 1.5rem;
 }
 
 .panel {
