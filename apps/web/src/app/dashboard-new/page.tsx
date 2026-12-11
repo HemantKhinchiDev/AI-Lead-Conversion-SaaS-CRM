@@ -109,16 +109,16 @@ function RailButton({ item, active, onClick }: { item: NavEntry; active: boolean
   const Icon = item.icon;
   return (
     <button type="button" onClick={onClick} aria-label={item.label}
-      className={`grid h-10 w-10 place-items-center rounded-tatva-md transition-colors ${active ? "bg-tatva-background-tertiary text-tatva-content-primary" : "bg-tatva-surface-secondary text-tatva-content-secondary hover:bg-tatva-background-secondary"}`}>
+      className={`sidebar-nav grid h-10 w-10 place-items-center text-[#525252] ${active ? "active text-[#141414]" : "bg-white"}`}>
       <Icon size={20} />
     </button>
   );
 }
 
 function trailingFor(item: NavEntry): ReactNode {
-  if (item.badge === "New") return <span className="inline-flex h-tatva-10 shrink-0 items-center rounded-tatva-full bg-tatva-background-secondary px-tatva-4 text-[12px] text-tatva-content-primary">New</span>;
-  if (item.badge === "Beta") return <span className="inline-flex h-tatva-10 shrink-0 items-center rounded-tatva-full bg-tatva-background-secondary px-tatva-4 text-[12px] text-tatva-content-primary">Beta</span>;
-  if (item.dropdown) return <ChevronDown size={14} className="shrink-0 text-tatva-content-secondary" />;
+  if (item.badge === "New") return <span className="inline-flex h-5 shrink-0 items-center rounded-[12px] bg-[#F5F5F5] px-2 text-[12px] text-[#141414]">New</span>;
+  if (item.badge === "Beta") return <span className="inline-flex h-5 shrink-0 items-center rounded-[12px] bg-[#F5F5F5] px-2 text-[12px] text-[#141414]">Beta</span>;
+  if (item.dropdown) return <ChevronDown size={14} className="shrink-0 text-[#525252]" />;
   return null;
 }
 
@@ -126,7 +126,7 @@ function NavButton({ item, active, onClick }: { item: NavEntry; active: boolean;
   const Icon = item.icon;
   return (
     <button type="button" onClick={onClick}
-      className={`flex h-tatva-18 w-full items-center gap-tatva-4 rounded-tatva-full px-tatva-6 text-left text-[15px] transition-colors ${active ? "bg-tatva-background-tertiary text-tatva-content-primary" : "text-tatva-content-secondary hover:bg-tatva-background-secondary"}`}>
+      className={`sidebar-nav flex h-9 w-full items-center gap-2 px-3 text-left text-[15px] ${active ? "active text-[#141414]" : "text-[#525252]"}`}>
       <Icon size={16} className="shrink-0" />
       <span className="min-w-0 flex-1 truncate font-normal leading-[145%]">{item.label}</span>
       {trailingFor(item)}
@@ -137,8 +137,8 @@ function NavButton({ item, active, onClick }: { item: NavEntry; active: boolean;
 function NavGroup({ label, items, activeNav, onSelect }: { label: string; items: NavEntry[]; activeNav: string; onSelect: (label: string) => void }) {
   return (
     <div>
-      <p className="px-tatva-6 pb-1 text-[15px] font-normal leading-[145%] text-tatva-content-secondary">{label}</p>
-      <div className="flex w-full flex-col gap-tatva-1">
+      <p className="px-3 pb-1 text-[15px] font-normal leading-[145%] text-[#525252]">{label}</p>
+      <div className="flex w-full flex-col gap-0.5">
         {items.map((item) => <NavButton key={item.label} item={item} active={activeNav === item.label} onClick={() => onSelect(item.label)} />)}
       </div>
     </div>
@@ -157,42 +157,42 @@ export default function DashboardNewPage() {
   const handleUpgrade = () => { setUpgradeToast(true); setTimeout(() => setUpgradeToast(false), 2000); };
 
   return (
-    <div className="dash-new flex h-screen w-screen overflow-hidden bg-[#F7F7F7] font-[family-name:Matter,system-ui,sans-serif] text-tatva-content-primary">
-      <aside className="flex h-full w-tatva-28 shrink-0 flex-col items-center gap-tatva-1 border-r border-tatva-border-primary bg-tatva-surface-secondary px-2 pt-tatva-3">
+    <div className="dash-new flex h-screen w-screen overflow-hidden bg-[#F7F7F7] font-[family-name:Matter,system-ui,sans-serif] text-[#141414]">
+      <aside className="flex h-full w-[56px] shrink-0 flex-col items-center gap-0.5 border-r border-[#E6E6E6] bg-white px-2 pt-3">
         {RAIL_ITEMS.map((item) => <RailButton key={item.label} item={item} active={activeRail === item.label} onClick={() => setActiveRail(item.label)} />)}
-        <div className="mt-auto flex flex-col items-center gap-tatva-1 pb-2">
+        <div className="mt-auto flex flex-col items-center gap-0.5 pb-2">
           <RailButton item={{ label: "Folder", icon: Folder }} active={activeRail === "Folder"} onClick={() => setActiveRail("Folder")} />
-          <span className="grid h-tatva-14 w-tatva-14 place-items-center rounded-tatva-sm bg-tatva-background-tertiary text-[12px] font-medium text-tatva-content-primary">H</span>
+          <span className="grid h-7 w-7 place-items-center rounded-[8px] bg-[#F0F0F0] text-[12px] font-medium text-[#141414]">H</span>
         </div>
       </aside>
 
-      <aside className="flex h-full w-tatva-124 shrink-0 flex-col border-r border-tatva-border-primary bg-tatva-surface-secondary px-tatva-6 py-tatva-6">
-        <div className="flex items-center justify-between gap-tatva-2 pb-3">
-          <div className="flex min-w-0 items-center gap-tatva-2">
-            <h2 className="truncate font-[family-name:'Season_Mix',Matter,system-ui,sans-serif] text-[20px] font-medium leading-[120%] text-tatva-content-primary">Voice Agents</h2>
-            <span className="inline-flex h-tatva-10 shrink-0 items-center rounded-tatva-full bg-tatva-background-secondary px-tatva-4 text-[12px] text-tatva-content-primary">Free plan</span>
+      <aside className="flex h-full w-[248px] shrink-0 flex-col border-r border-[#E6E6E6] bg-white px-3 py-3">
+        <div className="flex items-center justify-between gap-2 pb-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <h2 className="truncate font-[family-name:'Season_Mix',Matter,system-ui,sans-serif] text-[20px] font-medium leading-[120%] text-[#141414]">Voice Agents</h2>
+            <span className="inline-flex h-5 shrink-0 items-center rounded-[12px] bg-[#F5F5F5] px-2 text-[12px] text-[#141414]">Free plan</span>
           </div>
-          <button type="button" aria-label="Collapse navigation" className="grid size-tatva-8 shrink-0 place-items-center rounded-tatva-full text-tatva-content-secondary hover:bg-tatva-background-secondary">
+          <button type="button" aria-label="Collapse navigation" className="grid h-4 w-4 shrink-0 place-items-center rounded-[12px] text-[#525252] hover:bg-[#F5F5F5]">
             <PanelLeftClose size={16} />
           </button>
         </div>
 
-        <button type="button" className="flex h-tatva-18 w-full items-center gap-tatva-4 rounded-tatva-full px-tatva-6 text-left transition-colors hover:bg-tatva-background-secondary">
-          <Search size={16} className="shrink-0 text-tatva-content-secondary" />
-          <span className="flex-1 text-[15px] font-normal leading-[145%] text-tatva-content-secondary">Search</span>
-          <span className="shrink-0 text-[12px] tracking-widest text-tatva-content-tertiary">Ctrl+K</span>
+        <button type="button" className="sidebar-nav flex h-9 w-full items-center gap-2 px-3 text-left">
+          <Search size={16} className="shrink-0 text-[#525252]" />
+          <span className="flex-1 text-[15px] font-normal leading-[145%] text-[#525252]">Search</span>
+          <span className="shrink-0 text-[12px] tracking-widest text-[#999999]">Ctrl+K</span>
         </button>
 
         <nav className="mt-3 flex min-h-0 flex-1 flex-col">
           <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pb-2">
-            <div className="flex w-full flex-col gap-tatva-1">
+            <div className="flex w-full flex-col gap-0.5">
               <NavButton item={{ label: "Home", icon: Home }} active={activeNav === "Home"} onClick={() => setActiveNav("Home")} />
             </div>
             <NavGroup label="Build" items={BUILD_ITEMS} activeNav={activeNav} onSelect={setActiveNav} />
             <NavGroup label="Deploy" items={DEPLOY_ITEMS} activeNav={activeNav} onSelect={setActiveNav} />
             <NavGroup label="Monitor" items={MONITOR_ITEMS} activeNav={activeNav} onSelect={setActiveNav} />
           </div>
-          <div className="border-t border-tatva-border-primary pt-tatva-3">
+          <div className="border-t border-[#E6E6E6] pt-3">
             <NavButton item={{ label: "What's new", icon: Gift, badge: "New" }} active={activeNav === "What's new"} onClick={() => setActiveNav("What's new")} />
           </div>
         </nav>

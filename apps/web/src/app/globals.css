@@ -1312,47 +1312,8 @@ textarea.dash-input {
   }
 }
 
-/* dash-new: scoped Tatva tokens (reference /tmp/sarvam-reference/styles.css) */
-.dash-new {
-  --tatva-spacing-base: 2px;
-  --tatva-radius-base: 4px;
-  --tatva-surface-secondary: 255 255 255;
-  --tatva-surface-primary: 245 245 245;
-  --tatva-background-secondary: 245 245 245;
-  --tatva-background-tertiary: 240 240 240;
-  --tatva-content-primary: 20 20 20;
-  --tatva-content-secondary: 82 82 82;
-  --tatva-content-tertiary: 153 153 153;
-  --tatva-border-primary: 230 230 230;
-}
-.dash-new .bg-tatva-surface-secondary { background-color: rgb(var(--tatva-surface-secondary)); }
-.dash-new .bg-tatva-surface-primary { background-color: rgb(var(--tatva-surface-primary)); }
-.dash-new .bg-tatva-background-secondary { background-color: rgb(var(--tatva-background-secondary)); }
-.dash-new .bg-tatva-background-tertiary { background-color: rgb(var(--tatva-background-tertiary)); }
-.dash-new .text-tatva-content-primary { color: rgb(var(--tatva-content-primary)); }
-.dash-new .text-tatva-content-secondary { color: rgb(var(--tatva-content-secondary)); }
-.dash-new .text-tatva-content-tertiary { color: rgb(var(--tatva-content-tertiary)); }
-.dash-new .border-tatva-border-primary { border-color: rgb(var(--tatva-border-primary)); }
-.dash-new .w-tatva-124 { width: calc(var(--tatva-spacing-base) * 124); }
-.dash-new .w-tatva-28 { width: calc(var(--tatva-spacing-base) * 28); }
-.dash-new .h-tatva-20 { height: calc(var(--tatva-spacing-base) * 20); }
-.dash-new .w-tatva-20 { width: calc(var(--tatva-spacing-base) * 20); }
-.dash-new .h-tatva-18 { height: calc(var(--tatva-spacing-base) * 18); }
-.dash-new .h-tatva-14 { height: calc(var(--tatva-spacing-base) * 14); }
-.dash-new .w-tatva-14 { width: calc(var(--tatva-spacing-base) * 14); }
-.dash-new .h-tatva-10 { height: calc(var(--tatva-spacing-base) * 10); }
-.dash-new .size-tatva-8 { width: calc(var(--tatva-spacing-base) * 8); height: calc(var(--tatva-spacing-base) * 8); }
-.dash-new .px-tatva-6 { padding-left: calc(var(--tatva-spacing-base) * 6); padding-right: calc(var(--tatva-spacing-base) * 6); }
-.dash-new .px-tatva-4 { padding-left: calc(var(--tatva-spacing-base) * 4); padding-right: calc(var(--tatva-spacing-base) * 4); }
-.dash-new .px-tatva-3 { padding-left: calc(var(--tatva-spacing-base) * 3); padding-right: calc(var(--tatva-spacing-base) * 3); }
-.dash-new .py-tatva-3 { padding-top: calc(var(--tatva-spacing-base) * 3); padding-bottom: calc(var(--tatva-spacing-base) * 3); }
-.dash-new .py-tatva-6 { padding-top: calc(var(--tatva-spacing-base) * 6); padding-bottom: calc(var(--tatva-spacing-base) * 6); }
-.dash-new .pt-tatva-3 { padding-top: calc(var(--tatva-spacing-base) * 3); }
-.dash-new .pb-tatva-2 { padding-bottom: calc(var(--tatva-spacing-base) * 2); }
-.dash-new .gap-tatva-1 { gap: calc(var(--tatva-spacing-base) * 1); }
-.dash-new .gap-tatva-2 { gap: calc(var(--tatva-spacing-base) * 2); }
-.dash-new .gap-tatva-4 { gap: calc(var(--tatva-spacing-base) * 4); }
-.dash-new .rounded-tatva-full { border-radius: calc(var(--tatva-radius-base) * 999); }
-.dash-new .rounded-tatva-md { border-radius: calc(var(--tatva-radius-base) * 3); }
-.dash-new .rounded-tatva-sm { border-radius: calc(var(--tatva-radius-base) * 2); }
-.dash-new .hover\:bg-tatva-background-secondary:hover { background-color: rgb(var(--tatva-background-secondary)); }
+/* dash-new: scoped sidebar nav */
+.dash-new .sidebar-nav { background: #FFFFFF; border: none; border-radius: 12px; box-shadow: none; }
+.dash-new .sidebar-nav.active { background: #F0F0F0; }
+.dash-new .sidebar-nav:hover { background: #F5F5F5; }
+.dash-new button { border: none !important; box-shadow: none !important; }
