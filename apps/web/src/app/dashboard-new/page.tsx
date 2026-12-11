@@ -152,6 +152,7 @@ export default function DashboardNewPage() {
   const [templateTab, setTemplateTab] = useState("All");
   const [genieOpen, setGenieOpen] = useState(false);
   const [upgradeToast, setUpgradeToast] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
   const filteredAgents = AGENTS.filter((agent) => agent.name.toLowerCase().includes(recentQuery.trim().toLowerCase()));
   const handleUpgrade = () => { setUpgradeToast(true); setTimeout(() => setUpgradeToast(false), 2000); };
@@ -159,21 +160,26 @@ export default function DashboardNewPage() {
   return (
     <div className="dash-new flex h-screen w-screen gap-3 overflow-hidden bg-[#F7F7F7] p-3 font-[family-name:Matter,system-ui,sans-serif] text-[#141414]">
       <div className="flex h-full shrink-0 overflow-hidden rounded-[12px] bg-white shadow-[0px_0px_16px_rgba(20,20,20,0.08)]">
-        <aside className="flex h-full w-[56px] shrink-0 flex-col items-center gap-0.5 border-r border-[#E6E6E6] bg-white px-2 pt-3">
+        <aside className="flex h-full w-[60px] shrink-0 flex-col items-center gap-0.5 border-r border-[#E6E6E6] bg-[#FFFFFF] px-[12px] pt-3 text-[16px] text-[#333333] transition-all duration-200">
           {RAIL_ITEMS.map((item) => <RailButton key={item.label} item={item} active={activeRail === item.label} onClick={() => setActiveRail(item.label)} />)}
           <div className="mt-auto flex flex-col items-center gap-0.5 pb-2">
             <RailButton item={{ label: "Folder", icon: Folder }} active={activeRail === "Folder"} onClick={() => setActiveRail("Folder")} />
             <span className="grid h-7 w-7 place-items-center rounded-[8px] bg-[#F0F0F0] text-[12px] font-medium text-[#141414]">H</span>
+            {collapsed && (
+              <button type="button" aria-label="Expand navigation" onClick={() => setCollapsed(false)} className="mt-1 grid h-7 w-7 place-items-center rounded-[8px] text-[#525252] hover:bg-[#F5F5F5]">
+                <PanelLeftClose size={16} className="rotate-180" />
+              </button>
+            )}
           </div>
         </aside>
 
-        <aside className="flex h-full w-[248px] shrink-0 flex-col bg-white px-3 py-3">
+        <aside className={`flex h-full shrink-0 flex-col overflow-hidden bg-white transition-all duration-200 ${collapsed ? "w-0 border-r-0 px-0 py-0 opacity-0" : "w-[248px] border-r-0 px-3 py-3 opacity-100"}`}>
           <div className="flex items-center justify-between gap-2 pb-3">
             <div className="flex min-w-0 items-center gap-2">
               <h2 className="truncate font-[family-name:'Season_Mix',Matter,system-ui,sans-serif] text-[20px] font-medium leading-[120%] text-[#141414]">Voice Agents</h2>
               <span className="inline-flex h-5 shrink-0 items-center rounded-[12px] bg-[#F5F5F5] px-2 text-[12px] text-[#141414]">Free plan</span>
             </div>
-            <button type="button" aria-label="Collapse navigation" className="grid h-4 w-4 shrink-0 place-items-center rounded-[12px] text-[#525252] hover:bg-[#F5F5F5]">
+            <button type="button" aria-label="Collapse navigation" onClick={() => setCollapsed(true)} className="grid h-4 w-4 shrink-0 place-items-center rounded-[12px] text-[#525252] hover:bg-[#F5F5F5]">
               <PanelLeftClose size={16} />
             </button>
           </div>
