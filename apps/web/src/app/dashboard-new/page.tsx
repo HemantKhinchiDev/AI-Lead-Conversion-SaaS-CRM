@@ -109,16 +109,16 @@ function RailButton({ item, active, onClick }: { item: NavEntry; active: boolean
   const Icon = item.icon;
   return (
     <button type="button" onClick={onClick} aria-label={item.label}
-      className={`grid h-10 w-10 place-items-center rounded-[12px] transition-colors ${active ? "bg-[#F0F0F0] text-[#212121]" : "bg-white text-[#575757] hover:bg-[#F0F0F0]"}`}>
+      className={`grid h-10 w-10 place-items-center rounded-tatva-md transition-colors ${active ? "bg-tatva-background-tertiary text-tatva-content-primary" : "bg-tatva-surface-secondary text-tatva-content-secondary hover:bg-tatva-background-secondary"}`}>
       <Icon size={20} />
     </button>
   );
 }
 
 function trailingFor(item: NavEntry): ReactNode {
-  if (item.badge === "New") return <span className="inline-flex h-5 shrink-0 items-center rounded-[6px] bg-[#F2F8EB] px-2 text-[12px] font-medium text-[#6EA335]">New</span>;
-  if (item.badge === "Beta") return <span className="inline-flex h-5 shrink-0 items-center rounded-[6px] bg-[#F7F7F7] px-2 text-[12px] text-[#575757]">Beta</span>;
-  if (item.dropdown) return <ChevronDown size={14} className="shrink-0 text-[#575757]" />;
+  if (item.badge === "New") return <span className="inline-flex h-tatva-10 shrink-0 items-center rounded-tatva-full bg-tatva-background-secondary px-tatva-4 text-[12px] text-tatva-content-primary">New</span>;
+  if (item.badge === "Beta") return <span className="inline-flex h-tatva-10 shrink-0 items-center rounded-tatva-full bg-tatva-background-secondary px-tatva-4 text-[12px] text-tatva-content-primary">Beta</span>;
+  if (item.dropdown) return <ChevronDown size={14} className="shrink-0 text-tatva-content-secondary" />;
   return null;
 }
 
@@ -126,9 +126,9 @@ function NavButton({ item, active, onClick }: { item: NavEntry; active: boolean;
   const Icon = item.icon;
   return (
     <button type="button" onClick={onClick}
-      className={`flex h-9 w-full items-center gap-2 rounded-[12px] px-3 text-left text-[14px] transition-colors ${active ? "bg-[#F0F0F0] font-medium text-[#212121]" : "bg-white text-[#575757] hover:bg-[#F0F0F0]"}`}>
+      className={`flex h-tatva-18 w-full items-center gap-tatva-4 rounded-tatva-full px-tatva-6 text-left text-[15px] transition-colors ${active ? "bg-tatva-background-tertiary text-tatva-content-primary" : "text-tatva-content-secondary hover:bg-tatva-background-secondary"}`}>
       <Icon size={16} className="shrink-0" />
-      <span className="flex-1 truncate">{item.label}</span>
+      <span className="min-w-0 flex-1 truncate font-normal leading-[145%]">{item.label}</span>
       {trailingFor(item)}
     </button>
   );
@@ -137,8 +137,8 @@ function NavButton({ item, active, onClick }: { item: NavEntry; active: boolean;
 function NavGroup({ label, items, activeNav, onSelect }: { label: string; items: NavEntry[]; activeNav: string; onSelect: (label: string) => void }) {
   return (
     <div>
-      <p className="px-3 pb-1 text-[12px] font-medium uppercase tracking-wider text-[#6B6B6B]">{label}</p>
-      <div className="flex flex-col gap-0.5">
+      <p className="px-tatva-6 pb-1 text-[15px] font-normal leading-[145%] text-tatva-content-secondary">{label}</p>
+      <div className="flex w-full flex-col gap-tatva-1">
         {items.map((item) => <NavButton key={item.label} item={item} active={activeNav === item.label} onClick={() => onSelect(item.label)} />)}
       </div>
     </div>
@@ -157,42 +157,42 @@ export default function DashboardNewPage() {
   const handleUpgrade = () => { setUpgradeToast(true); setTimeout(() => setUpgradeToast(false), 2000); };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#F7F7F7] font-[family-name:Matter,system-ui,sans-serif] text-[#212121]">
-      <aside className="flex h-full w-14 shrink-0 flex-col items-center gap-1 border-r border-[#DBDBDB] bg-white p-2 pt-3">
+    <div className="dash-new flex h-screen w-screen overflow-hidden bg-[#F7F7F7] font-[family-name:Matter,system-ui,sans-serif] text-tatva-content-primary">
+      <aside className="flex h-full w-tatva-28 shrink-0 flex-col items-center gap-tatva-1 border-r border-tatva-border-primary bg-tatva-surface-secondary px-2 pt-tatva-3">
         {RAIL_ITEMS.map((item) => <RailButton key={item.label} item={item} active={activeRail === item.label} onClick={() => setActiveRail(item.label)} />)}
-        <div className="mt-auto flex flex-col items-center gap-1">
+        <div className="mt-auto flex flex-col items-center gap-tatva-1 pb-2">
           <RailButton item={{ label: "Folder", icon: Folder }} active={activeRail === "Folder"} onClick={() => setActiveRail("Folder")} />
-          <span className="grid h-7 w-7 place-items-center rounded-[8px] bg-[#F0F0F0] text-[12px] font-medium text-[#212121]">H</span>
+          <span className="grid h-tatva-14 w-tatva-14 place-items-center rounded-tatva-sm bg-tatva-background-tertiary text-[12px] font-medium text-tatva-content-primary">H</span>
         </div>
       </aside>
 
-      <aside className="flex h-full w-64 shrink-0 flex-col border-r border-[#DBDBDB] bg-white px-3 py-3">
-        <div className="flex items-center justify-between gap-2 pb-3 pt-1">
-          <div className="flex min-w-0 items-center gap-2">
-            <h2 className="truncate font-[family-name:'Season_Mix',Matter,system-ui,sans-serif] text-[20px] font-medium leading-[120%] text-[#212121]">Voice Agents</h2>
-            <span className="inline-flex h-5 shrink-0 items-center rounded-[6px] bg-[#F7F7F7] px-2 text-[12px] text-[#212121]">Free plan</span>
+      <aside className="flex h-full w-tatva-124 shrink-0 flex-col border-r border-tatva-border-primary bg-tatva-surface-secondary px-tatva-6 py-tatva-6">
+        <div className="flex items-center justify-between gap-tatva-2 pb-3">
+          <div className="flex min-w-0 items-center gap-tatva-2">
+            <h2 className="truncate font-[family-name:'Season_Mix',Matter,system-ui,sans-serif] text-[20px] font-medium leading-[120%] text-tatva-content-primary">Voice Agents</h2>
+            <span className="inline-flex h-tatva-10 shrink-0 items-center rounded-tatva-full bg-tatva-background-secondary px-tatva-4 text-[12px] text-tatva-content-primary">Free plan</span>
           </div>
-          <button type="button" aria-label="Collapse navigation" className="grid h-8 w-8 shrink-0 place-items-center rounded-[12px] text-[#575757] hover:bg-[#F0F0F0]">
+          <button type="button" aria-label="Collapse navigation" className="grid size-tatva-8 shrink-0 place-items-center rounded-tatva-full text-tatva-content-secondary hover:bg-tatva-background-secondary">
             <PanelLeftClose size={16} />
           </button>
         </div>
 
-        <button type="button" className="flex h-9 w-full items-center gap-2 rounded-[12px] bg-white px-3 text-left transition-colors hover:bg-[#F0F0F0]">
-          <Search size={16} className="shrink-0 text-[#575757]" />
-          <span className="flex-1 text-[14px] text-[#575757]">Search</span>
-          <span className="shrink-0 text-[12px] tracking-widest text-[#6B6B6B]">Ctrl+K</span>
+        <button type="button" className="flex h-tatva-18 w-full items-center gap-tatva-4 rounded-tatva-full px-tatva-6 text-left transition-colors hover:bg-tatva-background-secondary">
+          <Search size={16} className="shrink-0 text-tatva-content-secondary" />
+          <span className="flex-1 text-[15px] font-normal leading-[145%] text-tatva-content-secondary">Search</span>
+          <span className="shrink-0 text-[12px] tracking-widest text-tatva-content-tertiary">Ctrl+K</span>
         </button>
 
         <nav className="mt-3 flex min-h-0 flex-1 flex-col">
           <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pb-2">
-            <div className="flex flex-col gap-0.5">
+            <div className="flex w-full flex-col gap-tatva-1">
               <NavButton item={{ label: "Home", icon: Home }} active={activeNav === "Home"} onClick={() => setActiveNav("Home")} />
             </div>
             <NavGroup label="Build" items={BUILD_ITEMS} activeNav={activeNav} onSelect={setActiveNav} />
             <NavGroup label="Deploy" items={DEPLOY_ITEMS} activeNav={activeNav} onSelect={setActiveNav} />
             <NavGroup label="Monitor" items={MONITOR_ITEMS} activeNav={activeNav} onSelect={setActiveNav} />
           </div>
-          <div className="border-t border-[#DBDBDB] pt-3">
+          <div className="border-t border-tatva-border-primary pt-tatva-3">
             <NavButton item={{ label: "What's new", icon: Gift, badge: "New" }} active={activeNav === "What's new"} onClick={() => setActiveNav("What's new")} />
           </div>
         </nav>
@@ -203,18 +203,18 @@ export default function DashboardNewPage() {
           <h1 className="text-[15px] font-medium text-[#212121]">Home</h1>
           <div className="flex items-center gap-2">
             <div className="relative">
-              <Button type="button" variant="ghost" onClick={() => setGenieOpen((open) => !open)}
-                className="h-9 rounded-full bg-[#F7F7F7] px-3 text-[14px] font-normal text-[#212121] hover:bg-[#F0F0F0] focus-visible:ring-[#212121]">
+              <button type="button" onClick={() => setGenieOpen((open) => !open)}
+                className="inline-flex h-9 items-center gap-2 rounded-[8px] bg-[#F7F7F7] px-3 text-[14px] font-normal text-[#212121] hover:bg-[#F0F0F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#212121]">
                 <Sparkles size={16} className="text-[#E1A53C]" />
                 Ask Genie
-              </Button>
+              </button>
               {genieOpen && <div className="absolute right-0 top-full z-20 mt-2 rounded-[8px] bg-[#212121] px-2.5 py-1.5 text-[12px] font-medium text-white shadow-[0_10px_15px_-3px_rgb(0_0_0/0.1)]">Hi</div>}
             </div>
-            <Button type="button" variant="ghost" onClick={handleUpgrade}
-              className="h-9 rounded-full bg-[#FCEAF0] px-3 text-[14px] font-medium text-[#C84673] hover:bg-[#FCEAF0] focus-visible:ring-[#C84673]">
+            <button type="button" onClick={handleUpgrade}
+              className="inline-flex h-9 items-center gap-2 rounded-[8px] bg-[#FCEAF0] px-3 text-[14px] font-medium text-[#C84673] hover:bg-[#FCEAF0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C84673]">
               <Zap size={16} />
               Upgrade your plan
-            </Button>
+            </button>
           </div>
         </div>
 
