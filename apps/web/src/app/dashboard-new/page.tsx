@@ -133,7 +133,7 @@ function RailButton({ item, active, onClick }: { item: NavEntry; active: boolean
         className={`sidebar-nav grid h-10 w-10 place-items-center text-[#525252] ${active ? "active text-[#141414]" : "bg-white"}`}>
         <Icon size={20} />
       </button>
-      <span className="pointer-events-none absolute left-full top-1/2 z-30 ml-2 -translate-y-1/2 whitespace-nowrap rounded-[8px] bg-[#212121] px-[10px] py-[6px] font-[family-name:Matter,system-ui,sans-serif] text-[14px] text-[#FFFFFF] opacity-0 transition-opacity duration-150 ease-in-out group-hover:opacity-100">
+      <span className="pointer-events-none absolute left-full top-1/2 z-30 ml-2 hidden -translate-y-1/2 whitespace-nowrap rounded-[8px] bg-[#212121] px-[10px] py-[6px] font-[family-name:Matter,system-ui,sans-serif] text-[14px] text-[#FFFFFF] opacity-0 transition-opacity duration-150 ease-in-out group-hover:opacity-100 lg:block">
         {item.label}
       </span>
     </div>
@@ -170,6 +170,54 @@ function NavGroup({ label, items, activeNav, onSelect }: { label: string; items:
   );
 }
 
+function SubMenuBody({ activeNav, onSelect, onClose }: { activeNav: string; onSelect: (label: string) => void; onClose: () => void }) {
+  return (
+    <div className="flex h-full w-[248px] flex-col rounded-l-[12px] bg-[#FFFFFF] px-3 py-3">
+      <div className="flex items-center justify-between gap-2 pb-3">
+        <h2 className="truncate font-[family-name:'Season_Mix',Matter,system-ui,sans-serif] text-[20px] font-medium leading-[120%] text-[#141414]">Cowork</h2>
+        <button type="button" aria-label="Collapse sub menu" onClick={onClose} className="grid h-8 w-8 shrink-0 place-items-center rounded-[8px] text-[#525252] transition-colors duration-200 hover:bg-[#F5F5F5]">
+          <PanelLeftClose size={16} />
+        </button>
+      </div>
+      <nav className="flex min-h-0 flex-1 flex-col">
+        <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto pb-2">
+          {SUBMENU_ITEMS.map((item) => <NavButton key={item.label} item={item} active={activeNav === item.label} onClick={() => onSelect(item.label)} />)}
+        </div>
+        <div className="border-t border-[#E6E6E6] pt-3">
+          <NavButton item={{ label: "What's new", icon: Gift, badge: "New" }} active={activeNav === "What's new"} onClick={() => onSelect("What's new")} />
+        </div>
+      </nav>
+    </div>
+  );
+}
+
+function MainMenuBody({ activeNav, onSelect, onClose }: { activeNav: string; onSelect: (label: string) => void; onClose: () => void }) {
+  return (
+    <div className="flex h-full w-[248px] flex-col rounded-[12px] bg-[#FFFFFF] px-3 py-3 shadow-[0px_0px_16px_rgba(20,20,20,0.08)]">
+      <div className="flex items-start justify-between gap-2 pb-3">
+        <div className="min-w-0">
+          <p className="truncate text-[12px] font-medium leading-[130%] text-[#999999]">Hemant&apos;s Organisation</p>
+          <p className="truncate text-[15px] font-medium leading-[130%] text-[#141414]">Hemant&apos;s Workspace</p>
+        </div>
+        <button type="button" aria-label="Collapse main menu" onClick={onClose} className="grid h-8 w-8 shrink-0 place-items-center rounded-[8px] text-[#525252] transition-colors duration-200 hover:bg-[#F5F5F5]">
+          <PanelLeftClose size={16} />
+        </button>
+      </div>
+      <nav className="flex min-h-0 flex-1 flex-col">
+        <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto pb-2">
+          {MAIN_MENU_ITEMS.map((item) => <NavButton key={item.label} item={item} active={activeNav === item.label} onClick={() => onSelect(item.label)} />)}
+        </div>
+        <div className="border-t border-[#E6E6E6] pt-3">
+          <button type="button" className="sidebar-nav flex h-9 w-full items-center gap-2 px-3 text-left text-[15px] text-[#141414]">
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-[6px] bg-[#F0F0F0] text-[12px] font-medium text-[#141414]">H</span>
+            <span className="min-w-0 flex-1 truncate font-normal leading-[145%]">Hemant kumar</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  );
+}
+
 export default function DashboardNewPage() {
   const [activeRail, setActiveRail] = useState("Home");
   const [activeNav, setActiveNav] = useState("Home");
@@ -179,76 +227,86 @@ export default function DashboardNewPage() {
   const [upgradeToast, setUpgradeToast] = useState(false);
   const [submenuOpen, setSubmenuOpen] = useState(false);
   const [mainMenuOpen, setMainMenuOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const filteredAgents = AGENTS.filter((agent) => agent.name.toLowerCase().includes(recentQuery.trim().toLowerCase()));
   const handleUpgrade = () => { setUpgradeToast(true); setTimeout(() => setUpgradeToast(false), 2000); };
 
   return (
-    <div className="dash-new flex h-screen w-screen gap-3 overflow-hidden bg-[#F7F7F7] p-3 font-[family-name:Matter,system-ui,sans-serif] text-[#141414]">
-      <aside className="flex h-full w-[60px] shrink-0 flex-col items-center gap-0.5 rounded-[12px] bg-[#FFFFFF] px-[12px] pt-3 text-[16px] text-[#333333] shadow-[0px_0px_16px_rgba(20,20,20,0.08)] transition-all duration-200">
-        <RailButton item={{ label: "Home", icon: Home }} active={activeRail === "Home" && !submenuOpen && !mainMenuOpen} onClick={() => { setActiveRail("Home"); setActiveNav("Home"); setSubmenuOpen(false); setMainMenuOpen((v) => !v); }} />
-        {RAIL_ITEMS.map((item) => (
-          <RailButton key={item.label} item={item} active={activeRail === item.label}
-            onClick={() => {
-              setActiveRail(item.label);
-              if (item.label === "Bot") { setMainMenuOpen(false); setSubmenuOpen((v) => !v); }
-            }} />
-        ))}
-        <div className="mt-auto flex flex-col items-center gap-0.5 pb-2">
-          <RailButton item={{ label: "Folder", icon: Folder }} active={activeRail === "Folder"} onClick={() => setActiveRail("Folder")} />
-          <span className="grid h-7 w-7 place-items-center rounded-[8px] bg-[#F0F0F0] text-[12px] font-medium text-[#141414]">H</span>
+    <div className="dash-new flex h-screen w-screen flex-col overflow-x-hidden bg-[#F7F7F7] font-[family-name:Matter,system-ui,sans-serif] text-[#141414]">
+      <header className="flex items-center justify-between gap-2 border-b border-[#E6E6E6] bg-[#FFFFFF] px-4 py-3 md:hidden">
+        <button type="button" aria-label="Open menu" onClick={() => setDrawerOpen(true)} className="grid h-9 w-9 place-items-center rounded-[8px] text-[#525252] transition-colors duration-200 hover:bg-[#F5F5F5]">
+          <List size={20} />
+        </button>
+        <div className="min-w-0 flex-1 text-center">
+          <p className="truncate text-[15px] font-medium leading-[130%] text-[#141414]">Cowork</p>
+          <p className="truncate text-[12px] leading-[130%] text-[#999999]">Hemant&apos;s Organisation</p>
         </div>
-      </aside>
+        <span className="grid h-9 w-9 place-items-center rounded-[8px] bg-[#F0F0F0] text-[12px] font-medium text-[#141414]">H</span>
+      </header>
 
-      <div className="flex h-full min-w-0 flex-1">
-        <aside aria-hidden={!submenuOpen} className={`h-full shrink-0 overflow-hidden transition-all duration-300 ease-in-out ${submenuOpen ? "w-[248px] opacity-100" : "w-0 opacity-0"}`}>
-          <div className="flex h-full w-[248px] flex-col rounded-l-[12px] bg-[#FFFFFF] px-3 py-3">
-            <div className="flex items-center justify-between gap-2 pb-3">
-              <h2 className="truncate font-[family-name:'Season_Mix',Matter,system-ui,sans-serif] text-[20px] font-medium leading-[120%] text-[#141414]">Cowork</h2>
-              <button type="button" aria-label="Collapse sub menu" onClick={() => setSubmenuOpen(false)} className="grid h-8 w-8 shrink-0 place-items-center rounded-[8px] text-[#525252] transition-colors duration-200 hover:bg-[#F5F5F5]">
-                <PanelLeftClose size={16} />
-              </button>
-            </div>
-
-            <nav className="flex min-h-0 flex-1 flex-col">
-              <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto pb-2">
-                {SUBMENU_ITEMS.map((item) => <NavButton key={item.label} item={item} active={activeNav === item.label} onClick={() => setActiveNav(item.label)} />)}
-              </div>
-              <div className="border-t border-[#E6E6E6] pt-3">
-                <NavButton item={{ label: "What's new", icon: Gift, badge: "New" }} active={activeNav === "What's new"} onClick={() => setActiveNav("What's new")} />
-              </div>
-            </nav>
+      <div className="flex min-h-0 flex-1 md:gap-3 md:p-3">
+        <aside className="hidden md:flex h-full w-[60px] shrink-0 flex-col items-center gap-0.5 rounded-[12px] bg-[#FFFFFF] px-[12px] pt-3 text-[16px] text-[#333333] shadow-[0px_0px_16px_rgba(20,20,20,0.08)] transition-all duration-200">
+          <RailButton item={{ label: "Home", icon: Home }} active={activeRail === "Home" && !submenuOpen && !mainMenuOpen} onClick={() => { setActiveRail("Home"); setActiveNav("Home"); setSubmenuOpen(false); setMainMenuOpen((v) => !v); }} />
+          {RAIL_ITEMS.map((item) => (
+            <RailButton key={item.label} item={item} active={activeRail === item.label}
+              onClick={() => {
+                setActiveRail(item.label);
+                if (item.label === "Bot") { setMainMenuOpen(false); setSubmenuOpen((v) => !v); }
+              }} />
+          ))}
+          <div className="mt-auto flex flex-col items-center gap-0.5 pb-2">
+            <RailButton item={{ label: "Folder", icon: Folder }} active={activeRail === "Folder"} onClick={() => setActiveRail("Folder")} />
+            <span className="grid h-7 w-7 place-items-center rounded-[8px] bg-[#F0F0F0] text-[12px] font-medium text-[#141414]">H</span>
           </div>
         </aside>
 
-        <aside aria-hidden={!mainMenuOpen} className={`h-full shrink-0 overflow-hidden transition-all duration-300 ease-in-out ${mainMenuOpen ? "w-[248px] mr-3 opacity-100" : "w-0 mr-0 opacity-0"}`}>
-          <div className="flex h-full w-[248px] flex-col rounded-[12px] bg-[#FFFFFF] px-3 py-3 shadow-[0px_0px_16px_rgba(20,20,20,0.08)]">
-            <div className="flex items-start justify-between gap-2 pb-3">
-              <div className="min-w-0">
-                <p className="truncate text-[12px] font-medium leading-[130%] text-[#999999]">Hemant&apos;s Organisation</p>
-                <p className="truncate text-[15px] font-medium leading-[130%] text-[#141414]">Hemant&apos;s Workspace</p>
-              </div>
-              <button type="button" aria-label="Collapse main menu" onClick={() => setMainMenuOpen(false)} className="grid h-8 w-8 shrink-0 place-items-center rounded-[8px] text-[#525252] transition-colors duration-200 hover:bg-[#F5F5F5]">
+        <div className="relative flex min-w-0 flex-1">
+          <div aria-hidden="true" onClick={() => { setSubmenuOpen(false); setMainMenuOpen(false); }}
+            className={`hidden md:block lg:hidden fixed inset-0 z-40 bg-[#000000]/50 transition-opacity duration-300 ease-in-out ${submenuOpen || mainMenuOpen ? "opacity-100" : "pointer-events-none opacity-0"}`} />
+
+          <aside className={`hidden md:flex lg:hidden fixed inset-y-0 left-0 md:left-[72px] z-50 transition-transform duration-300 ease-in-out ${submenuOpen ? "translate-x-0" : "-translate-x-full"}`}>
+            <SubMenuBody activeNav={activeNav} onSelect={setActiveNav} onClose={() => setSubmenuOpen(false)} />
+          </aside>
+          <aside className={`hidden md:flex lg:hidden fixed inset-y-0 left-0 md:left-[72px] z-50 transition-transform duration-300 ease-in-out ${mainMenuOpen ? "translate-x-0" : "-translate-x-full"}`}>
+            <MainMenuBody activeNav={activeNav} onSelect={setActiveNav} onClose={() => setMainMenuOpen(false)} />
+          </aside>
+
+          <div aria-hidden="true" onClick={() => setDrawerOpen(false)}
+            className={`fixed inset-0 z-40 bg-[#000000]/50 transition-opacity duration-300 ease-in-out md:hidden ${drawerOpen ? "opacity-100" : "pointer-events-none opacity-0"}`} />
+          <aside className={`fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col bg-[#FFFFFF] transition-transform duration-300 ease-in-out md:hidden ${drawerOpen ? "translate-x-0" : "-translate-x-full"}`}>
+            <div className="flex items-center justify-between gap-2 px-4 py-3">
+              <p className="truncate text-[15px] font-medium leading-[130%] text-[#141414]">Hemant&apos;s Workspace</p>
+              <button type="button" aria-label="Close menu" onClick={() => setDrawerOpen(false)} className="grid h-8 w-8 shrink-0 place-items-center rounded-[8px] text-[#525252] transition-colors duration-200 hover:bg-[#F5F5F5]">
                 <PanelLeftClose size={16} />
               </button>
             </div>
-
-            <nav className="flex min-h-0 flex-1 flex-col">
-              <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto pb-2">
-                {MAIN_MENU_ITEMS.map((item) => <NavButton key={item.label} item={item} active={activeNav === item.label} onClick={() => setActiveNav(item.label)} />)}
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-3">
+              <div className="flex flex-col gap-0.5">
+                {MAIN_MENU_ITEMS.map((item) => <NavButton key={item.label} item={item} active={activeNav === item.label} onClick={() => { setActiveNav(item.label); setDrawerOpen(false); }} />)}
               </div>
-              <div className="border-t border-[#E6E6E6] pt-3">
+              <p className="mt-3 px-3 pb-1 text-[12px] font-medium uppercase tracking-wide text-[#999999]">Cowork</p>
+              <div className="flex flex-col gap-0.5">
+                {SUBMENU_ITEMS.map((item) => <NavButton key={item.label} item={item} active={activeNav === item.label} onClick={() => { setActiveNav(item.label); setDrawerOpen(false); }} />)}
+              </div>
+              <div className="mt-auto border-t border-[#E6E6E6] pt-3">
                 <button type="button" className="sidebar-nav flex h-9 w-full items-center gap-2 px-3 text-left text-[15px] text-[#141414]">
                   <span className="grid h-6 w-6 shrink-0 place-items-center rounded-[6px] bg-[#F0F0F0] text-[12px] font-medium text-[#141414]">H</span>
                   <span className="min-w-0 flex-1 truncate font-normal leading-[145%]">Hemant kumar</span>
                 </button>
               </div>
-            </nav>
-          </div>
-        </aside>
+            </div>
+          </aside>
 
-        <main className={`h-full min-w-0 flex-1 overflow-y-auto bg-[#FFFFFF] p-8 shadow-[0px_0px_16px_rgba(20,20,20,0.08)] transition-all duration-300 ease-in-out ${submenuOpen ? "rounded-l-none rounded-r-[12px]" : "rounded-[12px]"}`}>
-        <div className="flex items-center justify-between gap-3">
+          <aside aria-hidden={!submenuOpen} className={`hidden lg:block h-full shrink-0 overflow-hidden transition-all duration-300 ease-in-out ${submenuOpen ? "w-[248px] opacity-100" : "w-0 opacity-0"}`}>
+            <SubMenuBody activeNav={activeNav} onSelect={setActiveNav} onClose={() => setSubmenuOpen(false)} />
+          </aside>
+          <aside aria-hidden={!mainMenuOpen} className={`hidden lg:block h-full shrink-0 overflow-hidden transition-all duration-300 ease-in-out ${mainMenuOpen ? "w-[248px] mr-3 opacity-100" : "w-0 mr-0 opacity-0"}`}>
+            <MainMenuBody activeNav={activeNav} onSelect={setActiveNav} onClose={() => setMainMenuOpen(false)} />
+          </aside>
+
+        <main className={`h-full min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-[#FFFFFF] p-4 shadow-[0px_0px_16px_rgba(20,20,20,0.08)] transition-all duration-300 ease-in-out md:rounded-[12px] md:p-6 lg:p-8 ${submenuOpen ? "lg:rounded-l-none" : ""}`}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-[15px] font-medium text-[#212121]">Home</h1>
           <div className="flex items-center gap-2">
             <div className="relative">
@@ -356,6 +414,7 @@ export default function DashboardNewPage() {
           </div>
         </section>
         </main>
+        </div>
       </div>
 
       {upgradeToast && <div className="fixed bottom-6 right-6 z-50 rounded-[12px] bg-[#212121] px-4 py-2.5 text-sm font-medium text-white shadow-[0_10px_15px_-3px_rgb(0_0_0/0.1)]">Upgrade clicked</div>}
