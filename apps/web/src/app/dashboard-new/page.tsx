@@ -77,6 +77,26 @@ const MONITOR_ITEMS: NavEntry[] = [
   { label: "Call logs", icon: ScrollTextIcon, dropdown: true },
 ];
 
+const SUBMENU_ITEMS: NavEntry[] = [
+  { label: "New chat", icon: Sparkles },
+  { label: "Connectors", icon: Plug },
+  { label: "Skills", icon: Star },
+  { label: "Agents", icon: Bot },
+  { label: "Scheduled tasks", icon: List },
+  { label: "Knowledge base", icon: BookOpen },
+  { label: "Custom APIs", icon: Code },
+];
+
+const MAIN_MENU_ITEMS: NavEntry[] = [
+  { label: "Cowork", icon: Bot },
+  { label: "Sarvam API", icon: Network },
+  { label: "Voice Agents", icon: Phone },
+  { label: "Content Studio", icon: Sparkles },
+  { label: "Document AI", icon: BookOpen },
+  { label: "Code", icon: Code },
+  { label: "Token Factory", icon: FlaskConical },
+];
+
 const HOURS = [
   "12AM","1AM","2AM","3AM","4AM","5AM","6AM","7AM","8AM","9AM","10AM","11AM",
   "12PM","1PM","2PM","3PM","4PM","5PM","6PM","7PM","8PM","9PM","10PM","11PM",
@@ -151,66 +171,83 @@ function NavGroup({ label, items, activeNav, onSelect }: { label: string; items:
 }
 
 export default function DashboardNewPage() {
-  const [activeRail, setActiveRail] = useState("Bot");
+  const [activeRail, setActiveRail] = useState("Home");
   const [activeNav, setActiveNav] = useState("Home");
   const [recentQuery, setRecentQuery] = useState("");
   const [templateTab, setTemplateTab] = useState("All");
   const [genieOpen, setGenieOpen] = useState(false);
   const [upgradeToast, setUpgradeToast] = useState(false);
   const [submenuOpen, setSubmenuOpen] = useState(false);
+  const [mainMenuOpen, setMainMenuOpen] = useState(false);
 
   const filteredAgents = AGENTS.filter((agent) => agent.name.toLowerCase().includes(recentQuery.trim().toLowerCase()));
   const handleUpgrade = () => { setUpgradeToast(true); setTimeout(() => setUpgradeToast(false), 2000); };
 
   return (
     <div className="dash-new flex h-screen w-screen gap-3 overflow-hidden bg-[#F7F7F7] p-3 font-[family-name:Matter,system-ui,sans-serif] text-[#141414]">
-      <div className="flex h-full shrink-0 rounded-[12px] bg-white shadow-[0px_0px_16px_rgba(20,20,20,0.08)]">
-        <aside className={`flex h-full w-[60px] shrink-0 flex-col items-center gap-0.5 border-r border-[#E6E6E6] bg-[#FFFFFF] px-[12px] pt-3 text-[16px] text-[#333333] transition-all duration-200 ${submenuOpen ? "rounded-l-[12px]" : "rounded-[12px]"}`}>
-          <RailButton item={{ label: "Home", icon: Home }} active={activeRail === "Home" && !submenuOpen} onClick={() => { setActiveRail("Home"); setActiveNav("Home"); setSubmenuOpen(false); }} />
-          {RAIL_ITEMS.map((item) => (
-            <RailButton key={item.label} item={item} active={activeRail === item.label}
-              onClick={() => {
-                setActiveRail(item.label);
-                if (item.label === "Bot") setSubmenuOpen((v) => !v);
-              }} />
-          ))}
-          <div className="mt-auto flex flex-col items-center gap-0.5 pb-2">
-            <RailButton item={{ label: "Folder", icon: Folder }} active={activeRail === "Folder"} onClick={() => setActiveRail("Folder")} />
-            <span className="grid h-7 w-7 place-items-center rounded-[8px] bg-[#F0F0F0] text-[12px] font-medium text-[#141414]">H</span>
-          </div>
-        </aside>
+      <aside className="flex h-full w-[60px] shrink-0 flex-col items-center gap-0.5 rounded-[12px] bg-[#FFFFFF] px-[12px] pt-3 text-[16px] text-[#333333] shadow-[0px_0px_16px_rgba(20,20,20,0.08)] transition-all duration-200">
+        <RailButton item={{ label: "Home", icon: Home }} active={activeRail === "Home" && !submenuOpen && !mainMenuOpen} onClick={() => { setActiveRail("Home"); setActiveNav("Home"); setSubmenuOpen(false); setMainMenuOpen(true); }} />
+        {RAIL_ITEMS.map((item) => (
+          <RailButton key={item.label} item={item} active={activeRail === item.label}
+            onClick={() => {
+              setActiveRail(item.label);
+              if (item.label === "Bot") { setMainMenuOpen(false); setSubmenuOpen((v) => !v); }
+            }} />
+        ))}
+        <div className="mt-auto flex flex-col items-center gap-0.5 pb-2">
+          <RailButton item={{ label: "Folder", icon: Folder }} active={activeRail === "Folder"} onClick={() => setActiveRail("Folder")} />
+          <span className="grid h-7 w-7 place-items-center rounded-[8px] bg-[#F0F0F0] text-[12px] font-medium text-[#141414]">H</span>
+        </div>
+      </aside>
 
-        <aside className={`flex h-full shrink-0 flex-col overflow-hidden bg-white transition-all duration-200 ${submenuOpen ? "w-[248px] rounded-r-[12px] px-3 py-3 opacity-100" : "w-0 border-r-0 px-0 py-0 opacity-0"}`}>
-          <div className="flex items-center justify-between gap-2 pb-3">
-            <div className="flex min-w-0 items-center gap-2">
-              <h2 className="truncate font-[family-name:'Season_Mix',Matter,system-ui,sans-serif] text-[20px] font-medium leading-[120%] text-[#141414]">Voice Agents</h2>
-              <span className="inline-flex h-5 shrink-0 items-center rounded-[12px] bg-[#F5F5F5] px-2 text-[12px] text-[#141414]">Free plan</span>
+      <div className="flex h-full min-w-0 flex-1 gap-3">
+        {submenuOpen && (
+          <aside className="flex h-full w-[248px] shrink-0 flex-col rounded-l-[12px] bg-[#FFFFFF] px-3 py-3">
+            <div className="flex items-center justify-between gap-2 pb-3">
+              <h2 className="truncate font-[family-name:'Season_Mix',Matter,system-ui,sans-serif] text-[20px] font-medium leading-[120%] text-[#141414]">Cowork</h2>
+              <button type="button" aria-label="Collapse sub menu" onClick={() => setSubmenuOpen(false)} className="grid h-8 w-8 shrink-0 place-items-center rounded-[8px] text-[#525252] transition-colors duration-200 hover:bg-[#F5F5F5]">
+                <PanelLeftClose size={16} />
+              </button>
             </div>
-            <button type="button" aria-label="Collapse navigation" onClick={() => setSubmenuOpen(false)} className="grid h-8 w-8 shrink-0 place-items-center rounded-[8px] text-[#525252] transition-colors duration-200 hover:bg-[#F5F5F5]">
-              <PanelLeftClose size={16} />
-            </button>
-          </div>
 
-          <button type="button" className="sidebar-nav flex h-9 w-full items-center gap-2 px-3 text-left">
-            <Search size={16} className="shrink-0 text-[#525252]" />
-            <span className="flex-1 text-[15px] font-normal leading-[145%] text-[#525252]">Search</span>
-            <span className="shrink-0 text-[12px] tracking-widest text-[#999999]">Ctrl+K</span>
-          </button>
+            <nav className="flex min-h-0 flex-1 flex-col">
+              <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto pb-2">
+                {SUBMENU_ITEMS.map((item) => <NavButton key={item.label} item={item} active={activeNav === item.label} onClick={() => setActiveNav(item.label)} />)}
+              </div>
+              <div className="border-t border-[#E6E6E6] pt-3">
+                <NavButton item={{ label: "What's new", icon: Gift, badge: "New" }} active={activeNav === "What's new"} onClick={() => setActiveNav("What's new")} />
+              </div>
+            </nav>
+          </aside>
+        )}
 
-          <nav className="mt-3 flex min-h-0 flex-1 flex-col">
-            <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pb-2">
-              <NavGroup label="Build" items={BUILD_ITEMS} activeNav={activeNav} onSelect={setActiveNav} />
-              <NavGroup label="Deploy" items={DEPLOY_ITEMS} activeNav={activeNav} onSelect={setActiveNav} />
-              <NavGroup label="Monitor" items={MONITOR_ITEMS} activeNav={activeNav} onSelect={setActiveNav} />
+        {mainMenuOpen && (
+          <aside className="flex h-full w-[248px] shrink-0 flex-col rounded-[12px] bg-[#FFFFFF] px-3 py-3 shadow-[0px_0px_16px_rgba(20,20,20,0.08)]">
+            <div className="flex items-start justify-between gap-2 pb-3">
+              <div className="min-w-0">
+                <p className="truncate text-[12px] font-medium leading-[130%] text-[#999999]">Hemant&apos;s Organisation</p>
+                <p className="truncate text-[15px] font-medium leading-[130%] text-[#141414]">Hemant&apos;s Workspace</p>
+              </div>
+              <button type="button" aria-label="Collapse main menu" onClick={() => setMainMenuOpen(false)} className="grid h-8 w-8 shrink-0 place-items-center rounded-[8px] text-[#525252] transition-colors duration-200 hover:bg-[#F5F5F5]">
+                <PanelLeftClose size={16} />
+              </button>
             </div>
-            <div className="border-t border-[#E6E6E6] pt-3">
-              <NavButton item={{ label: "What's new", icon: Gift, badge: "New" }} active={activeNav === "What's new"} onClick={() => setActiveNav("What's new")} />
-            </div>
-          </nav>
-        </aside>
-      </div>
 
-      <main className="h-full min-w-0 flex-1 overflow-y-auto rounded-[12px] bg-[#FFFFFF] p-8 shadow-[0px_0px_16px_rgba(20,20,20,0.08)]">
+            <nav className="flex min-h-0 flex-1 flex-col">
+              <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto pb-2">
+                {MAIN_MENU_ITEMS.map((item) => <NavButton key={item.label} item={item} active={activeNav === item.label} onClick={() => setActiveNav(item.label)} />)}
+              </div>
+              <div className="border-t border-[#E6E6E6] pt-3">
+                <button type="button" className="sidebar-nav flex h-9 w-full items-center gap-2 px-3 text-left text-[15px] text-[#141414]">
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-[6px] bg-[#F0F0F0] text-[12px] font-medium text-[#141414]">H</span>
+                  <span className="min-w-0 flex-1 truncate font-normal leading-[145%]">Hemant kumar</span>
+                </button>
+              </div>
+            </nav>
+          </aside>
+        )}
+
+        <main className={`h-full min-w-0 flex-1 overflow-y-auto bg-[#FFFFFF] p-8 shadow-[0px_0px_16px_rgba(20,20,20,0.08)] ${submenuOpen ? "-ml-3 rounded-r-[12px]" : "rounded-[12px]"}`}>
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-[15px] font-medium text-[#212121]">Home</h1>
           <div className="flex items-center gap-2">
@@ -318,7 +355,8 @@ export default function DashboardNewPage() {
             ))}
           </div>
         </section>
-      </main>
+        </main>
+      </div>
 
       {upgradeToast && <div className="fixed bottom-6 right-6 z-50 rounded-[12px] bg-[#212121] px-4 py-2.5 text-sm font-medium text-white shadow-[0_10px_15px_-3px_rgb(0_0_0/0.1)]">Upgrade clicked</div>}
     </div>
