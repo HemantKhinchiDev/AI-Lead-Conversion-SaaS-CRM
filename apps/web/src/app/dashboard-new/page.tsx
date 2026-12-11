@@ -1,6 +1,11 @@
+"use client";
+
+import { useState } from "react";
 import {
   ArrowUpRight,
   BarChart3,
+  Bell,
+  Check,
   ChevronRight,
   Clock,
   Copy,
@@ -13,11 +18,13 @@ import {
   MessageCircle,
   MessageSquare,
   PhoneCall,
+  Search,
   Settings,
   Sparkles,
   TrendingUp,
   Users,
   Wallet,
+  X,
   Zap,
 } from "lucide-react";
 
@@ -25,6 +32,7 @@ import { Button } from "../../components/ui/button";
 import { Card, CardContent, CardTitle } from "../../components/ui/card";
 
 const cardClass = "rounded-[12px] border-[#E6E6E6]";
+const cardTitleClass = "text-[#141414]";
 const primaryClass =
   "bg-[#141414] text-white hover:bg-[#262626] focus-visible:ring-[#141414]";
 const outlineClass =
@@ -34,32 +42,32 @@ const NAV = [
   {
     heading: "Workspace",
     items: [
-      { label: "Dashboard", icon: LayoutDashboard, active: true },
-      { label: "Leads", icon: Users, active: false },
-      { label: "Campaigns", icon: Megaphone, active: false },
-      { label: "Calls", icon: PhoneCall, active: false },
+      { label: "Dashboard", icon: LayoutDashboard },
+      { label: "Leads", icon: Users },
+      { label: "Campaigns", icon: Megaphone },
+      { label: "Calls", icon: PhoneCall },
     ],
   },
   {
     heading: "Engagement",
     items: [
-      { label: "Messages", icon: MessageSquare, active: false },
-      { label: "WhatsApp", icon: MessageCircle, active: false },
-      { label: "Website Enquiries", icon: Globe, active: false },
+      { label: "Messages", icon: MessageSquare },
+      { label: "WhatsApp", icon: MessageCircle },
+      { label: "Website Enquiries", icon: Globe },
     ],
   },
   {
     heading: "Insights",
     items: [
-      { label: "Analytics", icon: BarChart3, active: false },
-      { label: "Reports", icon: FileText, active: false },
+      { label: "Analytics", icon: BarChart3 },
+      { label: "Reports", icon: FileText },
     ],
   },
   {
     heading: "Account",
     items: [
-      { label: "Billing", icon: Wallet, active: false },
-      { label: "Settings", icon: Settings, active: false },
+      { label: "Billing", icon: Wallet },
+      { label: "Settings", icon: Settings },
     ],
   },
 ];
@@ -71,26 +79,47 @@ const METRICS = [
   { label: "Pickup", value: "82%", icon: TrendingUp },
 ];
 
-const TABS = ["Calls", "Minutes", "Spends"];
-
-const COSTS = [
-  { label: "Calls", amount: "₹20", pct: 86, color: "#141414" },
-  { label: "Streams", amount: "₹3", pct: 13, color: "#C84673" },
-  { label: "Other", amount: "₹0", pct: 0, color: "#E6E6E6" },
+const PERF_TABS = [
+  { label: "Today", calls: "28", minutes: "41" },
+  { label: "This Week", calls: "164", minutes: "238" },
+  { label: "This Month", calls: "712", minutes: "1,024" },
 ];
 
+const COSTS = [
+  { label: "Calls", amount: "₹20", pct: 86, barClass: "bg-[#141414]" },
+  { label: "Streams", amount: "₹3", pct: 13, barClass: "bg-[#C84673]" },
+  { label: "Other", amount: "₹0", pct: 0, barClass: "bg-[#E6E6E6]" },
+];
+
+const API_KEY = "sk-swarsathi-demo-1234";
+
 export default function DashboardNewPage() {
+  const [activeNav, setActiveNav] = useState("Dashboard");
+  const [bannerVisible, setBannerVisible] = useState(true);
+  const [toastVisible, setToastVisible] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [perfTab, setPerfTab] = useState("Today");
+  const [search, setSearch] = useState("");
+
+  const activePerf = PERF_TABS.find((tab) => tab.label === perfTab) ?? PERF_TABS[0];
+
+  const handleGenerateKey = () => {
+    navigator.clipboard?.writeText(API_KEY).catch(() => {});
+    setCopied(true);
+    setToastVisible(true);
+    setTimeout(() => setToastVisible(false), 2000);
+  };
+
   return (
-    <div
-      className="flex h-screen w-screen overflow-hidden bg-[#F5F5F5] text-[#141414]"
-      style={{ fontFamily: "Matter, ui-sans-serif, system-ui, sans-serif", colorScheme: "light" }}
-    >
+    <div className="flex h-screen w-screen overflow-hidden bg-[#F5F5F5] font-[family-name:Matter,ui-sans-serif,system-ui,sans-serif] text-[#141414]">
       <aside className="hidden w-[248px] shrink-0 flex-col border-r border-solid border-[#E6E6E6] bg-white lg:flex">
-        <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-solid border-[#E6E6E6] px-5">
-          <span className="grid h-8 w-8 place-items-center rounded-[8px] bg-[#141414] text-[13px] font-semibold text-white">
+        <div className="flex h-14 shrink-0 items-center gap-2 border-b border-solid border-[#E6E6E6] px-5">
+          <span className="grid h-7 w-7 place-items-center rounded-[6px] bg-[#141414] text-[12px] font-semibold text-white">
             S
           </span>
-          <span className="text-[15px] font-semibold tracking-[-0.01em]">SwarSathi</span>
+          <span className="text-[18px] font-semibold tracking-[-0.01em] text-[#141414]">
+            SwarSathi
+          </span>
         </div>
 
         <nav className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 py-4">
@@ -102,18 +131,21 @@ export default function DashboardNewPage() {
               <div className="flex flex-col gap-0.5">
                 {group.items.map((item) => {
                   const Icon = item.icon;
+                  const isActive = activeNav === item.label;
                   return (
-                    <span
+                    <button
                       key={item.label}
-                      className={`flex h-9 items-center gap-2.5 rounded-full px-3 text-sm ${
-                        item.active
-                          ? "bg-[#F0F0F0] font-medium text-[#141414]"
-                          : "text-[#525252] hover:bg-[#F5F5F5]"
+                      type="button"
+                      onClick={() => setActiveNav(item.label)}
+                      className={`flex h-9 w-full items-center gap-2.5 rounded-[8px] px-3 text-left text-sm transition-colors ${
+                        isActive
+                          ? "bg-[#141414] font-medium text-white"
+                          : "bg-white text-[#525252] hover:bg-[#F5F5F5]"
                       }`}
                     >
                       <Icon size={16} className="shrink-0" />
                       {item.label}
-                    </span>
+                    </button>
                   );
                 })}
               </div>
@@ -125,7 +157,7 @@ export default function DashboardNewPage() {
           <div className="flex items-center gap-2.5 rounded-[12px] bg-[#F5F5F5] px-3 py-2.5">
             <Sparkles size={16} className="shrink-0 text-[#C84673]" />
             <div className="min-w-0">
-              <p className="m-0 truncate text-[13px] font-medium">Starter plan</p>
+              <p className="m-0 truncate text-[13px] font-medium text-[#141414]">Starter plan</p>
               <p className="m-0 truncate text-[11px] text-[#525252]">Free workspace</p>
             </div>
           </div>
@@ -133,45 +165,34 @@ export default function DashboardNewPage() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-9 shrink-0 items-center justify-between border-b border-solid border-[#E6E6E6] bg-white px-5">
-          <div className="flex min-w-0 items-center gap-1.5 text-[13px]">
-            <span className="text-[#525252]">Home</span>
-            <ChevronRight size={13} className="text-[#525252]" />
-            <span className="font-medium text-[#141414]">Dashboard</span>
-          </div>
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-solid border-[#E6E6E6] bg-white px-5">
+          <div className="text-sm font-medium text-[#141414]">Dashboard</div>
           <div className="flex items-center gap-3">
-            <span className="flex items-center gap-1.5 text-[13px] text-[#525252]">
-              <MessageSquare size={14} />
-              Feedback
-            </span>
-            <span className="grid h-6 w-6 place-items-center rounded-full bg-[#141414] text-[10px] font-semibold text-white">
+            <label className="flex h-9 items-center gap-2 rounded-[12px] border border-solid border-[#E6E6E6] bg-white px-3 text-[#525252]">
+              <Search size={15} />
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search"
+                className="w-36 bg-transparent text-[13px] text-[#141414] outline-none placeholder:text-[#525252]"
+              />
+            </label>
+            <button
+              type="button"
+              aria-label="Notifications"
+              className="grid h-9 w-9 place-items-center rounded-full text-[#525252] hover:bg-[#F5F5F5]"
+            >
+              <Bell size={17} />
+            </button>
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-[#141414] text-[11px] font-semibold text-white">
               HK
             </span>
           </div>
         </header>
 
-        <main className="h-full min-h-0 flex-1 overflow-y-auto p-5 pb-10">
-          <div className="flex flex-col gap-4">
-            <Card className={cardClass}>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-3">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[8px] bg-[#F5F5F5] text-[#141414]">
-                    <Sparkles size={16} />
-                  </span>
-                  <div>
-                    <p className="m-0 text-sm font-medium">You&apos;re on the Starter plan</p>
-                    <p className="m-0 text-[13px] text-[#525252]">
-                      Unlock higher concurrency and more calling minutes.
-                    </p>
-                  </div>
-                </div>
-                <span className="flex items-center gap-1 text-sm font-medium text-[#C84673]">
-                  Upgrade your plan
-                  <ArrowUpRight size={14} />
-                </span>
-              </div>
-            </Card>
-
+        <main className="h-full min-h-0 flex-1 overflow-y-auto bg-[#F5F5F5] p-5 pb-10">
+          <div className="flex flex-col gap-2">
             <section className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
               <div>
                 <h1 className="m-0 text-[24px] font-medium leading-[32px] text-[#141414]">
@@ -182,9 +203,9 @@ export default function DashboardNewPage() {
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <Button type="button" className={primaryClass}>
+                <Button type="button" className={primaryClass} onClick={handleGenerateKey}>
                   <KeyRound size={16} />
-                  Generate API Key
+                  {copied ? "Copied" : "Generate API Key"}
                 </Button>
                 <Button type="button" variant="outline" className={outlineClass}>
                   <FileText size={16} />
@@ -192,6 +213,40 @@ export default function DashboardNewPage() {
                 </Button>
               </div>
             </section>
+
+            {bannerVisible && (
+              <Card className={cardClass}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[8px] bg-[#F5F5F5] text-[#141414]">
+                      <Sparkles size={16} />
+                    </span>
+                    <div>
+                      <p className="m-0 text-sm font-medium text-[#141414]">
+                        You&apos;re on the Starter plan
+                      </p>
+                      <p className="m-0 text-[13px] text-[#525252]">
+                        Unlock higher concurrency and more calling minutes.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="flex items-center gap-1 text-sm font-medium text-[#C84673]">
+                      Upgrade your plan
+                      <ArrowUpRight size={14} />
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Dismiss banner"
+                      onClick={() => setBannerVisible(false)}
+                      className="grid h-8 w-8 place-items-center rounded-full text-[#525252] hover:bg-[#F5F5F5]"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                </div>
+              </Card>
+            )}
 
             <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
               {METRICS.map((metric) => {
@@ -213,7 +268,7 @@ export default function DashboardNewPage() {
             <div className="grid grid-cols-1 gap-2 lg:grid-cols-3">
               <Card className={`${cardClass} flex flex-col`}>
                 <div className="flex items-center justify-between">
-                  <CardTitle>Messaging</CardTitle>
+                  <CardTitle className={cardTitleClass}>Messaging</CardTitle>
                   <span className="flex items-center gap-1 text-[13px] font-medium text-[#C84673]">
                     View details
                     <ChevronRight size={14} />
@@ -233,31 +288,43 @@ export default function DashboardNewPage() {
 
               <Card className={`${cardClass} lg:col-span-2`}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <CardTitle>Performance</CardTitle>
+                  <CardTitle className={cardTitleClass}>Performance</CardTitle>
                   <div className="flex gap-1 rounded-full bg-[#F5F5F5] p-1">
-                    {TABS.map((tab) => (
-                      <span
-                        key={tab}
-                        className={`rounded-full px-3 py-1 text-[13px] font-medium ${
-                          tab === "Calls"
+                    {PERF_TABS.map((tab) => (
+                      <button
+                        key={tab.label}
+                        type="button"
+                        onClick={() => setPerfTab(tab.label)}
+                        className={`rounded-full px-3 py-1 text-[13px] font-medium transition-colors ${
+                          perfTab === tab.label
                             ? "bg-white text-[#141414] shadow-sm"
                             : "text-[#525252]"
                         }`}
                       >
-                        {tab}
-                      </span>
+                        {tab.label}
+                      </button>
                     ))}
+                  </div>
+                </div>
+
+                <div className="mt-4 flex items-end gap-6">
+                  <div>
+                    <p className="m-0 text-[32px] font-semibold leading-none text-[#141414]">
+                      {activePerf.calls}
+                    </p>
+                    <p className="m-0 mt-1 text-[13px] text-[#525252]">Calls</p>
+                  </div>
+                  <div>
+                    <p className="m-0 text-[32px] font-semibold leading-none text-[#141414]">
+                      {activePerf.minutes}
+                    </p>
+                    <p className="m-0 mt-1 text-[13px] text-[#525252]">Minutes</p>
                   </div>
                 </div>
 
                 <div className="relative mt-4 h-[180px] w-full overflow-hidden rounded-[12px] border border-solid border-[#E6E6E6] bg-[#FAFAFA]">
                   <div
-                    className="absolute inset-0 opacity-60"
-                    style={{
-                      backgroundImage:
-                        "linear-gradient(#E6E6E6 1px, transparent 1px), linear-gradient(90deg, #E6E6E6 1px, transparent 1px)",
-                      backgroundSize: "44px 44px",
-                    }}
+                    className="absolute inset-0 bg-[linear-gradient(#E6E6E6_1px,transparent_1px),linear-gradient(90deg,#E6E6E6_1px,transparent_1px)] bg-[length:44px_44px] opacity-60"
                     aria-hidden="true"
                   />
                   <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[12px] text-[#525252]">
@@ -280,7 +347,7 @@ export default function DashboardNewPage() {
 
             <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
               <Card className={cardClass}>
-                <CardTitle>Cost breakdown</CardTitle>
+                <CardTitle className={cardTitleClass}>Cost breakdown</CardTitle>
                 <CardContent className="mt-4 flex flex-col gap-3">
                   {COSTS.map((row) => (
                     <div key={row.label}>
@@ -292,8 +359,8 @@ export default function DashboardNewPage() {
                       </div>
                       <div className="mt-1.5 h-1.5 w-full rounded-full bg-[#E6E6E6]">
                         <div
-                          className="h-1.5 rounded-full"
-                          style={{ width: `${row.pct}%`, backgroundColor: row.color }}
+                          className={`h-1.5 rounded-full ${row.barClass}`}
+                          style={{ width: `${row.pct}%` }}
                         />
                       </div>
                     </div>
@@ -302,7 +369,7 @@ export default function DashboardNewPage() {
               </Card>
 
               <Card className={`${cardClass} flex flex-col`}>
-                <CardTitle>Capacity limits</CardTitle>
+                <CardTitle className={cardTitleClass}>Capacity limits</CardTitle>
                 <CardContent className="mt-4 flex flex-1 flex-col">
                   <div className="grid grid-cols-2 gap-2">
                     <div className="rounded-[12px] bg-[#F5F5F5] p-3">
@@ -326,7 +393,7 @@ export default function DashboardNewPage() {
               </Card>
 
               <Card className={cardClass}>
-                <CardTitle>API credentials</CardTitle>
+                <CardTitle className={cardTitleClass}>API credentials</CardTitle>
                 <CardContent className="mt-4 flex flex-col gap-3 text-[13px]">
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-[#525252]">Auth ID</span>
@@ -353,7 +420,7 @@ export default function DashboardNewPage() {
             <Card className={cardClass}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <CardTitle>Active numbers</CardTitle>
+                  <CardTitle className={cardTitleClass}>Active numbers</CardTitle>
                   <span className="rounded-full bg-[#F5F5F5] px-2 py-0.5 text-[12px] font-medium text-[#525252]">
                     1 number
                   </span>
@@ -388,6 +455,13 @@ export default function DashboardNewPage() {
           </div>
         </main>
       </div>
+
+      {toastVisible && (
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-[12px] bg-[#141414] px-4 py-3 text-sm font-medium text-white shadow-lg">
+          <Check size={16} />
+          API Key Generated
+        </div>
+      )}
     </div>
   );
 }
