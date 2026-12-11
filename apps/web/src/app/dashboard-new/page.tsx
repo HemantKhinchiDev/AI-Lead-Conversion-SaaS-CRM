@@ -7,9 +7,11 @@ import {
   BarChart3,
   BookOpen,
   Bot,
+  CalendarClock,
   ChartLine,
   ChevronDown,
   Code,
+  Code2,
   Cpu,
   FlaskConical,
   Folder,
@@ -17,6 +19,7 @@ import {
   Home,
   LayoutGrid,
   List,
+  MessageSquarePlus,
   Network,
   PanelLeftClose,
   Phone,
@@ -27,6 +30,7 @@ import {
   Settings,
   Sparkles,
   Star,
+  Users,
   Workflow,
   Zap,
 } from "lucide-react";
@@ -78,22 +82,21 @@ const MONITOR_ITEMS: NavEntry[] = [
 ];
 
 const SUBMENU_ITEMS: NavEntry[] = [
-  { label: "New chat", icon: Sparkles },
+  { label: "New chat", icon: MessageSquarePlus },
   { label: "Connectors", icon: Plug },
-  { label: "Skills", icon: Star },
+  { label: "Skills", icon: Sparkles },
   { label: "Agents", icon: Bot },
-  { label: "Scheduled tasks", icon: List },
+  { label: "Scheduled tasks", icon: CalendarClock },
   { label: "Knowledge base", icon: BookOpen },
-  { label: "Custom APIs", icon: Code },
+  { label: "Custom APIs", icon: Code2 },
 ];
 
 const MAIN_MENU_ITEMS: NavEntry[] = [
-  { label: "Cowork", icon: Bot },
+  { label: "Cowork", icon: Users },
   { label: "Sarvam API", icon: Network },
   { label: "Voice Agents", icon: Phone },
   { label: "Content Studio", icon: Sparkles },
   { label: "Document AI", icon: BookOpen },
-  { label: "Code", icon: Code },
   { label: "Token Factory", icon: FlaskConical },
 ];
 
@@ -231,6 +234,13 @@ export default function DashboardNewPage() {
 
   const filteredAgents = AGENTS.filter((agent) => agent.name.toLowerCase().includes(recentQuery.trim().toLowerCase()));
   const handleUpgrade = () => { setUpgradeToast(true); setTimeout(() => setUpgradeToast(false), 2000); };
+  const handleMainMenuSelect = (label: string) => {
+    setActiveNav(label);
+    if (label === "Cowork") {
+      setSubmenuOpen((v) => !v);
+      setMainMenuOpen(false);
+    }
+  };
 
   return (
     <div className="dash-new flex h-screen w-screen flex-col overflow-x-hidden bg-[#F7F7F7] font-[family-name:Matter,system-ui,sans-serif] text-[#141414]">
@@ -269,7 +279,7 @@ export default function DashboardNewPage() {
             <SubMenuBody activeNav={activeNav} onSelect={setActiveNav} onClose={() => setSubmenuOpen(false)} />
           </aside>
           <aside className={`hidden md:flex lg:hidden fixed inset-y-0 left-0 md:left-[72px] z-50 transition-transform duration-300 ease-in-out ${mainMenuOpen ? "translate-x-0" : "-translate-x-full"}`}>
-            <MainMenuBody activeNav={activeNav} onSelect={setActiveNav} onClose={() => setMainMenuOpen(false)} />
+            <MainMenuBody activeNav={activeNav} onSelect={handleMainMenuSelect} onClose={() => setMainMenuOpen(false)} />
           </aside>
 
           <div aria-hidden="true" onClick={() => setDrawerOpen(false)}
@@ -302,7 +312,7 @@ export default function DashboardNewPage() {
             <SubMenuBody activeNav={activeNav} onSelect={setActiveNav} onClose={() => setSubmenuOpen(false)} />
           </aside>
           <aside aria-hidden={!mainMenuOpen} className={`hidden lg:block h-full shrink-0 overflow-hidden transition-all duration-300 ease-in-out ${mainMenuOpen ? "w-[248px] mr-3 opacity-100" : "w-0 mr-0 opacity-0"}`}>
-            <MainMenuBody activeNav={activeNav} onSelect={setActiveNav} onClose={() => setMainMenuOpen(false)} />
+            <MainMenuBody activeNav={activeNav} onSelect={handleMainMenuSelect} onClose={() => setMainMenuOpen(false)} />
           </aside>
 
         <main className={`h-full min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-[#FFFFFF] p-4 shadow-[0px_0px_16px_rgba(20,20,20,0.08)] transition-all duration-300 ease-in-out md:rounded-[12px] md:p-6 lg:p-8 ${submenuOpen ? "lg:rounded-l-none" : ""}`}>
