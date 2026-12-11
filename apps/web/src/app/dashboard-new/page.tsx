@@ -116,8 +116,8 @@ function RailButton({ item, active, onClick }: { item: NavEntry; active: boolean
 }
 
 function trailingFor(item: NavEntry): ReactNode {
-  if (item.badge === "New") return <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-[#F2F8EB] px-2 text-[12px] font-medium text-[#6EA335]">New</span>;
-  if (item.badge === "Beta") return <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-[#F7F7F7] px-2 text-[12px] text-[#575757]">Beta</span>;
+  if (item.badge === "New") return <span className="inline-flex h-5 shrink-0 items-center rounded-[6px] bg-[#F2F8EB] px-2 text-[12px] font-medium text-[#6EA335]">New</span>;
+  if (item.badge === "Beta") return <span className="inline-flex h-5 shrink-0 items-center rounded-[6px] bg-[#F7F7F7] px-2 text-[12px] text-[#575757]">Beta</span>;
   if (item.dropdown) return <ChevronDown size={14} className="shrink-0 text-[#575757]" />;
   return null;
 }
@@ -162,7 +162,7 @@ export default function DashboardNewPage() {
         {RAIL_ITEMS.map((item) => <RailButton key={item.label} item={item} active={activeRail === item.label} onClick={() => setActiveRail(item.label)} />)}
         <div className="mt-auto flex flex-col items-center gap-1">
           <RailButton item={{ label: "Folder", icon: Folder }} active={activeRail === "Folder"} onClick={() => setActiveRail("Folder")} />
-          <span className="grid h-7 w-7 place-items-center rounded-full bg-[#F0F0F0] text-[12px] font-medium text-[#212121]">H</span>
+          <span className="grid h-7 w-7 place-items-center rounded-[8px] bg-[#F0F0F0] text-[12px] font-medium text-[#212121]">H</span>
         </div>
       </aside>
 
@@ -170,14 +170,14 @@ export default function DashboardNewPage() {
         <div className="flex items-center justify-between gap-2 pb-3 pt-1">
           <div className="flex min-w-0 items-center gap-2">
             <h2 className="truncate font-[family-name:'Season_Mix',Matter,system-ui,sans-serif] text-[20px] font-medium leading-[120%] text-[#212121]">Voice Agents</h2>
-            <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-[#F7F7F7] px-2 text-[12px] text-[#212121]">Free plan</span>
+            <span className="inline-flex h-5 shrink-0 items-center rounded-[6px] bg-[#F7F7F7] px-2 text-[12px] text-[#212121]">Free plan</span>
           </div>
-          <button type="button" aria-label="Collapse navigation" className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#575757] hover:bg-[#F0F0F0]">
+          <button type="button" aria-label="Collapse navigation" className="grid h-8 w-8 shrink-0 place-items-center rounded-[12px] text-[#575757] hover:bg-[#F0F0F0]">
             <PanelLeftClose size={16} />
           </button>
         </div>
 
-        <button type="button" className="flex h-9 w-full items-center gap-2 rounded-[12px] border border-[#DBDBDB] bg-white px-3 text-left transition-colors hover:bg-[#F0F0F0]">
+        <button type="button" className="flex h-9 w-full items-center gap-2 rounded-[12px] bg-white px-3 text-left transition-colors hover:bg-[#F0F0F0]">
           <Search size={16} className="shrink-0 text-[#575757]" />
           <span className="flex-1 text-[14px] text-[#575757]">Search</span>
           <span className="shrink-0 text-[12px] tracking-widest text-[#6B6B6B]">Ctrl+K</span>
