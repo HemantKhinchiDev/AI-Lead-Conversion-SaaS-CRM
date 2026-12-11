@@ -1313,7 +1313,8 @@ textarea.dash-input {
 }
 
 /* dash-new: scoped sidebar nav */
-.dash-new .sidebar-nav { background: #FFFFFF; border: none; border-radius: 12px; box-shadow: none; }
+.dash-new .sidebar-nav { background: #FFFFFF; border: none; border-radius: 12px; box-shadow: none; transition: background-color 200ms ease; }
 .dash-new .sidebar-nav.active { background: #F0F0F0; }
 .dash-new .sidebar-nav:hover { background: #F5F5F5; }
 .dash-new button { border: none !important; box-shadow: none !important; }
+

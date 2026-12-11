@@ -157,48 +157,50 @@ export default function DashboardNewPage() {
   const handleUpgrade = () => { setUpgradeToast(true); setTimeout(() => setUpgradeToast(false), 2000); };
 
   return (
-    <div className="dash-new flex h-screen w-screen overflow-hidden bg-[#F7F7F7] font-[family-name:Matter,system-ui,sans-serif] text-[#141414]">
-      <aside className="flex h-full w-[56px] shrink-0 flex-col items-center gap-0.5 border-r border-[#E6E6E6] bg-white px-2 pt-3">
-        {RAIL_ITEMS.map((item) => <RailButton key={item.label} item={item} active={activeRail === item.label} onClick={() => setActiveRail(item.label)} />)}
-        <div className="mt-auto flex flex-col items-center gap-0.5 pb-2">
-          <RailButton item={{ label: "Folder", icon: Folder }} active={activeRail === "Folder"} onClick={() => setActiveRail("Folder")} />
-          <span className="grid h-7 w-7 place-items-center rounded-[8px] bg-[#F0F0F0] text-[12px] font-medium text-[#141414]">H</span>
-        </div>
-      </aside>
-
-      <aside className="flex h-full w-[248px] shrink-0 flex-col border-r border-[#E6E6E6] bg-white px-3 py-3">
-        <div className="flex items-center justify-between gap-2 pb-3">
-          <div className="flex min-w-0 items-center gap-2">
-            <h2 className="truncate font-[family-name:'Season_Mix',Matter,system-ui,sans-serif] text-[20px] font-medium leading-[120%] text-[#141414]">Voice Agents</h2>
-            <span className="inline-flex h-5 shrink-0 items-center rounded-[12px] bg-[#F5F5F5] px-2 text-[12px] text-[#141414]">Free plan</span>
+    <div className="dash-new flex h-screen w-screen gap-3 overflow-hidden bg-[#F7F7F7] p-3 font-[family-name:Matter,system-ui,sans-serif] text-[#141414]">
+      <div className="flex h-full shrink-0 overflow-hidden rounded-[12px] bg-white shadow-[0px_0px_16px_rgba(20,20,20,0.08)]">
+        <aside className="flex h-full w-[56px] shrink-0 flex-col items-center gap-0.5 border-r border-[#E6E6E6] bg-white px-2 pt-3">
+          {RAIL_ITEMS.map((item) => <RailButton key={item.label} item={item} active={activeRail === item.label} onClick={() => setActiveRail(item.label)} />)}
+          <div className="mt-auto flex flex-col items-center gap-0.5 pb-2">
+            <RailButton item={{ label: "Folder", icon: Folder }} active={activeRail === "Folder"} onClick={() => setActiveRail("Folder")} />
+            <span className="grid h-7 w-7 place-items-center rounded-[8px] bg-[#F0F0F0] text-[12px] font-medium text-[#141414]">H</span>
           </div>
-          <button type="button" aria-label="Collapse navigation" className="grid h-4 w-4 shrink-0 place-items-center rounded-[12px] text-[#525252] hover:bg-[#F5F5F5]">
-            <PanelLeftClose size={16} />
-          </button>
-        </div>
+        </aside>
 
-        <button type="button" className="sidebar-nav flex h-9 w-full items-center gap-2 px-3 text-left">
-          <Search size={16} className="shrink-0 text-[#525252]" />
-          <span className="flex-1 text-[15px] font-normal leading-[145%] text-[#525252]">Search</span>
-          <span className="shrink-0 text-[12px] tracking-widest text-[#999999]">Ctrl+K</span>
-        </button>
-
-        <nav className="mt-3 flex min-h-0 flex-1 flex-col">
-          <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pb-2">
-            <div className="flex w-full flex-col gap-0.5">
-              <NavButton item={{ label: "Home", icon: Home }} active={activeNav === "Home"} onClick={() => setActiveNav("Home")} />
+        <aside className="flex h-full w-[248px] shrink-0 flex-col bg-white px-3 py-3">
+          <div className="flex items-center justify-between gap-2 pb-3">
+            <div className="flex min-w-0 items-center gap-2">
+              <h2 className="truncate font-[family-name:'Season_Mix',Matter,system-ui,sans-serif] text-[20px] font-medium leading-[120%] text-[#141414]">Voice Agents</h2>
+              <span className="inline-flex h-5 shrink-0 items-center rounded-[12px] bg-[#F5F5F5] px-2 text-[12px] text-[#141414]">Free plan</span>
             </div>
-            <NavGroup label="Build" items={BUILD_ITEMS} activeNav={activeNav} onSelect={setActiveNav} />
-            <NavGroup label="Deploy" items={DEPLOY_ITEMS} activeNav={activeNav} onSelect={setActiveNav} />
-            <NavGroup label="Monitor" items={MONITOR_ITEMS} activeNav={activeNav} onSelect={setActiveNav} />
+            <button type="button" aria-label="Collapse navigation" className="grid h-4 w-4 shrink-0 place-items-center rounded-[12px] text-[#525252] hover:bg-[#F5F5F5]">
+              <PanelLeftClose size={16} />
+            </button>
           </div>
-          <div className="border-t border-[#E6E6E6] pt-3">
-            <NavButton item={{ label: "What's new", icon: Gift, badge: "New" }} active={activeNav === "What's new"} onClick={() => setActiveNav("What's new")} />
-          </div>
-        </nav>
-      </aside>
 
-      <main className="h-full min-w-0 flex-1 overflow-y-auto bg-[#F7F7F7] p-8">
+          <button type="button" className="sidebar-nav flex h-9 w-full items-center gap-2 px-3 text-left">
+            <Search size={16} className="shrink-0 text-[#525252]" />
+            <span className="flex-1 text-[15px] font-normal leading-[145%] text-[#525252]">Search</span>
+            <span className="shrink-0 text-[12px] tracking-widest text-[#999999]">Ctrl+K</span>
+          </button>
+
+          <nav className="mt-3 flex min-h-0 flex-1 flex-col">
+            <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pb-2">
+              <div className="flex w-full flex-col gap-0.5">
+                <NavButton item={{ label: "Home", icon: Home }} active={activeNav === "Home"} onClick={() => setActiveNav("Home")} />
+              </div>
+              <NavGroup label="Build" items={BUILD_ITEMS} activeNav={activeNav} onSelect={setActiveNav} />
+              <NavGroup label="Deploy" items={DEPLOY_ITEMS} activeNav={activeNav} onSelect={setActiveNav} />
+              <NavGroup label="Monitor" items={MONITOR_ITEMS} activeNav={activeNav} onSelect={setActiveNav} />
+            </div>
+            <div className="border-t border-[#E6E6E6] pt-3">
+              <NavButton item={{ label: "What's new", icon: Gift, badge: "New" }} active={activeNav === "What's new"} onClick={() => setActiveNav("What's new")} />
+            </div>
+          </nav>
+        </aside>
+      </div>
+
+      <main className="h-full min-w-0 flex-1 overflow-y-auto rounded-[12px] bg-[#FFFFFF] p-8 shadow-[0px_0px_16px_rgba(20,20,20,0.08)]">
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-[15px] font-medium text-[#212121]">Home</h1>
           <div className="flex items-center gap-2">
